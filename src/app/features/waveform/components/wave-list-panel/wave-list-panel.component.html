@@ -1,0 +1,115 @@
+<div class="wave-list">
+  <div class="wave-list-spacer" [style.height.px]="rulerHeight"></div>
+  @if (state.tracks().length === 0) {
+    <nz-empty
+      nzNotFoundImage="simple"
+      class="wave-list-empty"
+      nzNotFoundContent="Add signals from the hierarchy"
+    />
+  }
+  @for (track of state.tracks(); track track.key) {
+    <div
+      class="wave-row"
+      [class.wave-row--bit]="track.bit !== null"
+      [class.highlighted]="state.highlightedIds().includes(track.signal.id)"
+      [style.height.px]="rowHeight"
+      [style.border-left-color]="state.groupColors().get(track.signal.id) ?? 'transparent'"
+      tabindex="0"
+      [draggable]="track.bit === null"
+      (click)="highlight($event, track.signal.id)"
+      (keydown.enter)="highlight($event, track.signal.id)"
+      (contextmenu)="openContext($event, track)"
+      (keydown)="key($event, track)"
+      (dragstart)="drag($event, track.signal.id)"
+      (dragover)="$event.preventDefault()"
+      (drop)="drop($event, track.signal.id)"
+    >
+      <div class="wave-row-name" style="display: flex; align-items: center; gap: 4px">
+        @if (track.signal.width > 1 && track.bit === null) {
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            type="button"
+            class="wave-row-expand"
+            [attr.aria-label]="
+              (state.expandedBusIds().has(track.signal.id) ? 'Collapse ' : 'Expand ') + track.signal.name
+            "
+            (click)="$event.stopPropagation(); state.toggleBus(track.signal.id)"
+          >
+            <nz-icon [nzType]="state.expandedBusIds().has(track.signal.id) ? 'down' : 'right'" />
+          </button>
+        } @else {
+          <span class="wave-row-expand-spacer"></span>
+        }
+        <span
+          class="ant-typography mono wave-row-label"
+          [title]="track.signal.scope + '.' + state.trackLabel(track)"
+          >{{ state.trackLabel(track) }}</span
+        >
+      </div>
+      <span
+        class="ant-typography ant-typography-secondary mono wave-row-value"
+        [title]="state.valueFor(track)"
+        >{{ state.valueFor(track) }}</span
+      >
+      @if (track.bit === null) {
+        <button
+          nz-button
+          nzType="text"
+          nzSize="small"
+          type="button"
+          class="wave-row-remove"
+          [attr.aria-label]="'Remove ' + track.signal.name"
+          (click)="$event.stopPropagation(); state.toggle(track.signal.id)"
+        >
+          <nz-icon nzType="close" />
+        </button>
+      }
+    </div>
+  }
+</div>
+
+@if (context(); as item) {
+  <div
+    #contextMenu
+    class="ant-dropdown-menu signal-context-menu"
+    role="menu"
+    aria-label="Signal actions"
+    style="position: fixed; z-index: 1050"
+    [style.left.px]="item.x"
+    [style.top.px]="item.y"
+    (click)="$event.stopPropagation()"
+    (keydown)="menuKey($event)"
+  >
+    @for (option of radices; track option) {
+      <button
+        class="ant-dropdown-menu-item"
+        role="menuitem"
+        type="button"
+        (click)="radix(item.track, option)"
+      >
+        {{ radixLabels[option] }}
+      </button>
+    }
+    <button
+      class="ant-dropdown-menu-item"
+      role="menuitem"
+      type="button"
+      [disabled]="state.radixById()[item.track.signal.id] === undefined"
+      (click)="radix(item.track, '')"
+    >
+      Use common radix
+    </button>
+    <div class="ant-dropdown-menu-item-divider"></div>
+    <button
+      class="ant-dropdown-menu-item"
+      role="menuitem"
+      type="button"
+      [disabled]="!rtl.available() || rtl.loading()"
+      (click)="lookup(item.track)"
+    >
+      {{ rtl.loading() ? 'Loading RTL…' : 'Go to RTL' }}
+    </button>
+  </div>
+}

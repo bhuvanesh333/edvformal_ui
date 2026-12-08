@@ -1,0 +1,67 @@
+@if (state.error()) {
+  <nz-alert
+    class="schematic-alert"
+    style="margin: 24px"
+    nzType="error"
+    nzShowIcon
+    nzMessage="Could not elaborate this module"
+    [nzDescription]="state.error()"
+  />
+} @else if (!state.layout()) {
+  <div
+    style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 100vh;
+    "
+  >
+    <nz-spin nzSize="large" />
+    <span class="ant-typography ant-typography-secondary">{{
+      state.loading() || !state.logic()
+        ? 'Elaborating ' + (state.logic()?.module ?? '') + '…'
+        : 'Laying out ' + state.logic()?.module + '…'
+    }}</span>
+  </div>
+} @else {
+  <div style="display: flex; flex-direction: column; height: 100vh">
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      "
+    >
+      <strong class="ant-typography mono" style="flex: 1">{{ state.logic()?.module }}</strong>
+      <span class="ant-typography ant-typography-secondary">RTL logic view (new)</span>
+      @if (state.hasTrace()) {
+        <button nz-button nzSize="small" (click)="state.clearTrace()">Clear trace</button>
+      }
+    </div>
+    @if (state.highlights().length) {
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 16px;
+          background: rgba(249, 171, 0, 0.12);
+          border-bottom: 1px solid rgba(249, 171, 0, 0.35);
+        "
+      >
+        <strong class="ant-typography" style="color: #f9ab00"
+          >Highlighting{{ state.property() ? ': ' + state.property() : '' }}</strong
+        >
+        <span class="ant-typography ant-typography-secondary mono" style="flex: 1">{{
+          state.highlights().join(', ')
+        }}</span>
+        <button nz-button nzSize="small" (click)="state.clearHighlight()">Clear highlight</button>
+      </div>
+    }
+    <app-rtl-schematic-canvas [layout]="state.layout()!" (source)="source($event)" />
+  </div>
+}

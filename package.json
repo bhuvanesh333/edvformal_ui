@@ -1,0 +1,52 @@
+{
+  "name": "edvformal-ui-angular",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  },
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "node scripts/check-components.mjs && ng build",
+    "typecheck": "tsc --noEmit -p tsconfig.foundation.json",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm test",
+    "migration:commands": "node scripts/component-commands.mjs",
+    "migration:status": "node scripts/check-components.mjs",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src scripts tests *.json *.ts *.cjs",
+    "format:check": "prettier --check src scripts tests *.json *.ts *.cjs",
+    "typecheck:inactive": "ngc -p tsconfig.inactive-features.json"
+  },
+  "dependencies": {
+    "@angular/animations": "^21.2.23",
+    "@angular/common": "21.2.23",
+    "@angular/compiler": "21.2.23",
+    "@angular/core": "21.2.23",
+    "@angular/forms": "21.2.23",
+    "@angular/platform-browser": "21.2.23",
+    "@angular/router": "21.2.23",
+    "elkjs": "0.12.0",
+    "monaco-editor": "0.56.0",
+    "netlistsvg": "1.0.2",
+    "ng-zorro-antd": "^21.3.3",
+    "onml": "2.1.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "@angular/cdk": "21.2.14"
+  },
+  "devDependencies": {
+    "@angular/build": "21.2.24",
+    "@angular/cli": "21.2.24",
+    "@angular/compiler-cli": "21.2.23",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "22.18.0",
+    "jsdom": "26.1.0",
+    "prettier": "^3.8.1",
+    "typescript": "5.9.3",
+    "vitest": "^4.0.8"
+  }
+}

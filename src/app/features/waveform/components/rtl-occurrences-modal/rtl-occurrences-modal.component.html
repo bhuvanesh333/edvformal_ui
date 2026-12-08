@@ -1,0 +1,69 @@
+<nz-modal
+  [nzVisible]="true"
+  [nzTitle]="title"
+  [nzFooter]="null"
+  [nzWidth]="640"
+  nzClosable
+  (nzOnCancel)="closed.emit()"
+>
+  <ng-template #title
+    >Go to RTL — <span class="ant-typography mono">{{ state().signalName }}</span></ng-template
+  >
+  <ng-container *nzModalContent>
+    <div
+      style="display: flex; flex-direction: column; gap: 16px"
+      role="dialog"
+      aria-label="RTL signal occurrences"
+    >
+      @for (group of groups(); track group.label) {
+        <div>
+          <strong class="ant-typography">{{ group.label }} ({{ group.items.length }})</strong>
+          @if (group.items.length === 0) {
+            <nz-empty
+              nzNotFoundContent="None in this module"
+              [nzNotFoundImage]="'simple'"
+              style="margin: 12px 0"
+            />
+          } @else {
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                margin-top: 8px;
+                max-height: 220px;
+                overflow-y: auto;
+              "
+            >
+              @for (item of group.items; track item.cellId + item.source.path + item.source.line) {
+                <div
+                  class="rtl-occurrence-row"
+                  role="button"
+                  tabindex="0"
+                  style="
+                    display: flex;
+                    gap: 12px;
+                    align-items: baseline;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    cursor: pointer;
+                  "
+                  (click)="selected.emit(item)"
+                  (keydown.enter)="selected.emit(item)"
+                >
+                  <span
+                    class="ant-typography ant-typography-secondary mono"
+                    style="white-space: nowrap; flex-shrink: 0"
+                    >{{ fileName(item.source.path) }}:{{ item.source.line }}</span
+                  >
+                  <span class="ant-typography mono" [title]="item.statement ?? ''">{{
+                    item.statement ?? '—'
+                  }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </ng-container>
+</nz-modal>

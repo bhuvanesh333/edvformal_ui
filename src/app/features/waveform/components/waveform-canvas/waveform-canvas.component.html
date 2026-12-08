@@ -1,0 +1,6 @@
+<div #host class="canvas-host" [style.height.px]="height()">
+  <div class="canvas-layers">
+    <canvas #gpuCanvas aria-hidden="true"></canvas>
+    <canvas #canvas (click)="click($event)" (wheel)="wheel($event)" aria-label="Waveform canvas"></canvas>
+  </div>
+</div>

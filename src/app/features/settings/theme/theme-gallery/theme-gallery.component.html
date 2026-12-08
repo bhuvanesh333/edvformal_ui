@@ -1,0 +1,112 @@
+<div class="theme-settings">
+  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+    <strong class="ant-typography">Themes</strong>
+    <span class="ant-typography ant-typography-secondary"
+      >{{ state.catalog().length }} available — {{ state.catalog().length - state.custom().length }} built in,
+      {{ state.custom().length }} yours</span
+    >
+    <button
+      nz-button
+      nzSize="small"
+      nzType="primary"
+      type="button"
+      (click)="state.edit(state.selectedTheme(), true)"
+    >
+      <nz-icon nzType="plus" />New theme
+    </button>
+    <button nz-button nzSize="small" type="button" (click)="picker.click()">
+      <nz-icon nzType="upload" />Import
+    </button>
+    <input
+      #picker
+      type="file"
+      aria-label="Import theme"
+      accept=".json,application/json"
+      class="theme-file-input"
+      (change)="importFile($event)"
+    />
+  </div>
+  @if (state.error()) {
+    <nz-alert nzType="error" nzShowIcon [nzMessage]="state.error()" />
+  }
+  @if (state.status()) {
+    <span class="ant-typography ant-typography-secondary" role="status">{{ state.status() }}</span>
+  }
+  <div class="theme-card-grid">
+    @for (theme of state.catalog(); track theme.id) {
+      @let active = theme.id === state.activeId();
+      @let custom = state.isCustom(theme.id);
+      <nz-card
+        nzSize="small"
+        class="theme-card"
+        role="article"
+        [class.theme-card--active]="active"
+        [nzTitle]="title"
+        [attr.aria-label]="theme.name"
+      >
+        <ng-template #title>
+          <span style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap">
+            @if (active) {
+              <nz-icon nzType="check-circle" nzTheme="fill" class="theme-card-check" />
+            }
+            <strong class="ant-typography">{{ theme.name }}</strong>
+            <nz-tag>{{ theme.mode }}</nz-tag>
+            @if (custom) {
+              <nz-tag nzColor="gold">yours</nz-tag>
+            } @else {
+              <nz-tag nzColor="processing">built in</nz-tag>
+            }
+          </span>
+        </ng-template>
+        <button
+          type="button"
+          class="theme-preview-button-wrap"
+          [attr.aria-pressed]="active"
+          [title]="active ? 'Active theme' : 'Apply ' + theme.name"
+          (click)="state.select(theme.id)"
+        >
+          <app-theme-preview [theme]="theme" />
+        </button>
+        @if (theme.description) {
+          <div class="ant-typography ant-typography-secondary">{{ theme.description }}</div>
+        }
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <button
+            nz-button
+            nzSize="small"
+            [nzType]="active ? 'default' : 'primary'"
+            type="button"
+            [disabled]="active"
+            (click)="state.select(theme.id)"
+          >
+            {{ active ? 'Applied' : 'Apply' }}
+          </button>
+          <button nz-button nzSize="small" type="button" (click)="state.edit(theme)">
+            <nz-icon [nzType]="custom ? 'edit' : 'copy'" />{{ custom ? 'Edit' : 'Customize a copy' }}
+          </button>
+          <button nz-button nzSize="small" type="button" (click)="export(theme)">
+            <nz-icon nzType="download" />Export
+          </button>
+          @if (custom) {
+            <button nz-button nzSize="small" type="button" (click)="duplicate(theme)">
+              <nz-icon nzType="copy" />Duplicate
+            </button>
+            <button
+              nz-button
+              nzSize="small"
+              nzDanger
+              type="button"
+              nz-popconfirm
+              nzPopconfirmTitle="Delete this theme?"
+              nzOkText="Delete"
+              nzOkDanger
+              (nzOnConfirm)="state.remove(theme.id)"
+            >
+              <nz-icon nzType="delete" />Delete
+            </button>
+          }
+        </div>
+      </nz-card>
+    }
+  </div>
+</div>

@@ -1,0 +1,61 @@
+@if (state.target(); as target) {
+  <div
+    #panel
+    class="cex-panel cex-panel--{{ state.mode() }}"
+    role="dialog"
+    aria-label="Trace viewer"
+    [style.z-index]="zIndex()"
+    [style.left.px]="dockedPosition()?.left ?? null"
+    [style.top.px]="dockedPosition()?.top ?? null"
+    [style.right]="dockedPosition() ? 'auto' : null"
+    [style.bottom]="dockedPosition() ? 'auto' : null"
+    (pointerdown)="raise()"
+  >
+    <div
+      class="cex-panel-header"
+      [class.cex-panel-header--draggable]="state.mode() === 'docked'"
+      style="display: flex; align-items: center; justify-content: space-between"
+      (pointerdown)="start($event)"
+      (pointermove)="move($event)"
+      (pointerup)="end($event)"
+      (pointercancel)="end($event)"
+    >
+      <h5 class="ant-typography cex-panel-title" [title]="target.name">{{ target.name }}</h5>
+      <div class="cex-panel-actions">
+        <button
+          nz-button
+          nzType="text"
+          class="cex-panel-action-btn"
+          [nz-tooltip]="state.mode() === 'minimized' ? 'Restore' : 'Minimize'"
+          [attr.aria-label]="state.mode() === 'minimized' ? 'Restore trace viewer' : 'Minimize trace viewer'"
+          (click)="state.mode() === 'minimized' ? state.mode.set('docked') : state.minimize()"
+        >
+          <span nz-icon [nzType]="state.mode() === 'minimized' ? 'up' : 'line'"></span>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          class="cex-panel-action-btn"
+          [nz-tooltip]="state.mode() === 'fullscreen' ? 'Exit full screen' : 'Full screen'"
+          [attr.aria-label]="state.mode() === 'fullscreen' ? 'Exit full screen' : 'Full screen'"
+          (click)="state.mode.set(state.mode() === 'fullscreen' ? 'docked' : 'fullscreen')"
+        >
+          <span nz-icon [nzType]="state.mode() === 'fullscreen' ? 'compress' : 'expand'"></span>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          class="cex-panel-action-btn cex-panel-action-btn--close"
+          nz-tooltip="Close"
+          aria-label="Close trace viewer"
+          (click)="close()"
+        >
+          <span nz-icon nzType="close"></span>
+        </button>
+      </div>
+    </div>
+    @if (state.mode() !== 'minimized') {
+      <div class="cex-panel-body"><app-waveform-screen /></div>
+    }
+  </div>
+}

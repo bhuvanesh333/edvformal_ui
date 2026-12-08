@@ -1,0 +1,874 @@
+[
+  {
+    "source": null,
+    "name": "app",
+    "path": "app",
+    "className": "AppComponent",
+    "phase": 0,
+    "flat": true
+  },
+  {
+    "source": "features/admin/AdminScreen.tsx",
+    "name": "admin-screen",
+    "path": "features/admin/admin-screen",
+    "className": "AdminScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/assistant/AssistantPanel.tsx",
+    "name": "assistant-panel",
+    "path": "features/assistant/assistant-panel",
+    "className": "AssistantPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/assistant/ChatMarkdown.tsx",
+    "name": "chat-markdown",
+    "path": "features/assistant/chat-markdown",
+    "className": "ChatMarkdownComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/clock-viewer/ClockViewerScreen.tsx",
+    "name": "clock-viewer-screen",
+    "path": "features/clock-viewer/clock-viewer-screen",
+    "className": "ClockViewerScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/combo-loop/ComboLoopScreen.tsx",
+    "name": "combo-loop-screen",
+    "path": "features/combo-loop/combo-loop-screen",
+    "className": "ComboLoopScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/editor/CodeEditor.tsx",
+    "name": "code-editor",
+    "path": "features/editor/code-editor",
+    "className": "CodeEditorComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/editor/SourceEditorScreen.tsx",
+    "name": "source-editor-screen",
+    "path": "features/editor/source-editor-screen",
+    "className": "SourceEditorScreenComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/fcv/ConnectivityCheckScreen.tsx",
+    "name": "connectivity-check-screen",
+    "path": "features/fcv/connectivity-check-screen",
+    "className": "ConnectivityCheckScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/fcv/ConnectivityRuleGrid.tsx",
+    "name": "connectivity-rule-grid",
+    "path": "features/fcv/connectivity-rule-grid",
+    "className": "ConnectivityRuleGridComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/fec/EquivalenceCheckScreen.tsx",
+    "name": "equivalence-check-screen",
+    "path": "features/fec/equivalence-check-screen",
+    "className": "EquivalenceCheckScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/fta/TestbenchAnalyzerScreen.tsx",
+    "name": "testbench-analyzer-screen",
+    "path": "features/fta/testbench-analyzer-screen",
+    "className": "TestbenchAnalyzerScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/new-project/NewProjectScreen.tsx",
+    "name": "new-project-screen",
+    "path": "features/new-project/new-project-screen",
+    "className": "NewProjectScreenComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/open-project/OpenProjectScreen.tsx",
+    "name": "open-project-screen",
+    "path": "features/open-project/open-project-screen",
+    "className": "OpenProjectScreenComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/open-project/ProjectList.tsx",
+    "name": "project-list",
+    "path": "features/open-project/project-list",
+    "className": "ProjectListComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/profiler/ProfilerScreen.tsx",
+    "name": "profiler-screen",
+    "path": "features/profiler/profiler-screen",
+    "className": "ProfilerScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/project-files/FileNamePromptModal.tsx",
+    "name": "file-name-prompt-modal",
+    "path": "features/project-files/file-name-prompt-modal",
+    "className": "FileNamePromptModalComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/project-files/FindInFilesModal.tsx",
+    "name": "find-in-files-modal",
+    "path": "features/project-files/find-in-files-modal",
+    "className": "FindInFilesModalComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/project-files/ProjectFilesScreen.tsx",
+    "name": "project-files-screen",
+    "path": "features/project-files/project-files-screen",
+    "className": "ProjectFilesScreenComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/project-files/SourceFileTable.tsx",
+    "name": "source-file-table",
+    "path": "features/project-files/source-file-table",
+    "className": "SourceFileTableComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/project-files/WorkspaceEditorPane.tsx",
+    "name": "workspace-editor-pane",
+    "path": "features/project-files/workspace-editor-pane",
+    "className": "WorkspaceEditorPaneComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/project-files/WorkspaceFileTree.tsx",
+    "name": "workspace-file-tree",
+    "path": "features/project-files/workspace-file-tree",
+    "className": "WorkspaceFileTreeComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/project-files/fileIcons.tsx",
+    "name": "file-icons",
+    "path": "features/project-files/file-icons",
+    "className": "fileIconsComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/proof-grid/ProofGridScreen.tsx",
+    "name": "proof-grid-screen",
+    "path": "features/proof-grid/proof-grid-screen",
+    "className": "ProofGridScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/proof-structure/ProofStructureScreen.tsx",
+    "name": "proof-structure-screen",
+    "path": "features/proof-structure/proof-structure-screen",
+    "className": "ProofStructureScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/properties/PropertiesScreen.tsx",
+    "name": "properties-screen",
+    "path": "features/properties/properties-screen",
+    "className": "PropertiesScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/properties/PropertyDetailPane.tsx",
+    "name": "property-detail-pane",
+    "path": "features/properties/property-detail-pane",
+    "className": "PropertyDetailPaneComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/properties/RealPropertiesTable.tsx",
+    "name": "real-properties-table",
+    "path": "features/properties/real-properties-table",
+    "className": "RealPropertiesTableComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/rtl-schematic-view/RtlSchematicCanvas.tsx",
+    "name": "rtl-schematic-canvas",
+    "path": "features/rtl-schematic-view/rtl-schematic-canvas",
+    "className": "RtlSchematicCanvasComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/rtl-schematic-view/RtlSchematicViewPage.tsx",
+    "name": "rtl-schematic-view-page",
+    "path": "features/rtl-schematic-view/rtl-schematic-view-page",
+    "className": "RtlSchematicViewPageComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/run-log/RunLogPanel.tsx",
+    "name": "run-log-panel",
+    "path": "features/run-log/run-log-panel",
+    "className": "RunLogPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/sby-config/SbyConfigScreen.tsx",
+    "name": "sby-config-screen",
+    "path": "features/sby-config/sby-config-screen",
+    "className": "SbyConfigScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/sby-config/SbyEnginesForm.tsx",
+    "name": "sby-engines-form",
+    "path": "features/sby-config/sby-engines-form",
+    "className": "SbyEnginesFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/sby-config/SbyFilesForm.tsx",
+    "name": "sby-files-form",
+    "path": "features/sby-config/sby-files-form",
+    "className": "SbyFilesFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/sby-config/SbyOptionsForm.tsx",
+    "name": "sby-options-form",
+    "path": "features/sby-config/sby-options-form",
+    "className": "SbyOptionsFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/sby-config/SbyOverridesForm.tsx",
+    "name": "sby-overrides-form",
+    "path": "features/sby-config/sby-overrides-form",
+    "className": "SbyOverridesFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/sby-config/SbyScriptForm.tsx",
+    "name": "sby-script-form",
+    "path": "features/sby-config/sby-script-form",
+    "className": "SbyScriptFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/sby-config/SbyValidationList.tsx",
+    "name": "sby-validation-list",
+    "path": "features/sby-config/sby-validation-list",
+    "className": "SbyValidationListComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/schematic-view/PropertyInfoPanel.tsx",
+    "name": "property-info-panel",
+    "path": "features/schematic-view/property-info-panel",
+    "className": "PropertyInfoPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/schematic-view/SchematicCanvas.tsx",
+    "name": "schematic-canvas",
+    "path": "features/schematic-view/schematic-canvas",
+    "className": "SchematicCanvasComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/schematic-view/SchematicViewPage.tsx",
+    "name": "schematic-view-page",
+    "path": "features/schematic-view/schematic-view-page",
+    "className": "SchematicViewPageComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/search/SearchScreen.tsx",
+    "name": "search-screen",
+    "path": "features/search/search-screen",
+    "className": "SearchScreenComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/settings/SettingsScreen.tsx",
+    "name": "settings-screen",
+    "path": "features/settings/settings-screen",
+    "className": "SettingsScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/settings/SettingsSection.tsx",
+    "name": "settings-section",
+    "path": "features/settings/settings-section",
+    "className": "SettingsSectionComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/settings/theme/ThemeCustomizer.tsx",
+    "name": "theme-customizer",
+    "path": "features/settings/theme/theme-customizer",
+    "className": "ThemeCustomizerComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/settings/theme/ThemeGallery.tsx",
+    "name": "theme-gallery",
+    "path": "features/settings/theme/theme-gallery",
+    "className": "ThemeGalleryComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/settings/theme/ThemePreview.tsx",
+    "name": "theme-preview",
+    "path": "features/settings/theme/theme-preview",
+    "className": "ThemePreviewComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/settings/theme/ThemeSettings.tsx",
+    "name": "theme-settings",
+    "path": "features/settings/theme/theme-settings",
+    "className": "ThemeSettingsComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/setup/SetupScreen.tsx",
+    "name": "setup-screen",
+    "path": "features/setup/setup-screen",
+    "className": "SetupScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/shell/AppShell.tsx",
+    "name": "app-shell",
+    "path": "features/shell/app-shell",
+    "className": "AppShellComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/AppModeChoiceOverlay.tsx",
+    "name": "app-mode-choice-overlay",
+    "path": "features/shell/components/app-mode-choice-overlay",
+    "className": "AppModeChoiceOverlayComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/AppTabs.tsx",
+    "name": "app-tabs",
+    "path": "features/shell/components/app-tabs",
+    "className": "AppTabsComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/CommandPalette.tsx",
+    "name": "command-palette",
+    "path": "features/shell/components/command-palette",
+    "className": "CommandPaletteComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/MenuBar.tsx",
+    "name": "menu-bar",
+    "path": "features/shell/components/menu-bar",
+    "className": "MenuBarComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/NavRail.tsx",
+    "name": "nav-rail",
+    "path": "features/shell/components/nav-rail",
+    "className": "NavRailComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/ProjectSetupOverlay.tsx",
+    "name": "project-setup-overlay",
+    "path": "features/shell/components/project-setup-overlay",
+    "className": "ProjectSetupOverlayComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/ShellModals.tsx",
+    "name": "shell-modals",
+    "path": "features/shell/components/shell-modals",
+    "className": "ShellModalsComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/StatusBar.tsx",
+    "name": "status-bar",
+    "path": "features/shell/components/status-bar",
+    "className": "StatusBarComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/TitleBar.tsx",
+    "name": "title-bar",
+    "path": "features/shell/components/title-bar",
+    "className": "TitleBarComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/shell/components/Toolbar.tsx",
+    "name": "toolbar",
+    "path": "features/shell/components/toolbar",
+    "className": "ToolbarComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/source-browser/SourceBrowserScreen.tsx",
+    "name": "source-browser-screen",
+    "path": "features/source-browser/source-browser-screen",
+    "className": "SourceBrowserScreenComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclElaborationForm.tsx",
+    "name": "tcl-elaboration-form",
+    "path": "features/tcl/tcl-elaboration-form",
+    "className": "TclElaborationFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclFcvForm.tsx",
+    "name": "tcl-fcv-form",
+    "path": "features/tcl/tcl-fcv-form",
+    "className": "TclFcvFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclFpvForm.tsx",
+    "name": "tcl-fpv-form",
+    "path": "features/tcl/tcl-fpv-form",
+    "className": "TclFpvFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclGeneratorScreen.tsx",
+    "name": "tcl-generator-screen",
+    "path": "features/tcl/tcl-generator-screen",
+    "className": "TclGeneratorScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclSchedulingForm.tsx",
+    "name": "tcl-scheduling-form",
+    "path": "features/tcl/tcl-scheduling-form",
+    "className": "TclSchedulingFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclSetupForm.tsx",
+    "name": "tcl-setup-form",
+    "path": "features/tcl/tcl-setup-form",
+    "className": "TclSetupFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclSourceFileBrowserModal.tsx",
+    "name": "tcl-source-file-browser-modal",
+    "path": "features/tcl/tcl-source-file-browser-modal",
+    "className": "TclSourceFileBrowserModalComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclSourcesForm.tsx",
+    "name": "tcl-sources-form",
+    "path": "features/tcl/tcl-sources-form",
+    "className": "TclSourcesFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclTasksForm.tsx",
+    "name": "tcl-tasks-form",
+    "path": "features/tcl/tcl-tasks-form",
+    "className": "TclTasksFormComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl/TclValidationList.tsx",
+    "name": "tcl-validation-list",
+    "path": "features/tcl/tcl-validation-list",
+    "className": "TclValidationListComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/tcl-console/TclConsoleScreen.tsx",
+    "name": "tcl-console-screen",
+    "path": "features/tcl-console/tcl-console-screen",
+    "className": "TclConsoleScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/CexPanel.tsx",
+    "name": "cex-panel",
+    "path": "features/waveform/cex-panel",
+    "className": "CexPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/CexViewerPage.tsx",
+    "name": "cex-viewer-page",
+    "path": "features/waveform/cex-viewer-page",
+    "className": "CexViewerPageComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/WaveformScreen.tsx",
+    "name": "waveform-screen",
+    "path": "features/waveform/waveform-screen",
+    "className": "WaveformScreenComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/annotator/WaveformAnnotator.tsx",
+    "name": "waveform-annotator",
+    "path": "features/waveform/annotator/waveform-annotator",
+    "className": "WaveformAnnotatorComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/ComparisonPanel.tsx",
+    "name": "comparison-panel",
+    "path": "features/waveform/components/comparison-panel",
+    "className": "ComparisonPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/GroupsPanel.tsx",
+    "name": "groups-panel",
+    "path": "features/waveform/components/groups-panel",
+    "className": "GroupsPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/HierarchyPanel.tsx",
+    "name": "hierarchy-panel",
+    "path": "features/waveform/components/hierarchy-panel",
+    "className": "HierarchyPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/RtlOccurrencesModal.tsx",
+    "name": "rtl-occurrences-modal",
+    "path": "features/waveform/components/rtl-occurrences-modal",
+    "className": "RtlOccurrencesModalComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/SnapshotPanel.tsx",
+    "name": "snapshot-panel",
+    "path": "features/waveform/components/snapshot-panel",
+    "className": "SnapshotPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/WaveListPanel.tsx",
+    "name": "wave-list-panel",
+    "path": "features/waveform/components/wave-list-panel",
+    "className": "WaveListPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/WaveformCanvas.tsx",
+    "name": "waveform-canvas",
+    "path": "features/waveform/components/waveform-canvas",
+    "className": "WaveformCanvasComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/WaveformInspector.tsx",
+    "name": "waveform-inspector",
+    "path": "features/waveform/components/waveform-inspector",
+    "className": "WaveformInspectorComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/WaveformMinimap.tsx",
+    "name": "waveform-minimap",
+    "path": "features/waveform/components/waveform-minimap",
+    "className": "WaveformMinimapComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/components/WaveformToolbar.tsx",
+    "name": "waveform-toolbar",
+    "path": "features/waveform/components/waveform-toolbar",
+    "className": "WaveformToolbarComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/protocol/CustomProtocolBuilder.tsx",
+    "name": "custom-protocol-builder",
+    "path": "features/waveform/protocol/custom-protocol-builder",
+    "className": "CustomProtocolBuilderComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/protocol/ProtocolConfigureStep.tsx",
+    "name": "protocol-configure-step",
+    "path": "features/waveform/protocol/protocol-configure-step",
+    "className": "ProtocolConfigureStepComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/protocol/ProtocolLibraryStep.tsx",
+    "name": "protocol-library-step",
+    "path": "features/waveform/protocol/protocol-library-step",
+    "className": "ProtocolLibraryStepComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/protocol/ProtocolMapStep.tsx",
+    "name": "protocol-map-step",
+    "path": "features/waveform/protocol/protocol-map-step",
+    "className": "ProtocolMapStepComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/protocol/ProtocolPanel.tsx",
+    "name": "protocol-panel",
+    "path": "features/waveform/protocol/protocol-panel",
+    "className": "ProtocolPanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/protocol/ProtocolValueField.tsx",
+    "name": "protocol-value-field",
+    "path": "features/waveform/protocol/protocol-value-field",
+    "className": "ProtocolValueFieldComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/waveform/protocol/ProtocolWorkspace.tsx",
+    "name": "protocol-workspace",
+    "path": "features/waveform/protocol/protocol-workspace",
+    "className": "ProtocolWorkspaceComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "features/workspace/ProjectPicker.tsx",
+    "name": "project-picker",
+    "path": "features/workspace/project-picker",
+    "className": "ProjectPickerComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "features/workspace/WorkspaceLauncher.tsx",
+    "name": "workspace-launcher",
+    "path": "features/workspace/workspace-launcher",
+    "className": "WorkspaceLauncherComponent",
+    "phase": 1,
+    "flat": false
+  },
+  {
+    "source": "shared/components/AiTextIcon.tsx",
+    "name": "ai-text-icon",
+    "path": "shared/components/ai-text-icon",
+    "className": "AiTextIconComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/AsyncBoundary.tsx",
+    "name": "async-boundary",
+    "path": "shared/components/async-boundary",
+    "className": "AsyncBoundaryComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/BrandMark.tsx",
+    "name": "brand-mark",
+    "path": "shared/components/brand-mark",
+    "className": "BrandMarkComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/CodeBlock.tsx",
+    "name": "code-block",
+    "path": "shared/components/code-block",
+    "className": "CodeBlockComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/EmptyState.tsx",
+    "name": "empty-state",
+    "path": "shared/components/empty-state",
+    "className": "EmptyStateComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/ErrorState.tsx",
+    "name": "error-state",
+    "path": "shared/components/error-state",
+    "className": "ErrorStateComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/KeyValueList.tsx",
+    "name": "key-value-list",
+    "path": "shared/components/key-value-list",
+    "className": "KeyValueListComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/MetricTile.tsx",
+    "name": "metric-tile",
+    "path": "shared/components/metric-tile",
+    "className": "MetricTileComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/Panel.tsx",
+    "name": "panel",
+    "path": "shared/components/panel",
+    "className": "PanelComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/ReadoutHeader.tsx",
+    "name": "readout-header",
+    "path": "shared/components/readout-header",
+    "className": "ReadoutHeaderComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/ScreenContainer.tsx",
+    "name": "screen-container",
+    "path": "shared/components/screen-container",
+    "className": "ScreenContainerComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/ScreenIcon.tsx",
+    "name": "screen-icon",
+    "path": "shared/components/screen-icon",
+    "className": "ScreenIconComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/SegmentedProgress.tsx",
+    "name": "segmented-progress",
+    "path": "shared/components/segmented-progress",
+    "className": "SegmentedProgressComponent",
+    "phase": 2,
+    "flat": false
+  },
+  {
+    "source": "shared/components/StatusTag.tsx",
+    "name": "status-tag",
+    "path": "shared/components/status-tag",
+    "className": "StatusTagComponent",
+    "phase": 2,
+    "flat": false
+  }
+]

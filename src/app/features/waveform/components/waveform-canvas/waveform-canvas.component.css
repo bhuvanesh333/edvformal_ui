@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.canvas-host {
+  width: 100%;
+  min-height: 200px;
+  overflow: visible;
+  background: var(--edv-bg);
+}
+.canvas-layers {
+  position: sticky;
+  top: 0;
+  display: grid;
+}
+canvas {
+  grid-area: 1 / 1;
+  display: block;
+  cursor: crosshair;
+}
+canvas[aria-hidden='true'] {
+  pointer-events: none;
+}

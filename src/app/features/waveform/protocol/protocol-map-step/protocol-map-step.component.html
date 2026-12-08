@@ -1,0 +1,119 @@
+@if (state.schema(); as schema) {
+  <div class="protocol-step">
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <strong class="ant-typography">Map VCD signals</strong>
+      <span class="ant-typography ant-typography-secondary"
+        >{{ mapped() }} of {{ schema.signals.length }} mapped · {{ required() }} required</span
+      >
+      <button nz-button nzSize="small" type="button" (click)="state.changeStep('configure')">
+        Back to configuration
+      </button>
+      <button nz-button nzSize="small" nzType="primary" type="button" (click)="state.autoMap()">
+        Auto-map by name
+      </button>
+      <button nz-button nzSize="small" type="button" (click)="state.clearBindings()">Clear</button>
+    </div>
+
+    @if (state.waveform.signals().length === 0) {
+      <nz-alert
+        nzType="warning"
+        nzShowIcon
+        nzMessage="No signals available"
+        nzDescription="Open a VCD in the waveform viewer before mapping a protocol."
+      />
+    }
+
+    <nz-table nzSize="small" [nzFrontPagination]="false" [nzShowPagination]="false">
+      <thead>
+        <tr>
+          <th style="width: 200px">Logical signal</th>
+          <th style="width: 100px">Role</th>
+          <th style="width: 120px">Width</th>
+          <th>VCD signal</th>
+          <th style="width: 120px">Active level</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.spec.key) {
+          <tr>
+            <td>
+              <div class="protocol-map-name">
+                <strong class="ant-typography">{{ row.spec.label }}</strong>
+                @if (row.spec.required) {
+                  <span class="ant-typography ant-typography-danger"> *</span>
+                }
+                <div>
+                  <code>{{ row.spec.key }}</code>
+                </div>
+                @if (row.spec.description) {
+                  <span class="ant-typography ant-typography-secondary">{{ row.spec.description }}</span>
+                }
+                @for (issue of row.issues; track $index) {
+                  <div>
+                    <span
+                      class="ant-typography"
+                      [class.ant-typography-danger]="issue.severity === 'error'"
+                      [class.ant-typography-warning]="issue.severity !== 'error'"
+                      >{{ issue.message }}</span
+                    >
+                  </div>
+                }
+              </div>
+            </td>
+            <td>
+              <nz-tag>{{ row.spec.role }}</nz-tag>
+            </td>
+            <td>
+              @if (row.widthRange; as range) {
+                <div style="display: flex; align-items: center; gap: 4px">
+                  <nz-input-number
+                    nzSize="small"
+                    [attr.aria-label]="row.spec.label + ' width'"
+                    [nzMin]="range.min"
+                    [nzMax]="range.max"
+                    [ngModel]="row.binding.width"
+                    (ngModelChange)="state.width(row.spec.key, $event)"
+                  />
+                  <span class="ant-typography ant-typography-secondary">{{ widthLabel(range) }}</span>
+                </div>
+              } @else {
+                <span class="ant-typography mono">{{ widthLabel(row.spec.width) }}</span>
+              }
+            </td>
+            <td>
+              <label class="sr-only" [for]="'protocol-binding-' + row.spec.key"
+                >{{ row.spec.label }} VCD signal</label
+              >
+              <nz-select
+                class="protocol-signal-select"
+                nzSize="small"
+                nzShowSearch
+                nzAllowClear
+                nzPlaceHolder="unmapped"
+                [nzId]="'protocol-binding-' + row.spec.key"
+                [nzOptions]="row.options"
+                [ngModel]="row.binding.signalId"
+                (ngModelChange)="state.bind(row.spec.key, $event)"
+              />
+            </td>
+            <td>
+              <nz-select
+                class="protocol-level-select"
+                nzSize="small"
+                [attr.aria-label]="row.spec.label + ' active level'"
+                [nzDisabled]="row.spec.polarityConfigurable === false"
+                [ngModel]="row.binding.activeLevel"
+                (ngModelChange)="state.polarity(row.spec.key, $event)"
+              >
+                <nz-option nzValue="high" nzLabel="active high" />
+                <nz-option nzValue="low" nzLabel="active low" />
+              </nz-select>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </div>
+} @else {
+  <nz-empty nzNotFoundImage="simple" nzNotFoundContent="Choose a protocol first" />
+}

@@ -1,0 +1,44 @@
+<app-screen-container>
+  <div class="split-row">
+    <div class="split-column" style="flex: 1 1 0; min-width: 0">
+      <app-panel
+        title="Open Existing Project"
+        [subtitle]="workspace.workspace() ? 'Projects in ' + workspace.workspace()!.name : ''"
+        [fill]="true"
+      >
+        <app-async-boundary
+          [isLoading]="loading()"
+          [error]="error()"
+          context="Loading projects"
+          (retry)="load()"
+        >
+          @if (workspace.projects().length === 0) {
+            <nz-empty nzNotFoundContent="No projects in this workspace" />
+          } @else {
+            <div class="ant-list open-project-list">
+              @for (project of workspace.projects(); track project.id) {
+                <nz-card nzSize="small" nzHoverable class="project-picker-card" (click)="select(project)">
+                  <div style="display: flex; align-items: center; gap: 8px">
+                    <strong class="ant-typography">{{ project.name }}</strong>
+                    <nz-tag [nzColor]="statusColor[project.status]">{{ project.status }}</nz-tag>
+                    @if (project.id === workspace.project()?.id) {
+                      <nz-tag nzColor="success">open</nz-tag>
+                    }
+                  </div>
+                  <span class="ant-typography ant-typography-secondary project-picker-card-path">{{
+                    project.path
+                  }}</span>
+                  @if (project.topModule) {
+                    <span class="ant-typography ant-typography-secondary project-picker-card-meta"
+                      >top {{ project.topModule }}</span
+                    >
+                  }
+                </nz-card>
+              }
+            </div>
+          }
+        </app-async-boundary>
+      </app-panel>
+    </div>
+  </div>
+</app-screen-container>

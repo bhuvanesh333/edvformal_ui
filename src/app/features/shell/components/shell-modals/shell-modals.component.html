@@ -1,0 +1,98 @@
+@if (shell.commandsVisible()) {
+  <app-command-palette />
+}
+@if (shell.showModeChoice()) {
+  <app-app-mode-choice-overlay />
+}
+
+<nz-modal
+  [nzVisible]="shell.openModal() === 'about'"
+  nzTitle="About edvFormal"
+  [nzWidth]="480"
+  nzOkText="OK"
+  (nzOnOk)="close()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <div class="about-brand" style="display: flex; justify-content: center">
+      <app-brand-mark size="large" />
+    </div>
+    <nz-descriptions nzSize="small" [nzColumn]="1" [nzColon]="false">
+      <nz-descriptions-item nzTitle="Version">{{ config.version }}</nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Build">{{ config.buildDate }}</nz-descriptions-item>
+      <nz-descriptions-item nzTitle="License">{{ config.license }}</nz-descriptions-item>
+    </nz-descriptions>
+    <p class="ant-typography ant-typography-secondary about-blurb">
+      edvformal, multi-engine formal verification platform for SystemVerilog designs.
+    </p>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="shell.openModal() === 'save-as'"
+  nzTitle="Save Project As"
+  nzOkText="Save"
+  (nzOnOk)="saveAs()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <form ngNoForm nz-form nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label>Project name</nz-form-label>
+        <nz-form-control
+          ><input nz-input nzSize="small" name="name" [ngModel]="workspace.project()?.name"
+        /></nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Location</nz-form-label>
+        <nz-form-control
+          ><input nz-input nzSize="small" name="root" [ngModel]="workspace.project()?.path"
+        /></nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="shell.openModal() === 'shortcuts'"
+  nzTitle="Keyboard Shortcuts"
+  [nzWidth]="560"
+  nzOkText="OK"
+  (nzOnOk)="close()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <nz-table nzSize="small" [nzData]="shortcuts" [nzShowPagination]="false" #table>
+      <thead>
+        <tr>
+          <th nzWidth="140px">Shortcut</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table.data; track row.keys) {
+          <tr>
+            <td>
+              <code class="ant-typography">{{ row.keys }}</code>
+            </td>
+            <td>{{ row.action }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="shell.openModal() === 'new-window'"
+  nzTitle="New Window"
+  nzOkText="Open Window"
+  (nzOnOk)="openWindow()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <p class="ant-typography ant-typography-secondary">
+      Opens a new edvFormal window sharing the current project database.
+    </p>
+  </ng-container>
+</nz-modal>

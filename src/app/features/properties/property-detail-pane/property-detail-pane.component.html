@@ -1,0 +1,151 @@
+<ng-template #nameTpl
+  ><span class="ant-typography"
+    ><code>{{ property()?.name }}</code></span
+  ></ng-template
+>
+<ng-template #assumeNameTpl
+  ><span class="ant-typography"
+    ><code>{{ assume()?.name }}</code></span
+  ></ng-template
+>
+<ng-template #statusTpl>
+  @if (property(); as property) {
+    <app-display-status-tag
+      [result]="property"
+      [clickable]="falsifiedWithTrace()"
+      (openCex)="actions.openCex(property)"
+    />
+  }
+</ng-template>
+
+@if (property(); as property) {
+  <div class="property-detail">
+    @if (!actions.isFcv()) {
+      <app-key-value-list [entries]="entries()" />
+      <nz-divider class="property-detail-divider" />
+    }
+
+    @if (actions.isFcv()) {
+      <!-- Generated from a connectivity rule, not hand-authored SVA: the rule's
+           timing replaces "SVA definition". -->
+      @if (actions.fcvMode() === 'extraction') {
+        <nz-table
+          nzSize="small"
+          class="fcv-rule-detail-table"
+          [nzData]="ruleRows()"
+          [nzFrontPagination]="false"
+          [nzShowPagination]="false"
+        >
+          <thead>
+            <tr>
+              <th nzWidth="100px"></th>
+              <th nzWidth="38%">Expected Value</th>
+              <th nzWidth="38%">Actual Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of ruleRows(); track row.key) {
+              <tr>
+                <td>
+                  <strong class="ant-typography" style="white-space: nowrap">{{ row.field }}</strong>
+                </td>
+                <td>{{ row.expected ?? '—' }}</td>
+                <td>{{ row.actual ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      } @else {
+        <nz-table nzSize="small" [nzData]="ruleRows()" [nzFrontPagination]="false" [nzShowPagination]="false">
+          <tbody>
+            @for (row of ruleRows(); track row.key) {
+              <tr>
+                <td>
+                  <strong class="ant-typography">{{ row.field }}</strong>
+                </td>
+                <td>{{ row.value ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      }
+    } @else {
+      <strong class="ant-typography section-title">SVA definition</strong>
+      <app-code-block
+        [maxHeight]="260"
+        [wrap]="true"
+        [language]="sv"
+        [code]="property.definition ?? '// definition unavailable'"
+      />
+    }
+
+    <!-- extract_only has nothing an action would act on: no trace, no verdict,
+         no source or schematic target of its own. -->
+    @if (actions.fcvMode() !== 'extract_only') {
+      <nz-divider class="property-detail-divider" />
+      <strong class="ant-typography section-title">Actions</strong>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        @if (!actions.isFcv() || status(property) === 'falsified') {
+          <button
+            nz-button
+            nzSize="small"
+            nzType="primary"
+            type="button"
+            [disabled]="!property.traceVcd"
+            (click)="actions.openCex(property)"
+          >
+            {{ property.kind === 'cover' ? 'View Trace' : 'View CEX' }}
+          </button>
+        }
+        @if (!actions.isFcv()) {
+          <button
+            nz-button
+            nzSize="small"
+            type="button"
+            [disabled]="!property.sourceFile"
+            (click)="actions.goToSource(property)"
+          >
+            Go to source
+          </button>
+        }
+        <button
+          nz-button
+          nzSize="small"
+          type="button"
+          [disabled]="!actions.topModule()"
+          (click)="actions.openRtlLogic(property.name, property.definition)"
+        >
+          Schematic View
+        </button>
+      </div>
+    }
+  </div>
+} @else if (assume(); as assume) {
+  <div class="property-detail">
+    <app-key-value-list [entries]="assumeEntries()" />
+    <nz-divider class="property-detail-divider" />
+    <strong class="ant-typography section-title">SVA definition</strong>
+    <app-code-block
+      [maxHeight]="260"
+      [wrap]="true"
+      [language]="sv"
+      [code]="assume.definition ?? '// definition unavailable'"
+    />
+    <nz-divider class="property-detail-divider" />
+    <strong class="ant-typography section-title">Actions</strong>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <button nz-button nzSize="small" type="button" (click)="actions.goToSource(assume)">
+        Go to source
+      </button>
+      <button
+        nz-button
+        nzSize="small"
+        type="button"
+        [disabled]="!actions.topModule()"
+        (click)="actions.openRtlLogic(assume.name, assume.definition)"
+      >
+        Schematic View
+      </button>
+    </div>
+  </div>
+}

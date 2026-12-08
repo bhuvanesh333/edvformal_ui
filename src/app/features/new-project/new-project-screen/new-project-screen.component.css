@@ -1,0 +1,5 @@
+:host {
+  /* No box of its own, like the React screen: `.screen` sits directly in the
+     overlay (or route outlet) flex column and fills it. */
+  display: contents;
+}

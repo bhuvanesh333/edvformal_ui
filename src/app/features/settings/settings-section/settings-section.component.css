@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+section {
+  border-bottom: 1px solid var(--edv-line);
+  padding: 18px 0;
+}
+h2 {
+  font-size: 17px;
+}

@@ -1,0 +1,72 @@
+<app-screen-container>
+  <div class="split-row">
+    <div class="split-column" style="width: 46%">
+      <app-panel title="Verification Flow" subtitle="captured setup" [fill]="true">
+        <app-async-boundary
+          [isLoading]="loading() && !steps().length"
+          [error]="stepsError()"
+          context="Loading setup flow"
+          (retry)="load()"
+        >
+          <nz-steps nzDirection="vertical" nzSize="small" [nzCurrent]="activeIndex()">
+            @for (step of steps(); track step.index) {
+              <nz-step
+                [nzTitle]="step.title"
+                [nzDescription]="description"
+                [nzStatus]="step.state === 'done' ? 'finish' : step.state === 'active' ? 'process' : 'wait'"
+                [nzIcon]="step.state === 'done' ? doneIcon : undefined"
+              >
+                <ng-template #description
+                  ><span class="ant-typography ant-typography-secondary mono setup-command">{{
+                    step.command
+                  }}</span></ng-template
+                >
+                <ng-template #doneIcon><span nz-icon nzType="check"></span></ng-template>
+              </nz-step>
+            }
+          </nz-steps>
+        </app-async-boundary>
+      </app-panel>
+    </div>
+
+    <div class="split-column">
+      <app-panel title="Engine Settings" subtitle="proof orchestration" [fill]="true">
+        <app-async-boundary
+          [isLoading]="loading() && !settings()"
+          [error]="settingsError()"
+          context="Loading engine settings"
+          (retry)="load()"
+        >
+          <nz-tabs nzSize="small">
+            <nz-tab nzTitle="Basic">
+              @if (settings(); as s) {
+                <app-key-value-list [entries]="basicEntries()" />
+              }
+            </nz-tab>
+            <nz-tab nzTitle="Solvers">
+              @if (settings(); as s) {
+                <app-key-value-list [entries]="solverEntries()" />
+              }
+            </nz-tab>
+          </nz-tabs>
+
+          <div class="setup-script">
+            <nz-badge nzStatus="processing" nzText="Captured setup script" />
+            <app-code-block [code]="script" [maxHeight]="160" />
+            <span class="ant-space" style="display: inline-flex; gap: 6px">
+              <button nz-button nzSize="small" nzType="primary" (click)="notify.info('Sourcing setup.tcl…')">
+                Source Script
+              </button>
+              <button nz-button nzSize="small" (click)="notify.success('Saved setup.tcl')">
+                Save Script
+              </button>
+              <button nz-button nzSize="small" (click)="notify.info('Reusing captured setup')">
+                Reuse Setup
+              </button>
+            </span>
+          </div>
+        </app-async-boundary>
+      </app-panel>
+    </div>
+  </div>
+</app-screen-container>

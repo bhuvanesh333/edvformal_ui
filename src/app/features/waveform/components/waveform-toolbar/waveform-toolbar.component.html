@@ -1,0 +1,181 @@
+<div class="waveform-toolbar" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+  <div style="display: inline-flex; align-items: center; gap: 4px">
+    <button nz-button nzSize="small" type="button" (click)="picker.click()">
+      <nz-icon nzType="folder-open" nzTheme="outline" /><span>Open VCD</span>
+    </button>
+    <input #picker class="waveform-file-input" type="file" accept=".vcd" hidden (change)="open($event)" />
+    <button nz-button nzSize="small" type="button" (click)="state.sample()">Sample trace</button>
+    @if (state.sourceName()) {
+      <span
+        class="ant-typography ant-typography-secondary mono waveform-source-name"
+        [title]="state.sourceName()"
+        >{{ state.sourceName() }}</span
+      >
+    }
+  </div>
+
+  <nz-divider nzType="vertical" />
+
+  <div style="display: inline-flex; gap: 2px">
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Zoom in"
+      aria-label="Zoom in"
+      (click)="state.zoom(0.5)"
+    >
+      <nz-icon nzType="plus" nzTheme="outline" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Zoom out"
+      aria-label="Zoom out"
+      (click)="state.zoom(2)"
+    >
+      <nz-icon nzType="minus" nzTheme="outline" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Fit the whole trace"
+      aria-label="Fit"
+      (click)="state.fit()"
+    >
+      <nz-icon nzType="column-width" nzTheme="outline" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Pan left"
+      aria-label="Pan left"
+      (click)="state.pan(-1)"
+    >
+      <nz-icon nzType="left" nzTheme="outline" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Pan right"
+      aria-label="Pan right"
+      (click)="state.pan(1)"
+    >
+      <nz-icon nzType="right" nzTheme="outline" />
+    </button>
+  </div>
+
+  <nz-divider nzType="vertical" />
+
+  <div style="display: inline-flex; gap: 4px">
+    <input
+      nz-input
+      nzSize="small"
+      class="waveform-time-input"
+      aria-label="Go to simulation time"
+      [placeholder]="state.session() ? 'time (' + state.session()!.timescale + ')' : 'time'"
+      [(ngModel)]="time"
+      (keydown.enter)="go()"
+    />
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Go to time"
+      aria-label="Go"
+      [disabled]="!time.trim() || !state.session()"
+      (click)="go()"
+    >
+      <nz-icon nzType="aim" nzTheme="outline" />
+    </button>
+  </div>
+
+  <nz-divider nzType="vertical" />
+
+  <div style="display: inline-flex; gap: 4px">
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Previous edge"
+      aria-label="Previous edge"
+      (click)="state.nextTransition(-1)"
+    >
+      <nz-icon nzType="step-backward" nzTheme="outline" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Next edge"
+      aria-label="Next edge"
+      (click)="state.nextTransition(1)"
+    >
+      <nz-icon nzType="step-forward" nzTheme="outline" />
+    </button>
+  </div>
+
+  <nz-divider nzType="vertical" />
+
+  <nz-select
+    class="waveform-radix-select"
+    nzSize="small"
+    aria-label="Signal radix"
+    [ngModel]="state.radix()"
+    (ngModelChange)="state.radix.set($event)"
+  >
+    <nz-option nzValue="hex" nzLabel="hex" />
+    <nz-option nzValue="decimal" nzLabel="dec" />
+    <nz-option nzValue="binary" nzLabel="bin" />
+    <nz-option nzValue="ascii" nzLabel="ascii" />
+  </nz-select>
+
+  <div class="waveform-toolbar-spacer"></div>
+
+  <div style="display: inline-flex; gap: 4px">
+    <nz-select
+      class="waveform-renderer-select"
+      nzSize="small"
+      aria-label="Waveform renderer"
+      [ngModel]="state.rendererPreference()"
+      (ngModelChange)="state.setRendererPreference($event)"
+    >
+      <nz-option nzValue="auto" nzLabel="Renderer: auto" />
+      <nz-option nzValue="webgl2" nzLabel="Renderer: GPU" />
+      <nz-option nzValue="canvas2d" nzLabel="Renderer: 2D" />
+    </nz-select>
+    <button nz-button nzSize="small" type="button" (click)="bookmark()" [disabled]="state.cursor() === null">
+      Bookmark
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Shift-click also places markers"
+      [nzType]="state.measuring() ? 'primary' : 'default'"
+      [attr.aria-pressed]="state.measuring()"
+      (click)="state.measuring.set(!state.measuring())"
+    >
+      Measure A/B
+    </button>
+  </div>
+
+  @if (timeError()) {
+    <span role="status" class="ant-typography ant-typography-secondary waveform-navigation-status">{{
+      timeError()
+    }}</span>
+  }
+</div>

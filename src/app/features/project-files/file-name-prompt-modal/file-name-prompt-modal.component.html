@@ -1,0 +1,29 @@
+<nz-modal
+  [nzVisible]="true"
+  [nzTitle]="title()"
+  [nzContent]="body"
+  [nzOkLoading]="confirmLoading()"
+  [nzOkDisabled]="touched() && !validation().valid"
+  (nzOnOk)="submit()"
+  (nzOnCancel)="cancelled.emit()"
+  (nzAfterOpen)="focusInput()"
+/>
+<ng-template #body>
+  <form ngNoForm nz-form nzLayout="vertical" (submit)="$event.preventDefault(); submit()">
+    <nz-form-item>
+      <nz-form-label nzFor="entry-name">Name</nz-form-label>
+      <nz-form-control [nzValidateStatus]="error() ? 'error' : ''" [nzErrorTip]="error()">
+        <input
+          #nameInput
+          id="entry-name"
+          nz-input
+          autocomplete="off"
+          [placeholder]="placeholder()"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+          (blur)="touched.set(true)"
+        />
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+</ng-template>

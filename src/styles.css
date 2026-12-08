@@ -1,0 +1,5218 @@
+/* ==========================================================================
+   edvFormal — global styles
+   --------------------------------------------------------------------------
+   antd owns component appearance. This sheet covers only what antd has no
+   token for: the application frame's fixed-height regions, the canvas hosts,
+   and a small set of semantic colour aliases the canvas painters and inline
+   styles read.
+   ========================================================================== */
+
+/* The active theme is published as these custom properties by `ThemeVariables`
+   in AntdProvider. The values below are the shipped default (Graphite), kept
+   here so the first paint — which happens before any effect runs — is already
+   themed, and so this sheet is readable on its own. Never hardcode a colour
+   below this block: add a variable and let the theme own it. */
+:root {
+  --edv-bg: #14161c;
+  --edv-surface: #1b1e26;
+  --edv-elevated: #21252f;
+  --edv-line: #333a45;
+  --edv-line-soft: #262a33;
+  --edv-fill-strong: #33363d;
+  --edv-fill: #2b2e36;
+  --edv-fill-soft: #252932;
+  --edv-fill-subtle: #20232b;
+  --edv-ink: #e6e9ef;
+  --edv-ink-dim: #9aa3b2;
+  --edv-ink-faint: #6b7482;
+
+  --edv-accent: #00bbdd;
+  --edv-accent-soft: rgb(0 187 221 / 0.16);
+  --edv-success: #3ecf8e;
+  --edv-warning: #f0b429;
+  --edv-error: #ff6b6b;
+  --edv-info: #5b9dff;
+  --edv-neutral: #6b7482;
+
+  --edv-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --edv-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --edv-on-accent: #14161c;
+  --edv-radius: 6px;
+  --edv-line-width: 1px;
+  --edv-shadow: 0 4px 14px rgb(0 0 0 / 45%);
+  --edv-shadow-sm: 0 1px 4px rgb(0 0 0 / 35%);
+
+  /* Layout metrics — fixed regions of the application frame, not themeable. */
+  --edv-title-bar-height: 34px;
+  --edv-toolbar-height: 44px;
+  --edv-status-bar-height: 28px;
+  --edv-editor-status-bar-height: 22px;
+
+  /* The rail scales with the viewport: on a 24" workstation a 56px strip of
+     8px glyphs is needlessly hard to hit, and on a laptop a fixed wide rail
+     eats screen the waveform needs. `clamp` keeps it inside sane bounds at
+     both ends, and the icon and label track the same measure so the button
+     never outgrows its box. */
+  --edv-rail-width: clamp(60px, 4.6vw, 92px);
+  --edv-rail-icon: clamp(19px, 1.55vw, 28px);
+  --edv-rail-label: clamp(9px, 0.62vw, 11px);
+  /* Gap between the rail edge and the button, both sides. */
+  --edv-rail-inset: 6px;
+}
+
+/* Density is part of the theme, so the rail follows it too. */
+:root[data-theme-density='compact'] {
+  --edv-rail-width: clamp(54px, 4vw, 78px);
+  --edv-rail-icon: clamp(17px, 1.35vw, 24px);
+  --edv-rail-label: clamp(8px, 0.55vw, 10px);
+  --edv-rail-inset: 5px;
+}
+
+:root[data-theme-density='spacious'] {
+  --edv-rail-width: clamp(68px, 5.2vw, 104px);
+  --edv-rail-icon: clamp(21px, 1.75vw, 32px);
+  --edv-rail-label: clamp(10px, 0.68vw, 12px);
+  --edv-rail-inset: 7px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/*
+ * Scale the whole app up on very large / high-resolution displays.
+ *
+ * Every size in this stylesheet is a fixed px value (10-13px type, 28-44px
+ * chrome) tuned for a normal desktop monitor viewed at arm's length. On a
+ * 40"+ display — almost always a 3840px-wide 4K panel or wider — those same
+ * CSS pixels are correct in absolute terms but the monitor is typically used
+ * from further away (more like a TV than a desk), so the UI reads as tiny.
+ *
+ * `zoom` scales type, icons, spacing and borders together, uniformly, with
+ * zero risk to the thousands of existing px values — it is what browser
+ * page-zoom does. It is set in exactly one place (`html`): `zoom` compounds
+ * multiplicatively wherever it is re-declared further down the tree, so
+ * setting it again on, say, `.app-shell` would silently double the effect.
+ *
+ * `position: fixed` layers (the launcher, the app-mode/setup overlays) need no
+ * special handling — a fixed element's `inset`-driven box resolves against the
+ * true viewport regardless of an ancestor's zoom, confirmed live rather than
+ * assumed. The one exception is any *explicit* `vh`/`vw` length, which — like
+ * every other absolute length under a zoomed ancestor — is scaled by the
+ * cumulative zoom when rendered (also confirmed live: `62.5vh` under `zoom:
+ * 1.6` renders as a full `100vh`). `.app-shell`'s `height: 100vh` is exactly
+ * that case, so it is compensated below by dividing by `--edv-ui-zoom`; every
+ * other `vh`/`vw` use in this file gets the same treatment where it appears.
+ *
+ * Breakpoints are keyed on logical CSS px, which already accounts for OS-level
+ * display scaling — a 4K panel already scaled to 200% in the OS reports 1920px
+ * wide and correctly gets no extra zoom here.
+ */
+:root {
+  --edv-ui-zoom: 1;
+}
+
+@media (min-width: 2560px) {
+  :root {
+    --edv-ui-zoom: 1.15;
+  }
+}
+
+@media (min-width: 3200px) {
+  :root {
+    --edv-ui-zoom: 1.35;
+  }
+}
+
+@media (min-width: 3840px) {
+  :root {
+    --edv-ui-zoom: 1.6;
+  }
+}
+
+/*
+ * Manual override, set from Settings → General → Display size
+ * (`DisplayScaleVariable` in `AntdProvider`).
+ *
+ * A 43" and a 75" display running the same 3840×2160 panel report an
+ * *identical* viewport width, so the automatic ladder above necessarily gives
+ * them the same zoom — there is no CSS signal for physical screen diagonal.
+ * These rules let the operator say what they actually have instead. An
+ * attribute selector on `:root` outranks the bare `:root` the media queries
+ * above use, so whichever of these matches wins regardless of source order,
+ * and clearing the attribute (back to "Auto") cleanly hands control back to
+ * the automatic ladder.
+ */
+:root[data-display-scale='standard'] {
+  --edv-ui-zoom: 1;
+}
+
+:root[data-display-scale='43'] {
+  --edv-ui-zoom: 1.6;
+}
+
+:root[data-display-scale='50'] {
+  --edv-ui-zoom: 1.8;
+}
+
+:root[data-display-scale='55'] {
+  --edv-ui-zoom: 2;
+}
+
+:root[data-display-scale='65'] {
+  --edv-ui-zoom: 2.3;
+}
+
+:root[data-display-scale='75'] {
+  --edv-ui-zoom: 2.6;
+}
+
+html {
+  zoom: var(--edv-ui-zoom);
+}
+
+/* The page ground and default ink. Without these the app inherits whatever the
+   user agent picks for `color-scheme`, which is how a light theme ended up with
+   dark-mode text: the theme, not the browser, owns these. */
+body {
+  overflow: hidden;
+  background: var(--edv-bg);
+  color: var(--edv-ink);
+  font-family: var(--edv-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono,
+.mono input {
+  font-family: var(--edv-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.dim {
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ===== Application frame ================================================= */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  /* `vh` is an absolute length, so it gets scaled again by the zoom below —
+     divide it back out so the shell fills exactly one true viewport height. */
+  height: calc(100vh / var(--edv-ui-zoom));
+  min-height: 0;
+  /* Every child but `.app-body` is `flex-shrink: 0` at a fixed (or
+     resized-by-hand, for the run log panel) height — if their total ever
+     exceeds the shell's own height, `.app-body` bottoms out at 0 and
+     the rest has nowhere to go but past the bottom of the viewport, which
+     read as the status bar getting pushed off-screen by the run log panel.
+     `RunLogPanel`'s own resize handle caps itself against the same budget
+     (see `computeMaxHeight` there) so this is normally never reached — this
+     is the backstop for whatever isn't accounted for (a future chrome
+     element, an unusually small window) rather than the primary fix. */
+  overflow: hidden;
+}
+
+/* The rail sits beside everything else — main content AND the run log panel
+   below it — rather than just beside the screen, so the run log panel's left
+   edge lines up with the screen/assistant row above it instead of starting
+   under the rail. The status bar stays outside `.app-body` and spans the full
+   shell width beneath it, VS Code-style. */
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.app-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  /* Positioning context for the assistant panel's full-screen mode. */
+  position: relative;
+}
+
+.screen-host {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.screen-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+/* ===== Title bar ========================================================= */
+
+.title-bar {
+  flex-shrink: 0;
+  height: var(--edv-title-bar-height);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+  background: var(--edv-surface);
+}
+
+.title-bar-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--edv-line-soft);
+}
+
+.title-bar-project {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.title-bar-project-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.title-bar-project-module {
+  font-weight: 400;
+  font-family: var(--edv-mono);
+  font-size: 11px;
+}
+
+.title-bar-trailing {
+  margin-left: auto;
+}
+
+.title-bar-search {
+  width: 230px;
+  font-family: var(--edv-mono);
+  font-size: 11.5px;
+}
+
+.kbd-hint {
+  margin: 0;
+  font-family: var(--edv-mono);
+  font-size: 10px;
+}
+
+.menu-bar-items {
+  height: 100%;
+}
+
+.menu-bar-trigger {
+  height: 24px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--edv-ink-dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.menu-bar-trigger:hover {
+  background: var(--edv-fill-soft);
+  color: var(--edv-ink);
+}
+
+.menu-accelerator {
+  font-family: var(--edv-mono);
+  font-size: 10px;
+}
+
+.menu-icon-slot {
+  display: inline-block;
+  width: 14px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--edv-info);
+}
+
+.brand-mark-logo {
+  width: auto;
+  max-width: 100%;
+}
+
+.lc-brand {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--edv-ink);
+}
+
+.lc-brand b {
+  color: var(--edv-accent);
+  font-weight: 700;
+}
+
+.brand-mark-version {
+  padding: 1px 8px;
+  border: 1px solid var(--edv-line);
+  border-radius: 20px;
+  font-family: var(--edv-mono);
+  font-size: 10.5px;
+}
+
+/* ===== Toolbar & app tabs ================================================ */
+
+.toolbar {
+  flex-shrink: 0;
+  height: var(--edv-toolbar-height);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.toolbar-engine-select {
+  min-width: 118px;
+}
+
+.toolbar-number {
+  width: 118px;
+}
+
+/* Embedded in the toolbar (see `Toolbar`), not its own bar — no border/padding
+   of its own, and its tab nav's default bottom margin would otherwise offset
+   it from the rest of the toolbar's controls. */
+.app-tabs {
+  flex-shrink: 0;
+}
+
+.app-tabs .ant-tabs-nav {
+  margin: 0;
+}
+
+.app-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ===== Nav rail ========================================================== */
+
+.nav-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 3px;
+  width: var(--edv-rail-width);
+  padding: 8px 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--edv-line-soft);
+  /* Scrollable when the icon list overflows, but no visible scrollbar track —
+     wheel/drag/keyboard scroll all still work, there's just nothing drawn. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.nav-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-rail-separator {
+  width: calc(var(--edv-rail-width) * 0.44);
+  height: 1px;
+  margin: 6px 0;
+  background: var(--edv-line-soft);
+}
+
+.nav-rail-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: calc(var(--edv-rail-width) - var(--edv-rail-inset) * 2);
+  /* Sized from the icon rather than fixed, so a larger glyph is not clipped. */
+  min-height: calc(var(--edv-rail-icon) + var(--edv-rail-label) + 16px);
+  padding: 4px 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--edv-ink-faint);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition:
+    color 0.12s,
+    background 0.12s;
+}
+
+/* The glyph inherits `font-size` from the button, which is the label's size —
+   size it explicitly so the icon and the caption scale independently. */
+.nav-rail-button .anticon {
+  font-size: var(--edv-rail-icon);
+  line-height: 1;
+}
+
+.nav-rail-button:hover {
+  background: var(--edv-fill-soft);
+  color: var(--edv-ink);
+}
+
+.nav-rail-button--active {
+  position: relative;
+  background: var(--edv-fill);
+  color: var(--edv-accent);
+}
+
+.nav-rail-button--active::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--edv-rail-inset) * -1);
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--edv-accent);
+}
+
+.nav-rail-label {
+  font-size: var(--edv-rail-label);
+  line-height: 1;
+}
+
+/* ===== Chat assistant ==================================================== */
+
+.assistant-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--edv-bg, var(--edv-fill-soft));
+  border-left: 1px solid var(--edv-line-soft);
+  /* Positioning context for `.assistant-resize-handle` below — overridden by
+     `.assistant-panel--minimized`/`--fullscreen`'s own `position: absolute`
+     later in this file (equal specificity, later wins), so this only takes
+     effect while docked. */
+  position: relative;
+}
+
+/* Docked to the right of the current tool. Width is drag-resizable (see
+   `useResizableWidth` in `AssistantPanel.tsx`), applied as an inline style —
+   this is just the starting/fallback size before that JS runs. */
+.assistant-panel--docked {
+  flex: 0 0 auto;
+  width: 380px;
+  height: 100%;
+}
+
+/* Drag this to resize the panel — negative margin gives it a bigger grab
+   target than its visible width, without shifting the layout beside it
+   (same trick as `.run-log-resize-handle`, rotated to the other axis: the
+   panel is anchored to the right, so its resize edge is on the left). */
+.assistant-resize-handle {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+
+.assistant-resize-handle:hover,
+.assistant-resize-handle:active {
+  background: var(--edv-accent);
+}
+
+/* Collapsed to just its title bar, pinned to the bottom-right corner. */
+.assistant-panel--minimized {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 260px;
+  border-top: 1px solid var(--edv-line-soft);
+  border-top-left-radius: 8px;
+  box-shadow: 0 -2px 12px rgb(0 0 0 / 18%);
+  z-index: 20;
+}
+
+/* Covers the whole workspace. */
+.assistant-panel--fullscreen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-left: none;
+  z-index: 20;
+}
+
+.assistant-header {
+  flex-shrink: 0;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.assistant-panel--minimized .assistant-header {
+  border-bottom: none;
+}
+
+/* Window-style header controls: distinct icons, roomy hit area, clear hover. */
+.assistant-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.assistant-action-btn.ant-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--edv-ink-faint);
+  font-size: 15px;
+}
+
+.assistant-action-btn.ant-btn:hover:not(:disabled) {
+  background: var(--edv-fill) !important;
+  color: var(--edv-ink) !important;
+}
+
+.assistant-action-btn--close.ant-btn:hover:not(:disabled) {
+  background: #e5484d !important;
+  color: #fff !important;
+}
+
+.assistant-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.assistant-title {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+/* The project the assistant is scoped to. */
+.assistant-project {
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assistant-title .anticon {
+  margin-right: 8px;
+}
+
+.assistant-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+}
+
+/* Full screen: fill the width, with generous but bounded padding so the thread
+   uses the whole screen rather than a narrow centered column. */
+.assistant-panel--fullscreen .assistant-messages {
+  padding: 24px clamp(16px, 6vw, 120px);
+}
+
+.assistant-panel--fullscreen .assistant-error,
+.assistant-panel--fullscreen .assistant-composer {
+  padding-left: clamp(16px, 6vw, 120px);
+  padding-right: clamp(16px, 6vw, 120px);
+}
+
+.assistant-panel--fullscreen .assistant-message {
+  max-width: 720px;
+}
+
+.assistant-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.assistant-error {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.assistant-composer {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 12px 16px 16px;
+}
+
+.assistant-message {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 85%;
+}
+
+/* User on the right, assistant on the left. */
+.assistant-message--assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.assistant-message--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.assistant-message-role {
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 0 4px;
+}
+
+.assistant-message-body {
+  word-break: break-word;
+  padding: 8px 12px;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.assistant-line {
+  min-height: 1px;
+}
+
+/* Blank line between paragraphs/sections. */
+.assistant-gap {
+  height: 0.6em;
+}
+
+.assistant-h {
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 8px 0 4px;
+}
+
+.assistant-h:first-child {
+  margin-top: 0;
+}
+
+.assistant-h1 {
+  font-size: 1.3em;
+}
+
+.assistant-h2 {
+  font-size: 1.18em;
+}
+
+.assistant-h3 {
+  font-size: 1.06em;
+}
+
+.assistant-h4,
+.assistant-h5,
+.assistant-h6 {
+  font-size: 1em;
+}
+
+.assistant-message--assistant .assistant-message-body {
+  background: var(--edv-fill-soft);
+  border-bottom-left-radius: 4px;
+}
+
+.assistant-message--user .assistant-message-body {
+  background: var(--edv-accent, #2f6feb);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+/* Trailing newline the renderer appends after each line shouldn't add a gap. */
+.assistant-message-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* A tool call, shown inline as a discrete step between prose runs so the
+   transcript reads as a sequence of actions rather than one run-on paragraph. */
+.assistant-tool-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.85em;
+  color: var(--edv-text-secondary, #8a8f98);
+  background: rgb(127 127 127 / 12%);
+  border-left: 2px solid var(--edv-accent, #2f6feb);
+}
+
+.assistant-tool-step-icon {
+  color: var(--edv-accent, #2f6feb);
+  font-size: 0.9em;
+}
+
+.assistant-tool-step-label code {
+  font-family: var(--edv-mono, monospace);
+  font-weight: 600;
+  color: var(--edv-text, inherit);
+}
+
+/* ---- Formatted response elements ---- */
+.assistant-inline-code {
+  font-family: var(--edv-mono, monospace);
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgb(127 127 127 / 22%);
+}
+
+.assistant-code {
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgb(127 127 127 / 16%);
+  overflow-x: auto;
+}
+
+.assistant-code code {
+  font-family: var(--edv-mono, monospace);
+  font-size: 0.88em;
+  white-space: pre;
+}
+
+.assistant-message--user .assistant-inline-code,
+.assistant-message--user .assistant-code {
+  background: rgb(255 255 255 / 22%);
+}
+
+.assistant-list {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.assistant-list li {
+  margin: 2px 0;
+}
+
+/* Nested lists sit tighter than the top level. */
+.assistant-list .assistant-list {
+  margin: 2px 0;
+}
+
+/* ---- Links ---- */
+.assistant-message-body a {
+  color: var(--edv-accent, #2f6feb);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.assistant-message-body a:hover {
+  text-decoration: none;
+}
+
+.assistant-message--user .assistant-message-body a {
+  color: #fff;
+}
+
+/* ---- Blockquote ---- */
+.assistant-quote {
+  margin: 6px 0;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--edv-line-soft);
+  color: var(--edv-ink-faint);
+}
+
+/* ---- Tables ---- */
+.assistant-table-wrap {
+  margin: 8px 0;
+  overflow-x: auto;
+}
+
+.assistant-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92em;
+}
+
+.assistant-table th,
+.assistant-table td {
+  border: 1px solid var(--edv-line-soft);
+  padding: 5px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.assistant-table th {
+  background: rgb(127 127 127 / 12%);
+  font-weight: 600;
+}
+
+.assistant-message--user .assistant-table th,
+.assistant-message--user .assistant-table td {
+  border-color: rgb(255 255 255 / 30%);
+}
+
+/* ---- Thinking indicator ---- */
+.assistant-thinking {
+  color: var(--edv-ink-faint);
+  font-style: italic;
+}
+
+.assistant-thinking-dots::after {
+  content: '';
+  animation: assistant-thinking-dots 1.4s steps(4, end) infinite;
+}
+
+@keyframes assistant-thinking-dots {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '...';
+  }
+}
+
+/* ===== CEX trace panel ==================================================== */
+
+/* Floats over the workspace rather than living in the shell's flex layout
+   (unlike `.assistant-panel`) — a wave viewer needs far more room than a
+   sidebar could give it without crowding out whatever screen is underneath. */
+.cex-panel {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  background: var(--edv-bg, var(--edv-fill-soft));
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 28%);
+  z-index: 25;
+}
+
+.cex-panel--docked {
+  right: 24px;
+  bottom: 24px;
+  width: min(1280px, calc(100vw - 48px));
+  height: min(780px, calc(100vh - 96px));
+}
+
+/* Collapsed to just its title bar, pinned to the bottom-right corner — same
+   corner/shape as `.assistant-panel--minimized`. */
+.cex-panel--minimized {
+  right: 24px;
+  bottom: 0;
+  width: 300px;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+}
+
+.cex-panel--fullscreen {
+  inset: 12px;
+  width: auto;
+  height: auto;
+}
+
+.cex-panel-header {
+  flex-shrink: 0;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.cex-panel--minimized .cex-panel-header {
+  border-bottom: none;
+}
+
+/* Draggable only while docked — see `onPanelPointerDown` in `CexPanel.tsx`.
+   Applied to the whole panel (not just the header) since grabbing anywhere
+   that isn't one of the wave viewer's own interactive controls repositions
+   it; those controls set their own, more specific cursor regardless. */
+.cex-panel--docked {
+  cursor: move;
+  touch-action: none;
+}
+
+.cex-panel-header--draggable {
+  cursor: move;
+  touch-action: none;
+}
+
+.cex-panel-title.ant-typography {
+  margin: 0 !important;
+  min-width: 0;
+}
+
+.cex-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.cex-panel-action-btn.ant-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--edv-ink-faint);
+  font-size: 15px;
+}
+
+.cex-panel-action-btn.ant-btn:hover:not(:disabled) {
+  background: var(--edv-fill) !important;
+  color: var(--edv-ink) !important;
+}
+
+.cex-panel-action-btn--close.ant-btn:hover:not(:disabled) {
+  background: #e5484d !important;
+  color: #fff !important;
+}
+
+.cex-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ===== Status bar ======================================================== */
+
+.status-bar {
+  flex-shrink: 0;
+  height: var(--edv-status-bar-height);
+  padding: 0 4px;
+  border-top: 1px solid var(--edv-line-soft);
+  font-family: var(--edv-mono);
+  font-size: 11px;
+}
+
+.status-bar--empty {
+  background: var(--edv-surface);
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 11px;
+  border-right: 1px solid var(--edv-line-soft);
+  white-space: nowrap;
+}
+
+.status-cell--clickable {
+  cursor: pointer;
+}
+
+.status-cell--clickable:hover {
+  background: var(--edv-fill-soft);
+}
+
+.status-cell-label {
+  font-size: 11px;
+}
+
+.status-cell-value {
+  color: var(--edv-ink);
+}
+
+.status-cell-value--emphasis {
+  color: var(--edv-accent);
+  font-weight: 600;
+}
+
+.status-progress {
+  padding: 0 11px;
+}
+
+.status-progress-label {
+  font-family: var(--edv-mono);
+  font-size: 11px;
+}
+
+.status-bar-spacer {
+  flex: 1;
+}
+
+/* ===== Editor status bar ================================================== */
+
+.editor-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+.editor-shell-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.editor-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-shrink: 0;
+  height: var(--edv-editor-status-bar-height);
+  padding: 0 12px;
+  border-top: 1px solid var(--edv-line-soft);
+  background: var(--edv-surface);
+  color: var(--edv-ink-dim);
+  font-family: var(--edv-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.editor-status-item {
+  flex-shrink: 0;
+}
+
+.editor-status-item--flag {
+  color: var(--edv-accent);
+  font-weight: 600;
+}
+
+/* ===== Run log panel ====================================================== */
+
+.run-log-panel {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: var(--edv-run-log-panel-height, 240px);
+  border-top: 1px solid var(--edv-line-soft);
+  background: var(--edv-surface);
+}
+
+.run-log-panel--collapsed {
+  height: auto;
+}
+
+.run-log-panel--fullscreen {
+  position: fixed;
+  /* `inset: 0` alone fully determines the box against the true viewport,
+     zoom or not — see `.explorer-fullscreen`, the same reasoning applies. */
+  inset: 0;
+  z-index: 1000;
+  height: auto;
+}
+
+/* Drag this to resize the panel — negative margin gives it a bigger grab
+   target than its visible height, without shifting the layout below it. */
+.run-log-resize-handle {
+  flex-shrink: 0;
+  height: 5px;
+  margin-top: -3px;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.run-log-resize-handle:hover,
+.run-log-resize-handle:active {
+  background: var(--edv-accent);
+}
+
+.run-log-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.run-log-state {
+  font-family: var(--edv-mono);
+  font-size: 11px;
+}
+
+.run-log-spacer {
+  flex: 1;
+}
+
+.run-log-tabs {
+  flex: 1;
+  min-height: 0;
+}
+
+.run-log-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The shared `.console-output` sizing assumes a full-screen console (see
+   TclConsoleScreen); this panel is a fixed-height strip, so it needs to fill
+   whatever room the tab body actually has instead. */
+.run-log-tabs .console-output {
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Scrollable, but no visible scrollbar track — wheel/drag/keyboard scroll all
+   still work, there's just nothing drawn for it. Covers both the tab strip
+   (in case the tab labels ever overflow) and the log output itself. */
+.run-log-tabs .ant-tabs-nav-list,
+.run-log-tabs .console-output {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.run-log-tabs .ant-tabs-nav-list::-webkit-scrollbar,
+.run-log-tabs .console-output::-webkit-scrollbar {
+  display: none;
+}
+
+.segmented-progress {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 5px;
+  background: var(--edv-fill-subtle);
+}
+
+.segmented-progress > span {
+  display: block;
+  height: 100%;
+}
+
+/* ===== Screen scaffolding ================================================ */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.screen--padded {
+  padding: 10px;
+}
+
+.split-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 10px;
+}
+
+.screen--padded > .split-row {
+  padding: 0;
+}
+
+.split-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* antd's `Splitter.Panel` is `display: block`, unlike every other split
+   container here (`.split-row`, `.split-column`) — so a `Panel fill` placed
+   inside one has no flex parent for its `flex: 1` to resolve against and
+   collapses to its header's height. This is what made the Explorer's file
+   preview render as a zero-height box: Monaco was never the problem, its
+   container never had one. */
+.ant-splitter-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ===== Panel ============================================================= */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel--fill {
+  flex: 1;
+}
+
+.panel > .ant-card-head {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+.panel > .ant-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel-icon {
+  display: inline-flex;
+  color: var(--edv-info);
+}
+
+.panel-title {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.panel-subtitle {
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.panel-divider {
+  margin: 10px 0;
+}
+
+.panel-actions {
+  margin-top: 10px;
+}
+
+.section-title {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* ===== Readout header ==================================================== */
+
+.readout {
+  position: relative;
+  flex-shrink: 0;
+  padding: 11px 14px 9px;
+}
+
+.readout::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--edv-accent), transparent 72%);
+  opacity: 0.65;
+}
+
+.readout-identity {
+  min-width: 0;
+}
+
+.readout-eyebrow {
+  display: block;
+  font-family: var(--edv-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--edv-accent);
+}
+
+.readout-title.ant-typography {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.1;
+}
+
+/* The app (FPV/FCV) the screen belongs to, badged ahead of its title.
+   Deliberately mirrors the toolbar's "Commands" button — antd's
+   `type="primary" ghost`: accent text and border over a transparent fill —
+   so the same visual language means "this is the mode you are in" in both
+   places, rather than inventing a second accent treatment. Sized down from
+   the 18px title so it reads as a label on the heading, not a second word
+   of it. */
+/* The name cell's own hit area for its right-click menu and double-click.
+   `inline-block` rather than the default inline: an inline span's box
+   collapses to the text, leaving the rest of a wide Name column dead to
+   both gestures even though it visually belongs to the cell. */
+.property-name-cell {
+  display: inline-block;
+  min-width: 100%;
+}
+
+.readout-app-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border: var(--edv-line-width) solid var(--edv-accent);
+  border-radius: var(--edv-radius);
+  color: var(--edv-accent);
+  font-family: var(--edv-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  /* The heading's own -0.2px would pull the border in against the glyphs. */
+  vertical-align: 2px;
+}
+
+.readout-context {
+  margin-left: 8px;
+  font-family: var(--edv-mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--edv-ink-faint);
+}
+
+.readout-metrics {
+  gap: 0;
+}
+
+.readout-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  min-width: 62px;
+  padding: 0 15px;
+  border-left: 1px solid var(--edv-line-soft);
+}
+
+.readout-metric:first-child {
+  border-left: none;
+}
+
+.readout-metric .ant-statistic-content {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.readout-metric-label {
+  font-family: var(--edv-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.readout-metric--success .ant-statistic-content-value {
+  color: var(--edv-success);
+}
+.readout-metric--error .ant-statistic-content-value {
+  color: var(--edv-error);
+}
+.readout-metric--warning .ant-statistic-content-value {
+  color: var(--edv-warning);
+}
+.readout-metric--info .ant-statistic-content-value {
+  color: var(--edv-info);
+}
+
+/* ===== Tables ============================================================ */
+
+.filter-bar {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.filter-bar-search {
+  max-width: 260px;
+  font-family: var(--edv-mono);
+}
+
+.filter-bar-select {
+  min-width: 140px;
+  max-width: 220px;
+  flex: 1 1 140px;
+}
+
+.properties-column-menu.ant-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.property-row td {
+  height: 28px;
+  padding-block: 4px !important;
+}
+
+/* Sticky section headers: an instance's name stays pinned while its own
+   properties scroll under it, so the hierarchy path is still on screen at
+   row 90 of 105 — the point at which you can no longer remember which
+   instance you are reading.
+
+   All group rows pin to the same `top: 0` rather than stacking. They share
+   one containing block (the scrolling tbody), so an earlier group never
+   scrolls away on its own; the next group arrives at the same offset and,
+   being later in DOM order at equal z-index, paints over it exactly. The
+   effect is one header replacing another.
+
+   That replacement is only clean because the background is fully opaque —
+   a translucent fill would show the covered group bleeding through, which
+   is why this must not be switched to an rgba() token. */
+.property-row--group > td {
+  /* `!important` because antd sets `position: relative` on every
+     `.ant-table-cell` through a longer, runtime-injected selector that wins
+     on specificity — without it the declaration is silently dropped and the
+     row just scrolls away (`top`/`z-index` still apply, which makes the
+     failure look like sticky simply "not working" rather than overridden).
+     Same reason `.property-row--selected` below needs it. */
+  position: sticky !important;
+  top: 0;
+  /* Above the ordinary rows sliding underneath. The column header is a
+     separate table element outside this scroll container (antd splits them
+     when `scroll.y` is set), so this cannot collide with it. */
+  z-index: 2;
+  background: var(--edv-fill-subtle);
+  font-weight: 600;
+  /* Reinstates the row separator, which the sticky row would otherwise drag
+     along with it and leave floating over the scrolled content. */
+  box-shadow: inset 0 -1px 0 var(--edv-line-soft);
+}
+
+.property-row--selected > td {
+  background: var(--edv-fill) !important;
+  box-shadow: inset 3px 0 0 var(--edv-accent);
+}
+
+.property-tag {
+  margin: 0;
+  font-family: var(--edv-mono);
+  font-size: 9px;
+  line-height: 14px;
+}
+
+.file-row--top > td {
+  background: color-mix(in srgb, var(--edv-info) 8%, transparent);
+}
+
+.coverage-percent {
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ===== Shared components ================================================= */
+
+.metric-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.metric-tile-grid--compact {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.metric-tile {
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-tile-value {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-tile-label {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--edv-mono);
+  font-size: 10px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.metric-tile-percent {
+  position: absolute;
+  top: 12px;
+  right: 13px;
+  font-family: var(--edv-mono);
+  font-size: 11px;
+}
+
+.metric-tile-bar {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.code-block {
+  margin-bottom: 0 !important;
+  padding: 8px 10px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+  background: var(--edv-fill-subtle);
+  font-family: var(--edv-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.kv-list .ant-descriptions-item-label {
+  font-size: 11.5px;
+  color: var(--edv-ink-faint);
+}
+
+.kv-list .ant-descriptions-item-content {
+  font-family: var(--edv-mono);
+  font-size: 11.5px;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 140px;
+  padding: 24px;
+}
+
+.empty-state-description {
+  display: block;
+  margin-top: 4px;
+  max-width: 300px;
+  font-size: 11.5px;
+}
+
+.async-boundary-skeleton {
+  padding: 16px 12px;
+}
+
+/* ===== Canvas hosts ====================================================== */
+
+.canvas-host {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  overflow: hidden;
+}
+
+.canvas-host > canvas {
+  display: block;
+}
+
+/* ===== Launcher ========================================================== */
+
+.launcher {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      900px 500px at 18% 8%,
+      color-mix(in srgb, var(--edv-info) 8%, transparent),
+      transparent 55%
+    ),
+    var(--edv-bg);
+}
+
+.launcher-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.launcher-brand-column {
+  position: relative;
+  flex: 0 0 30%;
+  max-width: 30%;
+}
+
+.launcher-brand-column::after {
+  content: '';
+  position: absolute;
+  top: 6%;
+  bottom: 6%;
+  right: 0;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--edv-accent) 15%,
+    var(--edv-info) 50%,
+    var(--edv-accent) 85%,
+    transparent
+  );
+  box-shadow: 0 0 12px var(--edv-accent-soft);
+}
+
+.launcher-content-column {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 50%;
+  max-width: 50%;
+  /* The column itself never scrolls — only `.launcher-recent-list` below
+     does, so the create-workspace form above it stays put. */
+  min-height: 0;
+  padding: 32px 40px;
+  overflow: hidden;
+}
+
+.launcher-side-column {
+  flex: 0 0 20%;
+  max-width: 20%;
+}
+
+.launcher-recent {
+  display: flex;
+  flex-direction: column;
+  /* Unlike `.launcher-main` above it, this section is allowed to shrink —
+     it's the one that gives up height to `.launcher-recent-list`'s scroll
+     area when the column is short, rather than the create-workspace form. */
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--edv-line-soft);
+}
+
+.launcher-recent-heading {
+  flex-shrink: 0;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.launcher-recent-title.ant-typography {
+  margin: 0;
+}
+
+.launcher-recent-search {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.launcher-recent-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Still fully scrollable (wheel, trackpad, keyboard) — just without a
+     visible track/thumb cluttering the launcher's otherwise chrome-free look. */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* legacy Edge */
+}
+
+.launcher-recent-list::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, and other WebKit/Blink browsers */
+}
+
+.launcher-workspace-card {
+  margin-bottom: 8px;
+}
+
+.launcher-workspace-path,
+.launcher-workspace-meta {
+  display: block;
+  font-family: var(--edv-mono);
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.launcher-mode-tag {
+  margin-left: auto;
+  font-family: var(--edv-mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--edv-accent);
+  background: var(--edv-accent-soft);
+  border-color: var(--edv-accent);
+}
+
+.launcher-main {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.launcher-eyebrow {
+  font-family: var(--edv-mono);
+  font-size: 10.5px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--edv-accent);
+}
+
+.launcher-heading.ant-typography {
+  margin: 8px 0;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.05;
+}
+
+.launcher-subheading {
+  max-width: 460px;
+  margin-bottom: 24px !important;
+}
+
+.launcher-actions {
+  margin-top: 4px;
+}
+
+.project-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      900px 500px at 18% 8%,
+      color-mix(in srgb, var(--edv-info) 8%, transparent),
+      transparent 55%
+    ),
+    var(--edv-bg);
+}
+
+.project-picker-top {
+  padding: 22px 32px;
+}
+
+.project-picker-body {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 8px 32px 32px;
+  overflow-y: auto;
+}
+
+.project-picker-eyebrow {
+  font-family: var(--edv-mono);
+  font-size: 10.5px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--edv-accent);
+}
+
+.project-picker-heading.ant-typography {
+  margin: 8px 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.05;
+}
+
+.project-picker-subheading {
+  font-family: var(--edv-mono);
+  font-size: 12px;
+  margin-bottom: 24px !important;
+}
+
+.project-picker-card {
+  height: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.project-picker-card:hover {
+  border-color: var(--edv-accent);
+}
+
+/* Stretched to the card's full (grid-row-matched) height so the timestamp
+   below can be pinned to the bottom via `margin-top: auto` regardless of how
+   much the rest of a given card's content takes up. */
+.project-picker-card .ant-card-body {
+  height: 100%;
+}
+
+.project-picker-card-body {
+  height: 100%;
+}
+
+.project-picker-card-header {
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--edv-line);
+}
+
+.project-picker-card-title.ant-typography {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.project-picker-card-meta {
+  display: block;
+  font-family: var(--edv-mono);
+  font-size: 10.5px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.6;
+}
+
+.project-picker-card-time {
+  color: #ffffff;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.about-brand {
+  padding: 8px 0 18px;
+}
+
+.about-blurb {
+  margin-top: 12px !important;
+}
+
+/* ===== Editor ============================================================ */
+
+.editor-tabs {
+  flex-shrink: 0;
+}
+
+.editor-tabs .ant-tabs-nav {
+  margin: 0;
+  padding: 0 6px;
+}
+
+.editor-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--edv-mono);
+  font-size: 12px;
+}
+
+.editor-tab-dirty {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--edv-warning);
+}
+
+.editor-host,
+.source-browser-editor,
+.sby-preview-editor {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editor-status {
+  flex-shrink: 0;
+  height: 24px;
+  border-top: 1px solid var(--edv-line-soft);
+  font-family: var(--edv-mono);
+  font-size: 10.5px;
+}
+
+.editor-status-cell {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 11px;
+  border-right: 1px solid var(--edv-line-soft);
+  white-space: nowrap;
+}
+
+.editor-status-spacer {
+  flex: 1;
+}
+
+/* ===== File manager ====================================================== */
+
+.file-manager-host {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ===== Open project / SBY ================================================ */
+
+.open-project-tabs,
+.console-tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.open-project-tabs .ant-tabs-nav,
+.console-tabs .ant-tabs-nav {
+  margin: 0;
+  padding: 0 8px;
+}
+
+.open-project-tabs .ant-tabs-content-holder,
+.console-tabs .ant-tabs-content-holder {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* `.console-output`'s own `height: 100%` (see its rule under `.run-log-tabs`
+   below) has nothing to resolve against without this — `.ant-tabs-content`/
+   `.ant-tabs-tabpane` are ordinary auto-height blocks by default, so the
+   percentage was ignored and `.console-output` grew to fit all its lines
+   instead of clipping to the tab body and scrolling internally. That left
+   `.ant-tabs-content-holder` above as the only element that ever actually
+   overflowed — the one the auto-scroll-to-bottom effect (`LogLines` in
+   `RunLogPanel.tsx`) was never scrolling, since it targets `.console-output`
+   itself. Giving this pane a real height closes that gap, so the intended
+   single scroll region and the auto-scroll effect that targets it agree
+   again — set `overflow: hidden` here specifically so the outer holder
+   stops being a second, competing scroll container once the inner one
+   actually clips.
+*/
+.console-tabs .ant-tabs-content-holder {
+  overflow: hidden;
+}
+
+.console-tabs .ant-tabs-content,
+.console-tabs .ant-tabs-tabpane {
+  height: 100%;
+}
+
+.open-project-pane {
+  padding: 12px;
+}
+
+.open-project-resolve-message {
+  display: block;
+  margin-top: 8px;
+}
+
+.sby-card {
+  margin-bottom: 8px;
+}
+
+.sby-card--selected {
+  border-color: var(--edv-accent);
+  background: color-mix(in srgb, var(--edv-accent) 8%, transparent);
+}
+
+.sby-card-path {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sby-preview-pane {
+  width: 100%;
+}
+
+.sby-preview-divider {
+  margin: 4px 0;
+}
+
+.sby-preview-line {
+  padding: 1px 0;
+  font-size: 11px;
+  color: var(--edv-ink-dim);
+}
+
+.sby-preview-line--engine {
+  color: var(--edv-info);
+}
+
+.sby-problem-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.sby-toolbar {
+  flex-shrink: 0;
+  padding: 8px 0;
+}
+
+.sby-filename-input {
+  width: 240px;
+  font-family: var(--edv-mono);
+}
+
+.sby-form-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.sby-file-tag {
+  flex-shrink: 0;
+  min-width: 44px;
+  margin: 0;
+  font-family: var(--edv-mono);
+  font-size: 9.5px;
+  text-align: center;
+}
+
+.sby-validation {
+  flex-shrink: 0;
+  max-height: 150px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  border-top: 1px solid var(--edv-line-soft);
+}
+
+.validation-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 3px 0 !important;
+  font-family: var(--edv-mono);
+  font-size: 11.5px;
+}
+
+.validation-row--error {
+  color: var(--edv-error);
+}
+.validation-row--warning {
+  color: var(--edv-warning);
+}
+.validation-row--ok {
+  color: var(--edv-success);
+}
+
+.validation-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.validation-icon--error {
+  color: var(--edv-error);
+}
+.validation-icon--warning {
+  color: var(--edv-warning);
+}
+.validation-icon--ok {
+  color: var(--edv-success);
+}
+
+/* ===== Waveform ========================================================== */
+
+.waveform-toolbar {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.waveform-toolbar-spacer {
+  flex: 1;
+}
+
+.waveform-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.signal-tree {
+  flex-shrink: 0;
+  width: 178px;
+  overflow: hidden;
+  border-right: 1px solid var(--edv-line-soft);
+}
+
+.signal-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px !important;
+  border: none !important;
+  cursor: pointer;
+}
+
+.signal-row:hover {
+  background: var(--edv-fill-soft);
+}
+
+.signal-row--selected {
+  background: var(--edv-fill);
+  box-shadow: inset 3px 0 0 var(--edv-accent);
+}
+
+.signal-glyph {
+  flex-shrink: 0;
+  width: 13px;
+  text-align: center;
+}
+
+.signal-glyph--clock,
+.signal-glyph--wire {
+  color: var(--edv-warning);
+}
+.signal-glyph--flop {
+  color: var(--edv-success);
+}
+.signal-glyph--reset {
+  color: var(--edv-info);
+}
+.signal-glyph--port {
+  color: var(--edv-accent);
+}
+
+.signal-name {
+  font-size: 11.5px;
+}
+
+.waveform-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+
+.waveform-canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+.waveform-hint {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-top: 1px solid var(--edv-line-soft);
+  font-size: 11px;
+}
+
+/* ===== Hierarchy / legends =============================================== */
+
+.hierarchy-tree {
+  font-family: var(--edv-mono);
+  font-size: 12px;
+}
+
+.hierarchy-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hierarchy-glyph,
+.legend-glyph {
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+}
+
+.hierarchy-glyph--module,
+.legend-glyph--register {
+  color: var(--edv-info);
+}
+.hierarchy-glyph--instance {
+  color: var(--edv-info);
+}
+.hierarchy-glyph--signal,
+.legend-glyph--combinational {
+  color: var(--edv-warning);
+}
+.hierarchy-glyph--flop {
+  color: var(--edv-success);
+}
+.hierarchy-glyph--port,
+.legend-glyph--port {
+  color: var(--edv-accent);
+}
+.legend-glyph--target {
+  color: var(--edv-error);
+}
+
+/* ===== Console =========================================================== */
+
+.console-output {
+  flex: 1;
+  min-height: 200px;
+  max-height: calc((100vh - 320px) / var(--edv-ui-zoom));
+  padding: 6px 12px;
+  overflow-y: auto;
+  font-family: var(--edv-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.console-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.console-timestamp {
+  flex-shrink: 0;
+  color: var(--edv-ink-faint);
+}
+
+.console-line--command .console-message {
+  color: var(--edv-info);
+}
+.console-line--ok .console-message {
+  color: var(--edv-success);
+}
+.console-line--warn .console-message {
+  color: var(--edv-warning);
+}
+.console-line--error .console-message {
+  color: var(--edv-error);
+}
+.console-line--info .console-message,
+.console-line--debug .console-message,
+.console-line--trace .console-message {
+  color: var(--edv-ink-dim);
+}
+
+.console-link {
+  padding: 0;
+  height: auto;
+  font-family: var(--edv-mono);
+  font-size: 11.5px;
+}
+
+.console-prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-top: 1px solid var(--edv-line-soft);
+}
+
+.console-prompt-symbol {
+  flex-shrink: 0;
+  font-family: var(--edv-mono);
+  color: var(--edv-info);
+}
+
+.console-prompt input {
+  font-family: var(--edv-mono);
+  font-size: 12px;
+}
+
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.session-state {
+  margin-left: auto;
+  font-family: var(--edv-mono);
+  font-size: 10px;
+}
+
+/* ===== Command palette =================================================== */
+
+.command-palette .ant-modal-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+.command-palette-input {
+  border-bottom: 1px solid var(--edv-line-soft);
+  border-radius: 0;
+  font-family: var(--edv-mono);
+}
+
+.command-palette-results {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.command-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px !important;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+.command-palette-item--active {
+  border-left-color: var(--edv-accent);
+  background: var(--edv-fill-soft);
+}
+
+.command-palette-category {
+  flex-shrink: 0;
+  width: 52px;
+  font-family: var(--edv-mono);
+  font-size: 10.5px;
+}
+
+.command-palette-title {
+  flex: 1;
+}
+
+/* ===== Analysis screens ================================================== */
+
+.coverage-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.coverage-body > .split-row {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.regression-row,
+.fta-issue,
+.heatmap-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.regression-property {
+  min-width: 220px;
+}
+
+.regression-icon--improved {
+  color: var(--edv-success);
+}
+.regression-icon--regressed {
+  color: var(--edv-error);
+}
+.regression-icon--slower {
+  color: var(--edv-warning);
+}
+
+.fta-issue {
+  align-items: flex-start;
+}
+
+.fta-issue-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--edv-ink-faint);
+}
+
+.fta-issue-icon--warn {
+  color: var(--edv-warning);
+}
+
+.fcv-error-detail,
+.clock-problem,
+.profiler-hint,
+.heatmap-legend {
+  margin-top: 12px;
+}
+
+.fcv-tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.fcv-tabs .ant-tabs-content-holder {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.connectivity-rule-grid {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 8px;
+  padding: 12px;
+}
+
+.connectivity-rule-grid-toolbar {
+  flex-shrink: 0;
+}
+
+.connectivity-rule-grid-file-input {
+  display: none;
+}
+
+.connectivity-rule-grid-import-progress {
+  max-width: 220px;
+  margin: 0;
+}
+
+/* Truncation for the data cells. These render a plain `<span title>` rather
+   than antd's `<Text ellipsis>`/`<Tooltip>` — a Tooltip per cell meant ~960
+   component instances on a 96-row table, which dominated the render — so the
+   ellipsis they used to get from antd is declared here instead. */
+.connectivity-rule-grid-cell {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.connectivity-rule-grid-drag-handle {
+  cursor: grab;
+  color: var(--edv-ink-faint);
+  touch-action: none;
+  /* Breathing room before the edit/delete icons in the very next column —
+     without it the handle sits flush against the column border, reading as
+     part of the same button cluster instead of its own, separate control. */
+  margin-inline-end: 6px;
+}
+
+.connectivity-rule-grid-drag-handle:hover {
+  color: var(--edv-ink);
+}
+
+/* Breathing room at the trailing edge of the header row and under the last
+   row — without it the grid's last column and final row sit flush against
+   the table's own border, reading as cramped. `!important` because antd's
+   own small-table cell padding rule otherwise wins outright: its own
+   generated class chain matches or exceeds this selector's specificity. */
+.connectivity-rule-grid-table .ant-table-thead > tr > th:nth-last-child(2) {
+  padding-inline-end: 20px !important;
+}
+
+.connectivity-rule-grid-table .ant-table-tbody > tr:last-child > td {
+  padding-bottom: 16px !important;
+}
+
+/* The row's own bottom padding only makes room between its text and its own
+   border — the horizontal scrollbar is drawn at the *scroll container's*
+   edge regardless, so it still sits flush against that border. Padding the
+   scrollable body itself is what actually opens a gap above the scrollbar. */
+.connectivity-rule-grid-table .ant-table-body {
+  padding-bottom: 14px;
+}
+
+.heatmap-signal {
+  flex-shrink: 0;
+  width: 76px;
+  font-size: 11px;
+}
+
+.heatmap-value {
+  flex-shrink: 0;
+  width: 40px;
+  text-align: right;
+  font-size: 10px;
+}
+
+.property-detail {
+  padding: 2px;
+}
+
+/* antd gives each tab 8px of vertical padding but none horizontally — the
+   label sits flush against its own hover/active highlight and underline,
+   reading as cramped next to "Assume". `!important` because antd's own
+   CSS-in-JS rule is injected after this stylesheet, so at equal specificity
+   it would otherwise win by source order alone. */
+.properties-tabs .ant-tabs-tab {
+  padding: 8px 12px !important;
+}
+
+.property-detail-divider {
+  margin: 10px 0;
+}
+
+/* Positioning context for the resize handle below. */
+.property-detail-column {
+  position: relative;
+}
+
+/* Drag this to resize the detail panel — negative offset gives it a bigger
+   grab target than its visible width without shifting the table beside it,
+   and it sits in the `.split-row` gap, so it overlaps neither panel (same
+   trick as `.assistant-resize-handle`, which this mirrors). */
+.property-detail-resize-handle {
+  position: absolute;
+  left: -8px;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+
+.property-detail-resize-handle:hover,
+.property-detail-resize-handle:active {
+  background: var(--edv-accent);
+}
+
+.setup-command {
+  font-size: 11px;
+}
+
+.setup-script {
+  margin-top: 16px;
+}
+
+.setup-script .code-block {
+  margin: 8px 0 !important;
+}
+
+/* ===== Wizard ============================================================ */
+
+/* Centers the wizard card itself, not just its inner text — without this,
+   the card's own border (and the step indicator inside it) stretches to the
+   full window width on a wide monitor, which reads as broken rather than
+   spacious. The 80%-of-viewport width (capped at a comfortable max) is set
+   via `SplitColumn`'s own `width`/`maxWidth` props, not here — its inline
+   `flex` style would otherwise win over any `flex`/`width` set in CSS. */
+.wizard-row {
+  justify-content: center;
+  align-items: center;
+}
+
+/* 90% of the row's own height, centered — a 5% inset off the top and bottom
+   edges to match the horizontal breathing room above. Plain `height` (not
+   padding/margin) because a percentage on those two is resolved against the
+   containing block's *width* even on the top/bottom sides — this is the one
+   percentage that's actually relative to the row's height. */
+.wizard-row > .split-column {
+  height: 90%;
+}
+
+.wizard-steps {
+  flex-shrink: 0;
+  margin-bottom: 18px;
+}
+
+.wizard-body {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  /* The step's own content owns its scrolling (see `.wizard-sources-card`
+     below) — without `hidden` here, a tall step also scrolls the whole card
+     body (steps indicator and Back/Next included), showing a second,
+     full-height scrollbar alongside the inner one. */
+  overflow: hidden;
+}
+
+/* Narrow, centered steps (name, top module, review) — short form content
+   reads better capped and centered than stretched across the full panel. */
+.wizard-narrow-card {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.wizard-radio-group {
+  width: 100%;
+}
+
+.wizard-manual-top-input {
+  width: 240px;
+}
+
+/* Add Source Files step — spans the full panel width (not the 760px narrow
+   column the other steps use) and scrolls only its own file list, so the
+   dropzone stays put while long lists scroll underneath it. */
+.wizard-sources-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.wizard-sources-card > .ant-card-head {
+  flex-shrink: 0;
+}
+
+.wizard-sources-card > .ant-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wizard-scan-progress {
+  margin-top: 12px;
+  flex-shrink: 0;
+}
+
+.wizard-source-list {
+  margin-top: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.wizard-source-row {
+  width: 100%;
+}
+
+.wizard-source-size {
+  flex-shrink: 0;
+  min-width: 64px;
+  text-align: right;
+}
+
+.wizard-actions {
+  flex-shrink: 0;
+  width: 100%;
+  margin: 16px 0 0;
+}
+
+/* ===== Settings ========================================================== */
+
+.settings-layout {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+}
+
+.settings-sider {
+  overflow-y: auto;
+  border-right: 1px solid var(--edv-line-soft);
+  background: transparent !important;
+}
+
+.settings-content {
+  padding: 18px 22px;
+  overflow-y: auto;
+  background: transparent;
+}
+
+.settings-description {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 11.5px;
+}
+
+.settings-fields {
+  max-width: 640px;
+}
+
+.settings-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.settings-field-description {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.settings-field-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.settings-dirty-hint {
+  display: block;
+  margin-top: 16px;
+}
+
+.settings-about-blurb {
+  margin-top: 12px !important;
+  max-width: 480px;
+}
+
+/* ===== Waveform viewer ==================================================== */
+
+.waveform-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  /* The floors below can exceed a very short viewport; scroll rather than
+     letting the canvas collapse to nothing. */
+  overflow: auto;
+}
+
+.waveform-toolbar {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+}
+
+.waveform-toolbar-spacer {
+  flex: 1;
+}
+
+.waveform-file-input {
+  display: none;
+}
+
+.waveform-source-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.waveform-time-input {
+  width: 120px;
+  font-family: var(--edv-mono);
+}
+
+.waveform-mode-select {
+  width: 130px;
+}
+.waveform-signal-select {
+  width: 150px;
+}
+.waveform-value-input {
+  width: 120px;
+  font-family: var(--edv-mono);
+}
+.waveform-radix-select {
+  width: 78px;
+}
+.waveform-renderer-select {
+  width: 136px;
+}
+
+.waveform-navigation-status {
+  flex-basis: 100%;
+  font-family: var(--edv-mono);
+  font-size: 11px;
+}
+
+.waveform-alert,
+.schematic-alert {
+  flex-shrink: 0;
+}
+
+.waveform-alert-action {
+  cursor: pointer;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.waveform-progress {
+  flex-shrink: 0;
+  padding: 0 4px;
+}
+
+.waveform-progress-bar {
+  width: 220px;
+  margin: 0;
+}
+
+.waveform-splitter {
+  flex: 1;
+  /* A floor, not 0: in a short window the header and toolbar would otherwise
+     consume every pixel and the splitter — and the canvas inside it — would
+     resolve to zero height and draw nothing at all. */
+  min-height: 320px;
+}
+
+.waveform-main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Signals (design hierarchy) stacked above Measure (markers & bookmarks) in
+   the same left-hand column, instead of Measure sitting in a separate panel
+   on the far side of the canvas. Each `Panel--fill` inside gets an even
+   share by default; `min-height: 0` on the column is what lets either one
+   actually shrink and scroll instead of pushing the other off-screen. */
+.waveform-left-column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 8px;
+}
+
+.waveform-left-column .panel--fill {
+  min-height: 0;
+}
+
+.waveform-body {
+  display: flex;
+  flex: 1;
+  min-height: 240px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+  /* Scrolls horizontally when the name column and the canvas cannot both meet
+     their minimums; the two panes scroll together, so rows stay aligned. */
+  overflow: auto hidden;
+}
+
+/* ----- panels shared by hierarchy / groups / inspector ----- */
+
+.waveform-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.waveform-panel-toolbar {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.waveform-panel-alert {
+  margin: 6px 8px;
+}
+
+.waveform-panel-count {
+  margin-left: auto;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.waveform-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Measure's Markers/Bookmarks/Compare/Protocol/Snapshots sections, as an
+   accordion — any number can be expanded at once (not exclusive), so the
+   whole thing scrolls as one column rather than each section owning a
+   fixed-height content area the way tabs did. */
+.waveform-inspector-accordion {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: transparent;
+}
+
+/* ----- hierarchy browser ----- */
+
+.hierarchy-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding-right: 8px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hierarchy-row:hover {
+  background: var(--edv-fill-soft);
+}
+
+.hierarchy-row--selected {
+  background: var(--edv-fill);
+  box-shadow: inset 2px 0 0 var(--edv-accent);
+}
+
+.hierarchy-chevron {
+  display: inline-flex;
+  width: 12px;
+  font-size: 9px;
+  color: var(--edv-ink-faint);
+}
+
+.hierarchy-signal-name {
+  font-size: 11.5px;
+}
+
+.hierarchy-signal-width {
+  font-size: 10px;
+}
+
+/* ----- wave list ----- */
+
+.wave-list {
+  /* Shrinkable, with a floor: a fixed 260px column squeezes the canvas out of
+     existence in a narrow window. */
+  flex: 0 1 260px;
+  min-width: 150px;
+  overflow: hidden auto;
+  border-right: 1px solid var(--edv-line-soft);
+  /* The canvas owns scrolling; this column mirrors it. */
+  scrollbar-width: none;
+}
+
+.wave-list::-webkit-scrollbar {
+  display: none;
+}
+
+.wave-list-spacer {
+  flex-shrink: 0;
+}
+
+.wave-list-empty {
+  margin-top: 24px;
+}
+
+.wave-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+  border-bottom: 1px solid var(--edv-line-soft);
+  border-left: 2px solid transparent;
+  box-sizing: border-box;
+}
+
+.wave-row:hover {
+  background: var(--edv-fill-soft);
+}
+
+.wave-row--bit {
+  opacity: 0.78;
+}
+
+.wave-row-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.wave-row-expand,
+.wave-row-expand-spacer {
+  width: 18px;
+  min-width: 18px;
+  padding: 0;
+  font-size: 9px;
+}
+
+.wave-row-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  cursor: context-menu;
+}
+
+.wave-row-value {
+  flex-shrink: 0;
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  text-align: right;
+}
+
+.wave-row-remove {
+  flex-shrink: 0;
+  width: 18px;
+  padding: 0;
+  opacity: 0;
+  font-size: 10px;
+}
+
+.wave-row:hover .wave-row-remove {
+  opacity: 1;
+}
+
+/* ----- canvas ----- */
+
+.waveform-canvas-host {
+  position: relative;
+  flex: 1;
+  /* Never let the drawing surface disappear entirely. */
+  min-width: 240px;
+}
+
+.waveform-canvas-surface {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  cursor: crosshair;
+}
+
+.waveform-canvas-layer {
+  position: sticky;
+  top: 0;
+  left: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.waveform-canvas-layer--overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.waveform-renderer-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--edv-line);
+  border-radius: 10px;
+  background: var(--edv-elevated);
+  font-family: var(--edv-mono);
+  font-size: 9px;
+  /* 9px on the faint ink measured 2.5:1 — too weak to read at this size. */
+  color: var(--edv-ink-dim);
+  pointer-events: none;
+}
+
+/* ----- minimap ----- */
+
+.waveform-minimap {
+  flex-shrink: 0;
+  height: 26px;
+  margin-top: 6px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.waveform-minimap canvas {
+  display: block;
+}
+
+/* ----- groups ----- */
+
+.group-row,
+.group-member-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+.group-row:hover,
+.group-member-row:hover {
+  background: var(--edv-fill-soft);
+}
+
+.group-row-chevron {
+  width: 18px;
+  padding: 0;
+  font-size: 9px;
+}
+
+.group-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  cursor: text;
+}
+
+.group-row-rename {
+  flex: 1;
+  min-width: 0;
+}
+
+.group-row-count {
+  font-family: var(--edv-mono);
+  font-size: 10px;
+}
+
+.group-row-actions {
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.group-row:hover .group-row-actions {
+  opacity: 1;
+}
+
+.group-member-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+}
+
+/* ----- inspector ----- */
+
+.bookmark-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.bookmark-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.inspector-time-link {
+  padding: 0;
+  height: auto;
+  font-family: var(--edv-mono);
+  font-size: 11px;
+}
+
+/* ===== RTL schematic ===================================================== */
+
+.schematic-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  overflow: auto;
+}
+
+.schematic-toolbar {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+}
+
+.schematic-top-select {
+  min-width: 140px;
+  margin-left: auto;
+}
+
+.schematic-workspace {
+  position: relative;
+  flex: 1;
+  /* Same floor as the waveform body, for the same reason. */
+  min-height: 320px;
+  overflow: hidden;
+}
+
+.schematic-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  cursor: grab;
+}
+
+.schematic-scroll:active {
+  cursor: grabbing;
+}
+
+.schematic-busy {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--edv-surface) 60%, transparent);
+}
+
+.schematic-minimap-host {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  border: 1px solid var(--edv-line);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: var(--edv-shadow);
+}
+
+.schematic-svg {
+  display: block;
+}
+
+/* ----- diagram elements ----- */
+
+.schematic-edge {
+  fill: none;
+  stroke: var(--edv-line);
+  stroke-width: 1.2;
+}
+
+.schematic-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10;
+  cursor: pointer;
+}
+
+.schematic-edge--traced {
+  stroke: var(--edv-accent);
+  stroke-width: 2;
+}
+
+.schematic-edge--selected {
+  stroke: var(--edv-info);
+  stroke-width: 2.4;
+}
+
+.schematic-node {
+  cursor: pointer;
+}
+
+.schematic-node-body {
+  fill: var(--edv-elevated);
+  stroke: var(--edv-line);
+  stroke-width: 1.4;
+}
+
+.schematic-node--port .schematic-node-body {
+  stroke: var(--edv-accent);
+}
+
+.schematic-node--cell .schematic-node-body {
+  stroke: var(--edv-info);
+}
+
+.schematic-node--selected .schematic-node-body {
+  stroke: var(--edv-accent);
+  stroke-width: 2.2;
+}
+
+.schematic-node-label {
+  font: 600 12px var(--edv-mono);
+  fill: var(--edv-ink);
+}
+
+.schematic-node-detail {
+  font: 400 10px var(--edv-mono);
+  fill: var(--edv-ink-dim);
+}
+
+.schematic-node-chevron {
+  font: 600 14px var(--edv-mono);
+  fill: var(--edv-ink-faint);
+  text-anchor: end;
+}
+
+.schematic-pin {
+  cursor: pointer;
+}
+
+.schematic-pin-stub {
+  stroke: var(--edv-line);
+  stroke-width: 1;
+}
+
+.schematic-pin-marker {
+  fill: var(--edv-ink-faint);
+}
+
+.schematic-pin--selected .schematic-pin-marker {
+  fill: var(--edv-accent);
+  r: 3.5;
+}
+
+.schematic-pin--selected .schematic-pin-stub {
+  stroke: var(--edv-accent);
+  stroke-width: 2;
+}
+
+.schematic-pin-label {
+  font: 400 8.5px var(--edv-mono);
+  fill: var(--edv-ink-dim);
+}
+
+.schematic-net-label {
+  font: 400 8.5px var(--edv-mono);
+  fill: var(--edv-ink-faint);
+}
+
+/* ----- symbol view ----- */
+
+.symbol-block {
+  fill: var(--edv-elevated);
+  stroke: var(--edv-accent);
+  stroke-width: 1.6;
+}
+
+.symbol-header-rule {
+  stroke: var(--edv-line-soft);
+  stroke-width: 1;
+}
+
+.symbol-name {
+  font: 600 14px var(--edv-mono);
+  fill: var(--edv-ink);
+}
+
+.symbol-pin {
+  cursor: pointer;
+}
+
+.symbol-pin-stub {
+  stroke: var(--edv-line);
+  stroke-width: 1.2;
+}
+
+.symbol-pin-marker {
+  fill: var(--edv-ink-faint);
+}
+
+.symbol-pin--selected .symbol-pin-marker {
+  fill: var(--edv-accent);
+}
+
+.symbol-pin-label {
+  font: 400 11.5px var(--edv-mono);
+  fill: var(--edv-ink-dim);
+}
+
+.symbol-pin-bits {
+  font: 400 9px var(--edv-mono);
+  fill: var(--edv-ink-faint);
+}
+
+/* ----- schematic minimap ----- */
+
+.schematic-minimap {
+  display: block;
+  cursor: pointer;
+}
+
+.schematic-minimap-bg {
+  fill: var(--edv-surface);
+}
+
+.schematic-minimap-node {
+  fill: var(--edv-ink-faint);
+}
+
+.schematic-minimap-node--port {
+  fill: var(--edv-accent);
+}
+
+.schematic-minimap-viewport {
+  fill: color-mix(in srgb, var(--edv-accent) 20%, transparent);
+  stroke: var(--edv-accent);
+  stroke-width: 1;
+}
+
+/* ===== Comparison panel ================================================== */
+
+.comparison-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.comparison-select {
+  min-width: 0;
+}
+
+.comparison-narrow {
+  width: 100%;
+}
+
+.comparison-form > .ant-space {
+  grid-column: 1 / -1;
+}
+
+.comparison-pair {
+  display: block;
+  font-size: 11px;
+}
+
+/* ===== Snapshot panel ==================================================== */
+
+.snapshot-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.snapshot-thumb {
+  flex-shrink: 0;
+  width: 88px;
+  height: 56px;
+  object-fit: cover;
+  border: 1px solid var(--edv-line);
+  border-radius: 4px;
+  background: var(--edv-fill-subtle);
+}
+
+.snapshot-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.snapshot-name {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.snapshot-detail {
+  display: block;
+  font-size: 10.5px;
+}
+
+.snapshot-description {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+}
+
+.snapshot-actions {
+  flex-shrink: 0;
+}
+
+/* ===== Annotator ========================================================= */
+
+.annotator-modal .ant-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.annotator-toolbar {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+}
+
+.annotator-toolbar-spacer {
+  flex: 1;
+}
+
+.annotator-ellipse-glyph {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.annotator-swatches {
+  padding-left: 4px;
+  border-left: 1px solid var(--edv-line-soft);
+}
+
+.annotator-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--edv-line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.annotator-swatch--active {
+  outline: 2px solid var(--edv-accent);
+  outline-offset: 1px;
+}
+
+.annotator-number {
+  width: 68px;
+}
+
+.annotator-surface-host {
+  flex: 1;
+  min-height: 0;
+  max-height: calc(58vh / var(--edv-ui-zoom));
+  overflow: auto;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+  background: var(--edv-fill-subtle);
+}
+
+.annotator-surface-host:focus-visible {
+  outline: 2px solid var(--edv-accent);
+}
+
+/* Scales to fit the dialog while every coordinate stays in image space. */
+.annotator-surface {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+.annotator-shape--selected {
+  outline: none;
+}
+
+.annotator-shape--selected > * {
+  filter: drop-shadow(0 0 3px var(--edv-accent));
+}
+
+.annotator-handle {
+  fill: var(--edv-accent);
+  stroke: var(--edv-surface);
+  stroke-width: 1.5;
+  cursor: nwse-resize;
+}
+
+.annotator-text-input {
+  flex-shrink: 0;
+}
+
+.annotator-description {
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Protocol mapping and analysis
+   ========================================================================== */
+
+/* ----- inspector tab ----- */
+
+.protocol-active {
+  padding: 8px 10px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+  background: var(--edv-fill-subtle);
+}
+
+.protocol-alert {
+  margin-top: 8px;
+}
+
+.protocol-status {
+  display: block;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.protocol-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px 10px;
+}
+
+.protocol-results-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 0;
+  background: var(--edv-surface);
+}
+
+.protocol-transactions,
+.protocol-findings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* One clickable row per transaction or finding; the click seeks the cursor. */
+.protocol-record {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+  background: var(--edv-fill-subtle);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.protocol-record:hover {
+  border-color: var(--edv-accent);
+  background: var(--edv-fill-soft);
+}
+
+.protocol-record:focus-visible {
+  outline: 2px solid var(--edv-accent);
+  outline-offset: 1px;
+}
+
+.protocol-record code {
+  font-size: 11px;
+}
+
+/* ----- mapping workspace ----- */
+
+.protocol-modal .ant-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.protocol-steps {
+  padding: 4px 0;
+}
+
+.protocol-modal-body {
+  max-height: calc(min(66vh, 720px) / var(--edv-ui-zoom));
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.protocol-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.protocol-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.protocol-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px 14px;
+}
+
+.protocol-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.protocol-field-wide {
+  grid-column: span 2;
+}
+
+.protocol-field-label {
+  font-weight: 600;
+}
+
+.protocol-field-control {
+  width: 100%;
+}
+
+.protocol-number-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.protocol-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.protocol-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 6px;
+}
+
+.protocol-map-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.protocol-signal-select {
+  width: 100%;
+  min-width: 200px;
+}
+
+.protocol-level-select {
+  width: 110px;
+}
+
+.protocol-event-select {
+  width: 130px;
+}
+
+.protocol-offset-input {
+  width: 64px;
+}
+
+.protocol-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.protocol-card-meta {
+  margin-bottom: 8px;
+}
+
+.protocol-editor-text {
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.protocol-error-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.protocol-file-input {
+  display: none;
+}
+
+.protocol-footer-status {
+  margin-right: auto;
+  font-size: 12px;
+  text-align: left;
+}
+
+/* ==========================================================================
+   Themes — gallery, preview and customizer
+   ========================================================================== */
+
+.theme-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.theme-file-input {
+  display: none;
+}
+
+.theme-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.theme-card--active {
+  border-color: var(--edv-accent);
+  box-shadow: 0 0 0 1px var(--edv-accent) inset;
+}
+
+.theme-card-check {
+  color: var(--edv-accent);
+}
+
+/* The preview is the primary way to apply a theme, so the whole thing is a
+   button — reset the chrome a button would otherwise bring. */
+.theme-preview-button-wrap {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  margin-bottom: 10px;
+  background: none;
+  cursor: pointer;
+}
+
+.theme-preview-button-wrap:focus-visible {
+  outline: 2px solid var(--edv-accent);
+  outline-offset: 2px;
+}
+
+/* ----- miniature of the app frame, painted in the theme's own colours ----- */
+
+.theme-preview {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-style: solid;
+  font-size: 9px;
+  line-height: 1.2;
+  user-select: none;
+}
+
+.theme-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-bottom: 1px solid;
+}
+
+.theme-preview-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.theme-preview-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.theme-preview-body {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+}
+
+.theme-preview-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 16px;
+  padding: 5px 4px;
+  border: 1px solid;
+  border-radius: 3px;
+}
+
+.theme-preview-rail span {
+  display: block;
+  height: 6px;
+}
+
+.theme-preview-panel {
+  flex: 1;
+  padding: 6px;
+  border-style: solid;
+  border-width: 1px;
+}
+
+.theme-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 5px;
+  border-radius: 2px;
+}
+
+.theme-preview-row span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.theme-preview-row em {
+  display: block;
+  flex: 1;
+  height: 5px;
+  border-radius: 2px;
+}
+
+.theme-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.theme-preview-button {
+  padding: 2px 8px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.theme-preview-code {
+  margin-left: auto;
+  font-size: 9px;
+}
+
+/* ----- customizer ----- */
+
+.theme-editor-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.theme-editor-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+}
+
+.theme-editor-aside {
+  position: sticky;
+  top: 0;
+  width: 280px;
+  flex-shrink: 0;
+}
+
+.theme-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px 14px;
+}
+
+.theme-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.theme-field--wide {
+  grid-column: 1 / -1;
+}
+
+.theme-field-label {
+  font-weight: 600;
+}
+
+.theme-hex-input {
+  width: 104px;
+}
+
+.theme-issue-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (width <= 1100px) {
+  .theme-editor-layout {
+    flex-direction: column;
+  }
+
+  .theme-editor-aside {
+    position: static;
+    width: 100%;
+  }
+}
+
+.theme-preview-actions-row {
+  margin-top: 10px;
+}
+
+/* antd's App wrapper: it hosts the CSS-variable scope, so it must not disturb
+   the frame's full-height flex layout. */
+.app-antd-root {
+  height: 100%;
+}
+
+/* Mode option: product name, with the `.sby` literal as a quiet second half. */
+.sby-mode-option {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sby-mode-option .ant-typography {
+  font-family: var(--edv-mono);
+  font-size: 11px;
+}
+
+/* Boot step two: the project wizard over the frame, same footing as the
+   launcher, so the main window is revealed only when it is done. */
+.project-setup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 890;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      900px 500px at 82% 6%,
+      color-mix(in srgb, var(--edv-accent) 7%, transparent),
+      transparent 55%
+    ),
+    var(--edv-bg);
+}
+
+.project-setup-spinner {
+  margin: auto;
+}
+
+/* ==========================================================================
+   Boot step three — app mode
+   ========================================================================== */
+
+.app-mode-choice {
+  position: fixed;
+  inset: 0;
+  z-index: 880;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background:
+    radial-gradient(
+      900px 500px at 50% 0%,
+      color-mix(in srgb, var(--edv-accent) 7%, transparent),
+      transparent 60%
+    ),
+    var(--edv-bg);
+}
+
+.app-mode-choice-top {
+  flex-shrink: 0;
+  padding: 22px 32px;
+}
+
+.app-mode-choice-body {
+  width: min(920px, 100%);
+  margin: 0 auto;
+  padding: 0 32px 32px;
+}
+
+.app-mode-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin: 18px 0 22px;
+}
+
+.app-mode-card--selected {
+  border-color: var(--edv-accent);
+  box-shadow: 0 0 0 1px var(--edv-accent) inset;
+}
+
+.app-mode-card-check {
+  color: var(--edv-accent);
+}
+
+.app-mode-card-highlights {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.app-mode-choice-actions {
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Explorer — project tree beside a read-only editor
+   ========================================================================== */
+
+.explorer-splitter {
+  flex: 1;
+  min-height: 0;
+}
+
+/* `ScreenContainer`'s `.screen` needs a real height (not just `height: 100%`)
+   to hand down to the splitter below it, and `.screen-host`'s child is this
+   wrapper, not `.screen` itself — an unclassed wrapper div here would break
+   the flex chain and leave `.screen` sized to its own content instead of
+   filling the viewport (exactly what made the Explorer only use its top
+   third: `flex: 1` on a `display: block` div with no height does nothing). */
+.explorer-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Maximizes the Explorer over the whole viewport, chrome included, so the
+   tree and preview get every pixel while browsing/editing a large project. */
+.explorer-fullscreen {
+  position: fixed;
+  /* `inset: 0` alone fully determines the box against the true viewport,
+     zoom or not; an explicit `height: 100vh` here would over-constrain it and
+     render taller than the screen (`vh` is scaled by zoom; `inset` is not). */
+  inset: 0;
+  z-index: 1000;
+  background: var(--edv-bg);
+}
+
+/* Renders in place of `Panel` for the preview pane: `.panel`/`.panel--fill`
+   give the flex/min-height parent behaviour, but this pane's own header is
+   the tab strip itself, not a `Card` head — nesting `Tabs` inside a Card's
+   `title` clips it, since antd's card-head-title CSS truncates to one line
+   the way a plain text title needs, but a tab strip does not. */
+.explorer-preview {
+  background: var(--edv-surface);
+  border: 1px solid var(--edv-line-soft);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.explorer-tabs {
+  flex-shrink: 0;
+}
+
+.explorer-tabs .ant-tabs-nav {
+  margin-bottom: 0;
+  padding: 0 6px;
+}
+
+.explorer-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.explorer-tab-label--dragging {
+  opacity: 0.4;
+}
+
+.explorer-tab-dirty {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--edv-warning);
+}
+
+.explorer-preview-toolbar {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+.explorer-preview-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Monaco measures its own container, so the host must have a real height
+   rather than growing with the model. */
+.explorer-editor-host {
+  height: 100%;
+  min-height: 0;
+}
+
+.explorer-editor-empty {
+  height: 100%;
+}
+
+.workspace-file-tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.workspace-file-tree-toolbar {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+}
+
+/* The tree scrolls vertically only, the toolbar does not — a long or
+   deeply-nested name just clips at the panel's width rather than growing a
+   horizontal scrollbar; drag the panel's own splitter wider to see more. */
+.workspace-file-tree-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 4px 8px;
+  font-size: 13px;
+
+  /* Selection colour is set at antd's own variables rather than by
+     out-specifying its rules. `DirectoryTree` fills the selected row from
+     `--ant-tree-directory-node-selected-bg` (a bright cyan by default, which
+     swallowed the file-type icon sitting on it) and the inner wrapper from
+     `--ant-tree-node-selected-bg`. Redefining them here means antd's own
+     rules paint the right colour, so there is no override to lose a
+     specificity or stylesheet-order fight — the overrides further down stay
+     as a belt-and-braces second line. */
+  /* `!important` because antd scopes these to a two-class selector
+     (`.css-var-<hash>.ant-tree`), which outranks this single class. */
+  --ant-tree-directory-node-selected-bg: var(--edv-fill) !important;
+  --ant-tree-directory-node-selected-color: var(--edv-ink) !important;
+  --ant-tree-node-selected-bg: transparent !important;
+  --ant-tree-node-selected-color: var(--edv-ink) !important;
+}
+
+.workspace-file-tree-body .ant-tree-title {
+  /* The wrapper below is a flex row now, so this is a flex item: `flex: auto`
+     lets it take exactly the space left after the icon (rather than the
+     icon+title competing for space in plain inline text flow, which wrapped
+     the title onto its own line once its percentage-based width included
+     room the icon had already used), and `min-width: 0` is what actually lets
+     it shrink small enough for the ellipsis below to kick in. */
+  flex: auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+
+/* Antd's default switcher/icon boxes (~24px each) plus the node wrapper's
+   paddingXS (~8px) leave a wide gap between the expand arrow, the
+   folder/file icon and the label. Antd injects this CSS at runtime via
+   cssinjs, so these overrides nest under Antd's own parent selectors
+   (`.ant-tree-indent`, `.ant-tree-switcher, .ant-tree-checkbox`) and use
+   `!important` to win regardless of insertion order — halving each of the
+   three gap sources: indent, switcher/icon box size, and wrapper padding. */
+.workspace-file-tree-body .ant-tree-indent .ant-tree-indent-unit {
+  width: 12px !important;
+}
+
+.workspace-file-tree-body .ant-tree-switcher {
+  width: 12px !important;
+  line-height: 22px !important;
+  margin-inline-end: 2px !important;
+}
+
+/* Antd sizes the switcher's own hover backdrop (the `:before`) to the
+   *default* 24px box regardless of the switcher's own (now 12px) width, so
+   on hover it bled past the shrunk switcher and painted over the arrow and
+   the folder icon next to it. Shrink the backdrop to match, and keep the
+   arrow glyph itself in its own stacking context above it. */
+.workspace-file-tree-body .ant-tree-switcher::before {
+  width: 12px !important;
+  height: 22px !important;
+}
+
+.workspace-file-tree-body .ant-tree-switcher-icon {
+  position: relative;
+  z-index: 1;
+}
+
+/* The box has to be at least as wide as the glyph inside it. At 12px it was
+   narrower than the 13px SVG antd renders, so every icon overflowed by a
+   pixel and landed on half-pixel boundaries — which is what made the thin
+   outlined strokes (the thunderbolt and flask especially) look smeared. A
+   16px box on an even font size centers each glyph on whole pixels; the
+   trailing margin drops to make up most of the width added. */
+.workspace-file-tree-body .ant-tree-iconEle {
+  width: 16px !important;
+  height: 22px !important;
+  margin-inline-end: 2px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px !important;
+  line-height: 1 !important;
+}
+
+.workspace-file-tree-body .ant-tree-iconEle > span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.workspace-file-tree-body .ant-tree-node-content-wrapper {
+  padding-inline: 4px !important;
+  line-height: 22px !important;
+  min-height: 22px !important;
+  min-width: 0;
+  /* Antd's own display for this element is plain `block`, so the icon and
+     title (both inline-level) lay out via ordinary inline text-wrapping —
+     which is what put the title on its own line once it didn't fit next to
+     the icon. Make it a real flex row so they're actual siblings sharing one
+     line, the icon fixed-width and the title the one that shrinks/ellipses. */
+  display: flex !important;
+  align-items: center;
+}
+
+.workspace-file-tree-body .ant-tree-iconEle {
+  flex: none;
+}
+
+.workspace-file-tree-body .ant-tree-treenode {
+  padding: 0 !important;
+}
+
+/* Antd's DirectoryTree paints the selected row solid `--edv-accent` (a bright
+   cyan). Rather than swapping that for another light fill — which read as a
+   near-white band across an otherwise dark panel — the selected row uses the
+   same treatment every other row list in this app already uses for selection
+   (`.property-row--selected`, `.signal-row--selected`,
+   `.hierarchy-row--selected`): a raised-but-still-dark `--edv-fill`, marked
+   with an inset accent bar down the leading edge. The title keeps normal
+   `--edv-ink`, since it is no longer sitting on a light fill. */
+.workspace-file-tree-body .ant-tree-treenode-selected {
+  background: var(--edv-fill) !important;
+  box-shadow: inset 2px 0 0 var(--edv-accent);
+}
+
+.workspace-file-tree-body .ant-tree-treenode-selected .ant-tree-title {
+  color: var(--edv-ink) !important;
+}
+
+/* Antd also fills the inner wrapper for the selected/hovered node; left as-is
+   it paints its own block on top of the row background set above. */
+.workspace-file-tree-body .ant-tree-node-content-wrapper.ant-tree-node-selected,
+.workspace-file-tree-body .ant-tree-treenode-selected .ant-tree-node-content-wrapper {
+  background: transparent !important;
+}
+
+/* Matches the hover shade the other row lists use, so moving through the tree
+   reads the same as moving through the property or signal list. */
+.workspace-file-tree-body .ant-tree-treenode:not(.ant-tree-treenode-selected):hover {
+  background: var(--edv-fill-soft);
+}
+
+.workspace-file-tree-body .ant-tree-node-content-wrapper:hover {
+  background: transparent !important;
+}
+
+/* `showLine`'s indent guides are useful for tracing a deeply nested file back
+   to its folder, but distracting painted on every row all the time — reveal
+   them only while the pointer is over the tree, the way VS Code fades its
+   own guides in on hover. */
+.workspace-file-tree-body.ant-tree-show-line .ant-tree-indent-unit::before {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.workspace-file-tree-body.ant-tree-show-line:hover .ant-tree-indent-unit::before {
+  opacity: 1;
+}
+
+.find-in-files-results {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.find-in-files-match {
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 4px;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.find-in-files-match:hover {
+  background: var(--edv-fill-soft);
+}
+
+.rtl-occurrence-row:hover {
+  background: var(--edv-fill-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Search in Files
+   -------------------------------------------------------------------------- */
+
+.search-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.search-screen-controls {
+  padding: 8px 10px;
+  border-bottom: var(--edv-line-width) solid var(--edv-line-soft);
+  flex: none;
+}
+
+.search-screen-include {
+  max-width: 200px;
+}
+
+.search-screen-error {
+  margin: 8px 10px 0;
+}
+
+/* The results list is the only scrolling region — the controls above stay
+   put, so the query and its options remain reachable however far down the
+   operator has read. */
+.search-results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 0 10px;
+}
+
+.search-result-group {
+  margin-bottom: 2px;
+}
+
+/* A button, not a div: clicking it collapses the file's matches, so it has
+   to be reachable and activatable from the keyboard like any other control.
+   The button defaults (border, background, centred text) are reset so it
+   still reads as the header row it looks like. */
+.search-result-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 10px;
+  border: 0;
+  background: var(--edv-fill-subtle);
+  color: var(--edv-ink);
+  font-size: 12px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.search-result-file:hover {
+  background: var(--edv-fill);
+}
+
+.search-result-file:focus-visible {
+  outline: 1px solid var(--edv-accent);
+  outline-offset: -1px;
+}
+
+/* Fixed width so the file names stay aligned whichever way the chevron points. */
+.search-result-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  flex: none;
+  font-size: 9px;
+  color: var(--edv-ink-faint);
+}
+
+.search-result-name {
+  font-weight: 600;
+}
+
+.search-result-folder {
+  font-size: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.search-result-count {
+  margin: 0;
+  font-size: 10px;
+}
+
+/* A button rather than a div: each row navigates to the match, so it has to
+   be reachable and activatable from the keyboard like any other control. */
+.search-result-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 10px 2px 24px;
+  border: 0;
+  background: transparent;
+  color: var(--edv-ink-dim);
+  font-family: var(--edv-mono);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.search-result-row:hover {
+  background: var(--edv-fill-soft);
+  color: var(--edv-ink);
+}
+
+.search-result-row:focus-visible {
+  outline: 1px solid var(--edv-accent);
+  outline-offset: -1px;
+}
+
+.search-result-line {
+  flex: none;
+  min-width: 38px;
+  text-align: right;
+  color: var(--edv-ink-faint);
+}
+
+.search-result-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-result-ellipsis {
+  color: var(--edv-ink-faint);
+  margin-right: 2px;
+}
+
+/* The preview pane's editor fills its panel; monaco needs a sized parent. */
+.search-preview {
+  height: 100%;
+  min-height: 0;
+}
+
+/* The match currently shown in the preview pane, so the operator can see
+   where they are while walking a long list with the keyboard or mouse. */
+.search-result-row--active {
+  background: var(--edv-fill);
+  color: var(--edv-ink);
+  box-shadow: inset 2px 0 0 var(--edv-accent);
+}
+
+.search-result-hit {
+  background: var(--edv-accent-soft);
+  color: var(--edv-accent);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* Angular application frame and native controls used alongside NG-ZORRO. */
+app-root {
+  display: block;
+  height: 100%;
+}
+body {
+  background: var(--edv-bg);
+  color: var(--edv-ink);
+  font-family: var(--edv-sans);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  color: var(--edv-ink);
+  background: var(--edv-surface);
+  border: 1px solid var(--edv-line);
+  border-radius: var(--edv-radius);
+  padding: 6px 12px;
+}
+button:hover {
+  background: var(--edv-fill);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+input:not([type='checkbox']):not([type='radio']),
+textarea,
+select {
+  color: var(--edv-ink);
+  background: var(--edv-bg);
+  border: 1px solid var(--edv-line);
+  border-radius: 4px;
+  padding: 7px 10px;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--edv-accent);
+  outline-offset: 2px;
+}
+a {
+  color: var(--edv-accent);
+  text-decoration: none;
+}
+.spacer {
+  flex: 1;
+}
+.muted {
+  color: var(--edv-ink-dim);
+}
+.error {
+  color: var(--edv-error);
+  padding: 8px;
+}
+.page {
+  padding: 20px;
+}
+.page h1 {
+  font-size: 22px;
+  margin: 0 0 20px;
+  color: var(--edv-ink);
+}
+h1,
+h2,
+h3,
+strong {
+  color: inherit;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.data-table th,
+.data-table td {
+  border-bottom: 1px solid var(--edv-line-soft);
+  padding: 9px 12px;
+  text-align: left;
+}
+.data-table th {
+  color: var(--edv-ink-dim);
+  background: var(--edv-surface);
+  position: sticky;
+  top: 0;
+}
+.text-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--edv-accent);
+}
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+}
+.dialog {
+  background: var(--edv-elevated);
+  border: 1px solid var(--edv-line);
+  border-radius: 8px;
+  padding: 24px;
+  width: min(90vw, 500px);
+  max-height: 85vh;
+  overflow: auto;
+  box-shadow: var(--edv-shadow);
+}
+.dialog.large {
+  width: min(90vw, 1000px);
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Theme shape and type scale for Angular controls. */
+body {
+  font-size: var(--edv-font-size, 13px);
+}
+button:not(.text-button):not(.ant-btn-sm):not(.ant-btn-lg):not(.ant-switch),
+input:not([type='checkbox']):not([type='radio']):not(.ant-input-sm):not(.ant-input-number-input),
+select {
+  min-height: var(--edv-control-height, 30px);
+}
+button,
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  border-width: var(--edv-line-width);
+  border-radius: var(--edv-radius);
+}
+body .ant-btn:not(.ant-btn-lg),
+body .ant-input,
+body .ant-select,
+body .ant-select-item,
+body .ant-select-selection-search-input {
+  font-family: var(--edv-sans);
+  font-size: var(--edv-font-size, 13px);
+}
+body .ant-btn,
+body .ant-input,
+body .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  border-radius: var(--edv-radius);
+  border-width: var(--edv-line-width);
+}
+body .ant-btn:not(.ant-btn-lg),
+body input.ant-input:not(.ant-input-sm),
+body .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+  height: var(--edv-control-height, 30px);
+}
+body input.ant-input.ant-input-sm {
+  height: max(calc(var(--edv-control-height, 30px) - 6px), 20px);
+  padding: 0 7px;
+}
+
+/* Upload dragger: antd v5 tints the icon and hover border with the accent. */
+body .ant-upload.ant-upload-drag p.ant-upload-drag-icon .anticon {
+  color: var(--edv-accent);
+}
+body .ant-upload.ant-upload-drag {
+  background: var(--edv-fill-subtle);
+  border-color: var(--edv-line);
+  border-radius: calc(var(--edv-radius) + 2px);
+}
+body .ant-upload.ant-upload-drag:not(.ant-upload-disabled):hover {
+  border-color: var(--edv-accent);
+}
+body .ant-upload.ant-upload-drag p.ant-upload-text {
+  color: var(--edv-ink);
+}
+body .ant-upload.ant-upload-drag p.ant-upload-hint {
+  color: var(--edv-ink-dim);
+}
+
+/* Steps: antd v5 fills the icon disc — accent for the current step, a soft
+   accent tint for finished ones, the neutral fill for those still to come —
+   where ng-zorro's stock dark sheet draws #177ddc outlines. */
+body .ant-steps-item-icon {
+  border: none;
+}
+body .ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-icon {
+  background: color-mix(in srgb, var(--edv-accent) 85%, var(--edv-bg));
+}
+body .ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-icon .ant-steps-icon {
+  color: #ffffff;
+}
+body .ant-steps-item-finish .ant-steps-item-icon {
+  background: var(--edv-accent-soft);
+}
+body .ant-steps-item-finish .ant-steps-item-icon > .ant-steps-icon {
+  color: var(--edv-accent);
+}
+body .ant-steps-item-wait .ant-steps-item-icon {
+  background: var(--edv-fill);
+}
+body .ant-steps-item-wait .ant-steps-item-icon > .ant-steps-icon {
+  color: var(--edv-ink-dim);
+}
+body .ant-steps-item-process > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
+  color: var(--edv-ink);
+}
+body .ant-steps-item-wait > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title,
+body .ant-steps-item-finish > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title {
+  color: var(--edv-ink-dim);
+}
+body .ant-steps-item > .ant-steps-item-container > .ant-steps-item-content > .ant-steps-item-title::after {
+  background-color: var(--edv-line-soft);
+}
+body
+  .ant-steps-item-finish
+  > .ant-steps-item-container
+  > .ant-steps-item-content
+  > .ant-steps-item-title::after {
+  background-color: var(--edv-accent);
+}
+
+body .ant-select:not(.ant-select-customize-input) .ant-select-selector,
+body .ant-input.ant-input,
+body .ant-btn-default {
+  color: var(--edv-ink);
+  background: var(--edv-surface);
+  border-color: var(--edv-line);
+}
+body .ant-select-dropdown,
+body .ant-dropdown-menu,
+body .ant-modal-content {
+  color: var(--edv-ink);
+  background: var(--edv-elevated);
+}
+body .ant-select-item {
+  color: var(--edv-ink);
+}
+body .ant-select-item-option-active:not(.ant-select-item-option-disabled),
+body .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background: var(--edv-fill);
+  color: var(--edv-ink);
+}
+/* React (antd darkAlgorithm) renders solid primary buttons in the seed accent
+   blended 85% over the page background, with fixed white text
+   (Button.primaryColor). In light mode the seed is used as-is. */
+body .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):not(.ant-btn-background-ghost) {
+  --edv-btn-primary: color-mix(in srgb, var(--edv-accent) 85%, var(--edv-bg));
+  background: var(--edv-btn-primary);
+  border-color: var(--edv-btn-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.1);
+}
+body .ant-btn-primary:not(:disabled):hover,
+body .ant-btn-primary:not(:disabled):focus-visible {
+  --edv-btn-primary: var(--edv-accent);
+}
+body .ant-btn-primary:not(:disabled):active {
+  --edv-btn-primary: color-mix(in srgb, var(--edv-accent) 65%, var(--edv-bg));
+}
+html[data-theme-mode='light'] body .ant-btn-primary:not(:disabled):not(:hover):not(:active) {
+  --edv-btn-primary: var(--edv-accent);
+}
+body
+  .ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input)
+  .ant-select-selector,
+body .ant-input:focus {
+  border-color: var(--edv-accent);
+  box-shadow: 0 0 0 2px var(--edv-accent-soft);
+}
+
+/* Validation: antd v5 takes these from the theme's colorError. */
+body .ant-form-item-explain-error {
+  color: var(--edv-error);
+}
+body
+  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless):not(
+    .ant-input-affix-wrapper > *
+  ).ant-input,
+body
+  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless):not(
+    .ant-input-affix-wrapper > *
+  ).ant-input:hover,
+body .ant-form-item-has-error .ant-input,
+body .ant-form-item-has-error .ant-input:hover,
+body .ant-form-item-has-error .ant-input-affix-wrapper,
+body .ant-form-item-has-error .ant-input-affix-wrapper:hover {
+  border-color: var(--edv-error);
+  background: var(--edv-surface);
+}
+body
+  .ant-input-status-error:not(.ant-input-disabled):not(.ant-input-borderless):not(
+    .ant-input-affix-wrapper > *
+  ).ant-input:focus,
+body .ant-form-item-has-error .ant-input:focus,
+body .ant-form-item-has-error .ant-input-affix-wrapper:focus-within {
+  border-color: var(--edv-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--edv-error) 15%, transparent);
+}
+
+/* Prefixed / clearable inputs: antd v5 draws the wrapper as the field
+   (container background, theme border and radius) and the inner <input> bare. */
+body .ant-input-affix-wrapper {
+  display: inline-flex;
+  align-items: center;
+  color: var(--edv-ink);
+  background: var(--edv-surface);
+  border: var(--edv-line-width) solid var(--edv-line);
+  border-radius: var(--edv-radius);
+  font-size: var(--edv-font-size, 13px);
+}
+body .ant-input-affix-wrapper-sm {
+  padding: 0 7px;
+  border-radius: max(var(--edv-radius) - 2px, 2px);
+}
+body .ant-input-affix-wrapper:hover {
+  border-color: var(--edv-accent);
+}
+body .ant-input-affix-wrapper-focused,
+body .ant-input-affix-wrapper:focus-within {
+  border-color: var(--edv-accent);
+  box-shadow: 0 0 0 2px var(--edv-accent-soft);
+}
+body .ant-input-affix-wrapper > input.ant-input,
+body .ant-input-affix-wrapper > input.ant-input:focus {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+body .ant-input-affix-wrapper-sm > input.ant-input {
+  height: 22px;
+}
+body .ant-input-prefix {
+  margin-inline-end: 4px;
+  color: var(--edv-ink-dim);
+}
+body .ant-input-suffix .ant-input-clear-icon {
+  color: var(--edv-ink-faint);
+}
+
+/* Cards: antd v5 uses the container surface, the soft theme border and the
+   large radius (base radius + 2). ng-zorro's stock dark sheet hardcodes
+   #141414 and 2px. */
+body .ant-card {
+  color: var(--edv-ink);
+  background: var(--edv-surface);
+  border-radius: calc(var(--edv-radius) + 2px);
+}
+body .ant-card-bordered {
+  border: var(--edv-line-width) solid var(--edv-line-soft);
+}
+body .ant-card-hoverable:hover {
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px -2px rgb(0 0 0 / 0.16),
+    0 3px 6px 0 rgb(0 0 0 / 0.12),
+    0 5px 12px 4px rgb(0 0 0 / 0.09);
+}
+
+/* Typography tones: antd v5 reads these from the theme tokens
+   (colorTextSecondary / colorWarning / colorError / colorSuccess). */
+body .ant-typography.ant-typography-secondary {
+  color: var(--edv-ink-dim);
+}
+body .ant-typography.ant-typography-warning {
+  color: var(--edv-warning);
+}
+body .ant-typography.ant-typography-danger {
+  color: var(--edv-error);
+}
+body .ant-typography.ant-typography-success {
+  color: var(--edv-success);
+}
+
+/* Ghost primary (e.g. the toolbar's Commands): antd v5 draws it outlined in
+   the accent on a transparent fill. */
+body .ant-btn-primary.ant-btn-background-ghost:not(:disabled) {
+  color: var(--edv-accent);
+  background: transparent;
+  border-color: var(--edv-accent);
+  box-shadow: none;
+}
+body .ant-btn-primary.ant-btn-background-ghost:not(:disabled):hover {
+  color: var(--edv-accent);
+  background: var(--edv-accent-soft);
+  border-color: var(--edv-accent);
+}
+
+/* Input numbers: like the affix inputs above, the wrapper is the field and
+   the inner <input> is bare — otherwise the generic `input` rule draws a
+   second bordered box inside it (the toolbar's "Depth" field). */
+body .ant-input-number,
+body .ant-input-number-affix-wrapper {
+  color: var(--edv-ink);
+  background: var(--edv-surface);
+  border-color: var(--edv-line);
+  border-radius: var(--edv-radius);
+}
+body .ant-input-number-affix-wrapper > .ant-input-number {
+  background: transparent;
+}
+body .ant-input-number:hover,
+body .ant-input-number-affix-wrapper:hover {
+  border-color: var(--edv-accent);
+}
+body .ant-input-number-focused,
+body .ant-input-number-affix-wrapper-focused {
+  border-color: var(--edv-accent);
+  box-shadow: 0 0 0 2px var(--edv-accent-soft);
+}
+body input.ant-input-number-input {
+  min-height: 0;
+  padding: 0 7px;
+  color: var(--edv-ink);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+body .ant-input-number-affix-wrapper input.ant-input-number-input {
+  padding-left: 0;
+}
+body .ant-input-number-prefix {
+  color: var(--edv-ink-dim);
+  margin-inline-end: 4px;
+}
+body .ant-input-number-handler-wrap {
+  background: var(--edv-surface);
+}
+
+/* Default buttons: antd v5 tints the border and label with the accent on
+   hover/focus (the toolbar's Open / Save). */
+body .ant-btn-default:not(:disabled):not(.ant-btn-dangerous):hover,
+body .ant-btn-default:not(:disabled):not(.ant-btn-dangerous):focus-visible {
+  color: var(--edv-accent);
+  background: var(--edv-surface);
+  border-color: var(--edv-accent);
+}
+
+/* Danger buttons: antd v5 takes them from the theme's colorError (the
+   toolbar's Stop); ng-zorro's stock dark sheet uses a dull #a61d24. */
+body .ant-btn-dangerous:not(.ant-btn-primary):not(:disabled) {
+  color: var(--edv-error);
+  background: transparent;
+  border-color: var(--edv-error);
+}
+body .ant-btn-dangerous.ant-btn-text:not(:disabled) {
+  border-color: transparent;
+}
+body .ant-btn-dangerous:not(.ant-btn-primary):not(:disabled):hover {
+  color: color-mix(in srgb, var(--edv-error) 80%, #ffffff);
+  background: color-mix(in srgb, var(--edv-error) 10%, transparent);
+  border-color: color-mix(in srgb, var(--edv-error) 80%, #ffffff);
+}
+body .ant-btn-dangerous.ant-btn-text:not(:disabled):hover {
+  border-color: transparent;
+}
+body .ant-btn-dangerous.ant-btn-primary:not(:disabled) {
+  color: #ffffff;
+  background: var(--edv-error);
+  border-color: var(--edv-error);
+}
+
+/* Modals: antd v5 draws header, body and footer on one elevated surface with
+   no rules between them, and the close button gets only a soft focus ring. */
+body .ant-modal-header {
+  background: transparent;
+  border-bottom: none;
+}
+body .ant-modal-footer {
+  border-top: none;
+}
+body .ant-modal-title {
+  color: var(--edv-ink);
+}
+body .ant-modal-close {
+  min-height: 0;
+  border: none;
+}
+body .ant-modal-close:focus-visible {
+  outline: 2px solid var(--edv-accent-soft);
+  outline-offset: -8px;
+}
+
+/* Affixed input number (e.g. "Depth 19"): only the outer wrapper draws the
+   border and focus ring; the inner number box must stay bare, or focusing it
+   paints a second box inside the first. */
+body .ant-input-number-affix-wrapper > .ant-input-number,
+body .ant-input-number-affix-wrapper > .ant-input-number:hover,
+body .ant-input-number-affix-wrapper > .ant-input-number.ant-input-number-focused {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* The wrapper already shows focus; the inner field must not add its own
+   outline on top (the global `:focus-visible` ring). */
+body input.ant-input-number-input:focus,
+body input.ant-input-number-input:focus-visible,
+body .ant-input:focus-visible {
+  outline: none;
+}
+
+/* ng-zorro's stock directory-tree sheet paints the selected row blue on the
+   row's `::before` and on the content wrapper, with hardcoded colours rather
+   than the CSS variables antd v5 (and so the React app) reads. Re-state
+   React's treatment on those exact targets: a raised dark fill with an
+   accent bar on the leading edge, normal ink, no blue block. */
+.workspace-file-tree-body.ant-tree-directory .ant-tree-treenode-selected::before,
+.workspace-file-tree-body.ant-tree-directory .ant-tree-treenode-selected:hover::before {
+  background: transparent;
+}
+.workspace-file-tree-body.ant-tree-directory .ant-tree-treenode:hover::before {
+  background: transparent;
+}
+.workspace-file-tree-body.ant-tree-directory .ant-tree-treenode-selected .ant-tree-node-content-wrapper,
+.workspace-file-tree-body.ant-tree-directory .ant-tree-treenode-selected .ant-tree-switcher,
+.workspace-file-tree-body.ant-tree-directory .ant-tree-treenode-selected .ant-tree-title {
+  color: var(--edv-ink);
+  background: transparent;
+}
+
+/* ng-zorro's dark sheet gives the tree's switcher (chevron) cell a hardcoded
+   #141414 background, which shows as a black square beside each folder. */
+body .ant-tree .ant-tree-switcher {
+  background: transparent;
+}
+
+/* Tables: antd v5 draws them on the container surface with the soft theme
+   border and a faint header fill; ng-zorro's stock dark sheet hardcodes
+   #141414 / #1d1d1d / #303030. */
+body .ant-table {
+  color: var(--edv-ink);
+  background: var(--edv-surface);
+}
+body .ant-table-thead > tr > th,
+body .ant-table-thead > tr > td {
+  color: var(--edv-ink);
+  background: var(--edv-fill-subtle);
+  border-bottom-color: var(--edv-line-soft);
+}
+body .ant-table-thead > tr > th:not(:last-child)::before {
+  background-color: var(--edv-line-soft) !important;
+}
+body .ant-table-tbody > tr > td {
+  border-bottom-color: var(--edv-line-soft);
+}
+body .ant-table-tbody > tr.ant-table-placeholder:hover > td,
+body .ant-table-placeholder > td {
+  background: var(--edv-surface);
+}
+body .ant-table-row-expand-icon {
+  color: var(--edv-ink);
+  background: transparent;
+  border-color: var(--edv-line);
+}
+body .ant-table-row-expand-icon:hover {
+  color: var(--edv-accent);
+  border-color: var(--edv-accent);
+}
+
+/* Tabs: antd v5 takes the active tab and ink bar from the theme's primary
+   colour and the labels from the text colour; ng-zorro's stock dark sheet
+   hardcodes #177ddc and a dim grey. */
+body .ant-tabs-tab .ant-tabs-tab-btn {
+  color: var(--edv-ink);
+}
+body .ant-tabs-tab:hover .ant-tabs-tab-btn {
+  color: var(--edv-accent);
+}
+body .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--edv-accent);
+}
+body .ant-tabs-ink-bar {
+  background: var(--edv-accent);
+}
+
+/* Inline menus (the Settings categories): antd v5 draws them on a transparent
+   background with rounded items; the selected one gets a tinted accent fill
+   and no side bar. ng-zorro's stock dark sheet hardcodes #141414 and a blue
+   selection with a 3px bar. */
+body .ant-menu.ant-menu-inline {
+  background: transparent;
+  border-inline-end: none;
+  color: var(--edv-ink);
+}
+body .ant-menu-inline > .ant-menu-item-group > .ant-menu-item-group-list > .ant-menu-item,
+body .ant-menu-inline > .ant-menu-item {
+  height: 32px;
+  line-height: 32px;
+  margin-inline: 8px;
+  margin-block: 2px;
+  width: calc(100% - 16px);
+  border-radius: calc(var(--edv-radius) + 2px);
+  color: var(--edv-ink);
+}
+body .ant-menu-inline .ant-menu-item:hover:not(.ant-menu-item-selected) {
+  background: var(--edv-fill-soft);
+  color: var(--edv-ink);
+}
+body .ant-menu-inline .ant-menu-item.ant-menu-item-selected,
+body .ant-menu-inline .ant-menu-item.ant-menu-item-selected:hover {
+  background: color-mix(in srgb, var(--edv-accent) 22%, var(--edv-bg));
+  color: var(--edv-ink);
+}
+body .ant-menu-inline .ant-menu-item::after {
+  display: none;
+}
+body .ant-menu-inline .ant-menu-item-group-title {
+  color: var(--edv-ink-dim);
+}
+
+/* Switches: antd v5 fills a checked switch with the primary colour. */
+body .ant-switch.ant-switch-checked {
+  background: color-mix(in srgb, var(--edv-accent) 85%, var(--edv-bg));
+}
+body .ant-switch.ant-switch-checked:hover:not(.ant-switch-disabled) {
+  background: var(--edv-accent);
+}
+
+/* Small input numbers match the small inputs and selects (control height - 6). */
+body .ant-input-number.ant-input-number-sm,
+body .ant-input-number-affix-wrapper.ant-input-number-affix-wrapper-sm {
+  height: max(calc(var(--edv-control-height, 30px) - 6px), 20px);
+}
+body .ant-input-number-sm input.ant-input-number-input {
+  height: 100%;
+}
+
+body .ant-input-number input.ant-input-number-input {
+  min-height: 0;
+  height: 100%;
+  padding: 0 7px;
+  color: var(--edv-ink);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+body .ant-input-number .ant-input-number-input-wrap {
+  height: 100%;
+}

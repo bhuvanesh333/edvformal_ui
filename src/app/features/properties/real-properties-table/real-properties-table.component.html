@@ -1,0 +1,364 @@
+<app-screen-container [padded]="false">
+  <app-readout-header
+    title="Properties"
+    [appBadge]="isFcv() ? 'FCV' : 'FPV'"
+    [context]="state.summary()?.topModule"
+    [metrics]="state.summary()?.available ? metrics() : []"
+  >
+    <button readoutActions nz-button nzSize="small" type="button" (click)="state.refresh()">
+      <nz-icon nzType="reload" nzTheme="outline" /><span>Refresh</span>
+    </button>
+  </app-readout-header>
+
+  <div class="split-row" style="gap: 10px">
+    <div class="split-column" style="gap: 10px; flex: 1 1 0; min-width: 0">
+      <app-panel title="Properties" [fill]="true" [flush]="true">
+        <!-- In the panel header rather than above the table: it is chrome for
+             the table, and stays reachable while the table loads or errors. -->
+        <div panelExtra class="filter-bar" style="display: flex; align-items: center; gap: 8px">
+          <nz-input-wrapper class="filter-bar-search" nzSize="small" nzAllowClear>
+            <nz-icon nzInputPrefix nzType="search" nzTheme="outline" />
+            <input
+              nz-input
+              nzSize="small"
+              placeholder="filter properties…"
+              [ngModel]="state.query()"
+              (ngModelChange)="state.query.set($event)"
+            />
+          </nz-input-wrapper>
+          <nz-select
+            class="filter-bar-select"
+            nzMode="multiple"
+            nzSize="small"
+            nzAllowClear
+            nzPlaceHolder="Status"
+            [nzMaxTagCount]="1"
+            [nzMaxTagPlaceholder]="omitted"
+            [ngModel]="state.statusFilters()"
+            (ngModelChange)="state.statusFilters.set($event)"
+          >
+            @for (status of statuses; track status) {
+              <nz-option [nzValue]="status" [nzLabel]="presentation[status].label" />
+            }
+          </nz-select>
+          <nz-select
+            class="filter-bar-select"
+            nzMode="multiple"
+            nzSize="small"
+            nzAllowClear
+            nzPlaceHolder="Type"
+            [nzMaxTagCount]="1"
+            [nzMaxTagPlaceholder]="omitted"
+            [ngModel]="state.kindFilter()"
+            (ngModelChange)="state.kindFilter.set($event)"
+          >
+            <nz-option nzValue="assert" nzLabel="assert" />
+            <nz-option nzValue="cover" nzLabel="cover" />
+          </nz-select>
+          <ng-template #omitted let-omittedValues>+{{ omittedValues.length }}</ng-template>
+          <button
+            nz-button
+            nzSize="small"
+            type="button"
+            nz-popover
+            nzPopoverTitle="Show/hide columns"
+            nzPopoverTrigger="click"
+            nzPopoverPlacement="bottomRight"
+            [nzPopoverContent]="columnMenu"
+          >
+            <nz-icon nzType="setting" nzTheme="outline" /><span>Columns</span>
+          </button>
+          <ng-template #columnMenu>
+            <nz-checkbox-group
+              class="properties-column-menu"
+              [nzOptions]="columnOptions()"
+              [ngModel]="checkedColumns()"
+              (ngModelChange)="setColumns($event)"
+            />
+          </ng-template>
+        </div>
+
+        <app-async-boundary
+          [isLoading]="showSkeleton()"
+          [error]="state.awaitingRunResults() ? undefined : state.domainError()"
+          context="Loading properties"
+          (retry)="state.refresh()"
+        >
+          @if (isFcv()) {
+            <!-- FCV has no assume concept, and only one kind of result. -->
+            <ng-container *ngTemplateOutlet="resultsTable" />
+          } @else {
+            <nz-tabs
+              nzSize="small"
+              class="properties-tabs"
+              [nzSelectedIndex]="state.tab() === 'assume' ? 1 : 0"
+              (nzSelectedIndexChange)="state.tab.set($event === 1 ? 'assume' : 'assert-cover')"
+            >
+              <nz-tab [nzTitle]="'Assert / Cover (' + state.rows().length + ')'">
+                <ng-template nz-tab><ng-container *ngTemplateOutlet="resultsTable" /></ng-template>
+              </nz-tab>
+              <nz-tab [nzTitle]="'Assume (' + state.assumes().length + ')'">
+                <ng-template nz-tab><ng-container *ngTemplateOutlet="assumeTable" /></ng-template>
+              </nz-tab>
+            </nz-tabs>
+          }
+        </app-async-boundary>
+      </app-panel>
+    </div>
+
+    <!-- Width is the operator's, dragged on the handle (starting size per mode
+         lives in propertyDetailSizing). -->
+    <div
+      class="split-column property-detail-column"
+      [style.width.px]="width()"
+      style="gap: 10px; flex: 0 0 auto"
+    >
+      <div
+        class="property-detail-resize-handle"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize property detail panel"
+        (pointerdown)="startResize($event)"
+      ></div>
+      <app-panel title="Property Detail" [fill]="true">
+        @if (showSkeleton()) {
+          <div class="property-detail"><nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 6 }" /></div>
+        } @else if (state.selected() || state.selectedAssume()) {
+          <app-property-detail-pane [property]="state.selected()" [assume]="state.selectedAssume()" />
+        } @else {
+          <app-empty-state
+            title="Select a property"
+            description="Click a property to see its definition, proof state, and available actions."
+          />
+        }
+      </app-panel>
+    </div>
+  </div>
+</app-screen-container>
+
+<ng-template #resultsTable>
+  @if (!state.summary()?.available) {
+    <div class="properties-empty" style="display: flex; align-items: center; justify-content: center">
+      <nz-empty
+        nzNotFoundImage="simple"
+        [nzNotFoundContent]="
+          run.status()?.state === 'running'
+            ? 'Run in progress — properties appear here as the solver reaches them.'
+            : 'No results yet — press Run to generate them.'
+        "
+      />
+    </div>
+  } @else {
+    <nz-table
+      nzSize="small"
+      [nzData]="state.tableRows()"
+      [nzFrontPagination]="false"
+      [nzShowPagination]="false"
+      [nzScroll]="{ y: 'calc(100vh - 400px)' }"
+    >
+      <thead>
+        <tr>
+          @for (column of visibleColumns(); track column.key) {
+            <th
+              [nzWidth]="column.width ? column.width + 'px' : null"
+              [style.text-align]="column.right ? 'right' : null"
+            >
+              {{ column.label }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (
+          entry of state.tableRows();
+          track (isGroup(entry.row) ? 'group:' : 'property:') + entry.row.name
+        ) {
+          @if (isGroup(entry.row)) {
+            <!-- An instance, not a property: no result to select; only toggles. -->
+            <tr class="property-row property-row--group">
+              @for (column of visibleColumns(); track column.key; let first = $first) {
+                <td [style.text-align]="column.right ? 'right' : null">
+                  @if (first) {
+                    <span class="ant-table-row-indent indent-level-0" style="padding-left: 0"></span>
+                    <button
+                      type="button"
+                      class="ant-table-row-expand-icon"
+                      [class.ant-table-row-expand-icon-expanded]="
+                        !state.collapsedGroups().has(entry.row.name)
+                      "
+                      [class.ant-table-row-expand-icon-collapsed]="
+                        state.collapsedGroups().has(entry.row.name)
+                      "
+                      [attr.aria-label]="
+                        state.collapsedGroups().has(entry.row.name) ? 'Expand row' : 'Collapse row'
+                      "
+                      [attr.aria-expanded]="!state.collapsedGroups().has(entry.row.name)"
+                      (click)="state.toggleGroup(entry.row.name)"
+                    ></button>
+                  }
+                  @if (column.key === 'name') {
+                    <span style="display: inline-flex; gap: 6px">
+                      <strong class="ant-typography mono">{{ entry.row.displayName }}</strong>
+                      <span class="ant-typography ant-typography-secondary"
+                        >({{ entry.row.groupCount }})</span
+                      >
+                    </span>
+                  }
+                </td>
+              }
+            </tr>
+          } @else {
+            <tr
+              class="property-row"
+              [class.property-row--selected]="state.selected()?.name === entry.row.name"
+              (click)="state.select(entry.row)"
+            >
+              @for (column of visibleColumns(); track column.key; let first = $first) {
+                <td [style.text-align]="column.right ? 'right' : null">
+                  @if (first) {
+                    <span
+                      class="ant-table-row-indent"
+                      [class]="'indent-level-' + (entry.child ? 1 : 0)"
+                      [style.padding-left.px]="entry.child ? 16 : 0"
+                    ></span>
+                    <button
+                      type="button"
+                      class="ant-table-row-expand-icon ant-table-row-expand-icon-spaced"
+                      aria-hidden="true"
+                      tabindex="-1"
+                    ></button>
+                  }
+                  @switch (column.key) {
+                    @case ('status') {
+                      <app-display-status-tag
+                        [result]="entry.row"
+                        [clickable]="status(entry.row) === 'falsified' && !!entry.row.traceVcd"
+                        (openCex)="actions.openCex(entry.row)"
+                      />
+                    }
+                    @case ('name') {
+                      <span
+                        class="property-name-cell"
+                        (contextmenu)="openNameMenu($event, entry.row, nameMenu)"
+                        (dblclick)="nameDoubleClick($event, entry.row)"
+                      >
+                        <span class="ant-typography mono">{{ nameLabel(entry.row) }}</span>
+                      </span>
+                    }
+                    @case ('type') {
+                      <span class="ant-typography ant-typography-secondary">{{ entry.row.kind }}</span>
+                    }
+                    @case ('engine') {
+                      <span class="ant-typography ant-typography-secondary">{{
+                        entry.row.engine ?? '—'
+                      }}</span>
+                    }
+                    @case ('depth') {
+                      @if (showsDepth(status(entry.row))) {
+                        @if (status(entry.row) === 'running') {
+                          <!-- A live row's depth is progress against its budget. -->
+                          <span class="ant-typography ant-typography-secondary mono"
+                            >{{ entry.row.depth
+                            }}{{ entry.row.maxDepth === undefined ? '' : '/' + entry.row.maxDepth }}</span
+                          >
+                        } @else {
+                          <span class="mono">{{ depthLabel(entry.row) }}</span>
+                        }
+                      }
+                    }
+                    @case ('time') {
+                      @if (status(entry.row) === 'running') {
+                        <span class="ant-typography ant-typography-secondary">—</span>
+                      } @else {
+                        <span class="mono">{{ entry.row.elapsedSeconds.toFixed(2) }}</span>
+                      }
+                    }
+                    @case ('traces') {
+                      <span class="mono">{{ entry.row.traceVcd ? 1 : '' }}</span>
+                    }
+                    @case ('src') {
+                      <span class="ant-typography ant-typography-secondary">{{
+                        entry.row.fcv?.src ?? '—'
+                      }}</span>
+                    }
+                    @case ('dest') {
+                      <span class="ant-typography ant-typography-secondary">{{
+                        entry.row.fcv?.dest ?? '—'
+                      }}</span>
+                    }
+                    @case ('enable') {
+                      <span class="ant-typography ant-typography-secondary">{{
+                        entry.row.fcv?.enable ?? '—'
+                      }}</span>
+                    }
+                  }
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    </nz-table>
+  }
+</ng-template>
+
+<nz-dropdown-menu #nameMenu="nzDropdownMenu">
+  <ul nz-menu>
+    @if (menuRow(); as row) {
+      <li nz-menu-item (click)="onNameMenu('copy', $event)">Copy property name</li>
+      @if (actions.canGoToSource(row)) {
+        <li nz-menu-item (click)="onNameMenu('source', $event)">Go to Source Code</li>
+      }
+      @if (actions.canViewCex(row)) {
+        <li nz-menu-item (click)="onNameMenu('cex', $event)">
+          {{ row.kind === 'cover' ? 'View Trace' : 'View CEX' }}
+        </li>
+      }
+      @if (actions.topModule()) {
+        <li nz-menu-item (click)="onNameMenu('schematic', $event)">View Schematic</li>
+      }
+    }
+  </ul>
+</nz-dropdown-menu>
+
+<ng-template #assumeTable>
+  <nz-table
+    nzSize="small"
+    [nzData]="state.assumes()"
+    [nzFrontPagination]="false"
+    [nzShowPagination]="false"
+    [nzScroll]="{ y: 'calc(100vh - 400px)' }"
+    nzNoResult="No labeled assume properties found in design/."
+  >
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Source</th>
+        <th nzWidth="110px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of state.assumes(); track row.name) {
+        <tr
+          class="property-row"
+          [class.property-row--selected]="state.selectedAssume()?.name === row.name"
+          (click)="state.selectAssume(row)"
+        >
+          <td>
+            <span class="ant-typography mono">{{ row.name }}</span>
+          </td>
+          <td>
+            <span class="ant-typography ant-typography-secondary mono"
+              >{{ row.sourceFile }}:{{ row.line }}</span
+            >
+          </td>
+          <td>
+            <button nz-button nzSize="small" type="button" (click)="actions.goToSource(row)">
+              Go to source
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</ng-template>

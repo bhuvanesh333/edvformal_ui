@@ -1,0 +1,67 @@
+<form ngNoForm nz-form nzLayout="horizontal">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzRequired nzNoColon nzTooltipTitle="set_fpv_mode">FPV mode</nz-form-label>
+    <nz-form-control [nzSpan]="16">
+      <nz-radio-group [ngModel]="state.config().fpvMode" (ngModelChange)="state.field('fpvMode', $event)">
+        <label nz-radio-button nzValue="bounded_proof">Bounded proof</label>
+        <label nz-radio-button nzValue="full_proof">Full proof</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  @if (state.config().fpvMode === 'bounded_proof') {
+    <nz-form-item>
+      <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_depth">Depth</nz-form-label>
+      <nz-form-control [nzSpan]="16">
+        <nz-input-number
+          [nzMin]="1"
+          aria-label="Depth"
+          [ngModel]="state.config().depth"
+          (ngModelChange)="state.field('depth', $event ?? null)"
+        />
+      </nz-form-control>
+    </nz-form-item>
+  }
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_cover_check">Cover check</nz-form-label>
+    <nz-form-control [nzSpan]="16">
+      <nz-switch
+        nzSize="small"
+        [ngModel]="state.config().coverCheck"
+        (ngModelChange)="state.field('coverCheck', $event)"
+      />
+    </nz-form-control>
+  </nz-form-item>
+  @if (state.config().coverCheck) {
+    <nz-form-item>
+      <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_cover_depth">Cover depth</nz-form-label>
+      <nz-form-control [nzSpan]="16">
+        <nz-input-number
+          [nzMin]="1"
+          aria-label="Cover depth"
+          [ngModel]="state.config().coverDepth"
+          (ngModelChange)="state.field('coverDepth', $event ?? null)"
+        />
+      </nz-form-control>
+    </nz-form-item>
+  }
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_property_kind">Property kind</nz-form-label>
+    <nz-form-control [nzSpan]="16">
+      <nz-select
+        [ngModel]="state.config().propertyKind"
+        (ngModelChange)="state.field('propertyKind', $event)"
+        [nzOptions]="kinds"
+      />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_solver">Solver</nz-form-label>
+    <nz-form-control [nzSpan]="16">
+      <nz-select
+        [ngModel]="state.config().solver"
+        (ngModelChange)="state.field('solver', $event)"
+        [nzOptions]="solvers"
+      />
+    </nz-form-control>
+  </nz-form-item>
+</form>

@@ -1,0 +1,229 @@
+@if (state.draft(); as draft) {
+  <div class="theme-settings" role="region" aria-label="Theme editor">
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <strong class="ant-typography">{{ state.draftIsNew() ? 'New theme' : 'Editing ' + draft.name }}</strong>
+      <span class="ant-typography ant-typography-secondary"
+        >The preview updates as you edit. Use “Preview in app” to see it on every screen.</span
+      >
+    </div>
+    @if (errors().length) {
+      <nz-alert
+        nzType="error"
+        nzShowIcon
+        [nzMessage]="
+          errors().length + (errors().length === 1 ? ' problem' : ' problems') + ' to fix before saving'
+        "
+        [nzDescription]="errorList"
+      />
+      <ng-template #errorList
+        ><ul class="theme-issue-list">
+          @for (issue of errors(); track issue.field + issue.message) {
+            <li>{{ issue.message }}</li>
+          }
+        </ul></ng-template
+      >
+    }
+    @if (warnings().length) {
+      <nz-alert nzType="warning" nzShowIcon nzMessage="Readability warnings" [nzDescription]="warnList" />
+      <ng-template #warnList
+        ><ul class="theme-issue-list">
+          @for (issue of warnings(); track issue.field + issue.message) {
+            <li>{{ issue.message }}</li>
+          }
+        </ul></ng-template
+      >
+    }
+    <div class="theme-editor-layout">
+      <div class="theme-editor-fields">
+        <nz-card nzSize="small" nzTitle="Identity">
+          <div class="theme-field-grid">
+            <label class="theme-field">
+              <span class="theme-field-label">Name</span>
+              <input
+                nz-input
+                nzSize="small"
+                [nzStatus]="issueFor('name') ? 'error' : ''"
+                [ngModel]="draft.name"
+                (ngModelChange)="state.patch({ name: $event })"
+              />
+            </label>
+            <label class="theme-field theme-field--wide">
+              <span class="theme-field-label">Description</span>
+              <input
+                nz-input
+                nzSize="small"
+                placeholder="What is this theme for?"
+                aria-label="Description"
+                [ngModel]="draft.description ?? ''"
+                (ngModelChange)="state.patch({ description: $event })"
+              />
+            </label>
+            <label class="theme-field">
+              <span class="theme-field-label">Mode</span>
+              <nz-segmented
+                nzSize="small"
+                [nzOptions]="modes"
+                [ngModel]="draft.mode"
+                (ngModelChange)="state.patch({ mode: $event })"
+              />
+              <span class="ant-typography ant-typography-secondary"
+                >Picks antd's dark or light algorithm for derived states</span
+              >
+            </label>
+            <label class="theme-field">
+              <span class="theme-field-label">Density</span>
+              <nz-segmented
+                nzSize="small"
+                [nzOptions]="densities"
+                [ngModel]="draft.density"
+                (ngModelChange)="state.patch({ density: $event })"
+              />
+              <span class="ant-typography ant-typography-secondary"
+                >Row heights, control sizes and table padding</span
+              >
+            </label>
+          </div>
+        </nz-card>
+        @for (group of paletteGroups; track group.title) {
+          <nz-card nzSize="small" [nzTitle]="group.title">
+            <div class="theme-field-grid">
+              @for (item of group.keys; track item.key) {
+                @let issue = issueFor('palette.' + item.key);
+                <label class="theme-field">
+                  <span class="theme-field-label">{{ item.label }}</span>
+                  <span style="display: flex; align-items: center; gap: 6px">
+                    <nz-color-picker
+                      nzSize="small"
+                      nzDisabledAlpha
+                      [nzValue]="draft.palette[item.key]"
+                      (nzOnChange)="color(item.key, $event.color.toHexString())"
+                    />
+                    <input
+                      nz-input
+                      nzSize="small"
+                      class="mono theme-hex-input"
+                      [attr.aria-label]="item.label + ' hex'"
+                      [nzStatus]="issue?.severity === 'error' ? 'error' : ''"
+                      [ngModel]="draft.palette[item.key]"
+                      (ngModelChange)="hex(item.key, $event)"
+                    />
+                  </span>
+                  <span
+                    class="ant-typography"
+                    [class.ant-typography-danger]="issue?.severity === 'error'"
+                    [class.ant-typography-warning]="issue?.severity === 'warning'"
+                    [class.ant-typography-secondary]="!issue"
+                    >{{ issue ? issue.message : item.hint }}</span
+                  >
+                </label>
+              }
+            </div>
+          </nz-card>
+        }
+        <nz-card nzSize="small" nzTitle="Type and shape">
+          <div class="theme-field-grid">
+            <label class="theme-field">
+              <span class="theme-field-label">Base font size</span>
+              <nz-input-number
+                nzSize="small"
+                [nzMin]="limits.fontSize.min"
+                [nzMax]="limits.fontSize.max"
+                [ngModel]="draft.typography.fontSize"
+                (ngModelChange)="$event !== null && state.patch({ typography: { fontSize: $event } })"
+              />
+            </label>
+            <label class="theme-field">
+              <span class="theme-field-label">Corner radius</span>
+              <nz-input-number
+                nzSize="small"
+                [nzMin]="limits.radius.min"
+                [nzMax]="limits.radius.max"
+                [ngModel]="draft.shape.radius"
+                (ngModelChange)="$event !== null && state.patch({ shape: { radius: $event } })"
+              />
+            </label>
+            <label class="theme-field">
+              <span class="theme-field-label">Control height</span>
+              <nz-input-number
+                nzSize="small"
+                [nzMin]="limits.controlHeight.min"
+                [nzMax]="limits.controlHeight.max"
+                [ngModel]="draft.shape.controlHeight"
+                (ngModelChange)="$event !== null && state.patch({ shape: { controlHeight: $event } })"
+              />
+            </label>
+            <label class="theme-field">
+              <span class="theme-field-label">Border width</span>
+              <nz-input-number
+                nzSize="small"
+                [nzMin]="limits.lineWidth.min"
+                [nzMax]="limits.lineWidth.max"
+                [ngModel]="draft.shape.lineWidth"
+                (ngModelChange)="$event !== null && state.patch({ shape: { lineWidth: $event } })"
+              />
+            </label>
+            <label class="theme-field theme-field--wide">
+              <span class="theme-field-label">Interface font stack</span>
+              <input
+                nz-input
+                nzSize="small"
+                class="mono"
+                [ngModel]="draft.typography.fontFamily"
+                (ngModelChange)="state.patch({ typography: { fontFamily: $event } })"
+              />
+            </label>
+            <label class="theme-field theme-field--wide">
+              <span class="theme-field-label">Monospace font stack</span>
+              <input
+                nz-input
+                nzSize="small"
+                class="mono"
+                [ngModel]="draft.typography.monoFamily"
+                (ngModelChange)="state.patch({ typography: { monoFamily: $event } })"
+              />
+              <span class="ant-typography ant-typography-secondary">Tables, waveform values and code</span>
+            </label>
+          </div>
+        </nz-card>
+      </div>
+      <div class="theme-editor-aside">
+        <nz-card nzSize="small" nzTitle="Preview">
+          <app-theme-preview [theme]="draft" />
+          <div class="theme-preview-actions-row" style="display: flex; gap: 6px; flex-wrap: wrap">
+            @if (state.preview()) {
+              <button nz-button nzSize="small" type="button" (click)="state.stopPreview()">
+                Stop previewing
+              </button>
+            } @else {
+              <button
+                nz-button
+                nzSize="small"
+                type="button"
+                [disabled]="state.invalid()"
+                (click)="state.previewDraft()"
+              >
+                Preview in app
+              </button>
+            }
+          </div>
+        </nz-card>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <button
+        nz-button
+        nzType="primary"
+        type="button"
+        [disabled]="state.invalid()"
+        (click)="state.saveDraft()"
+      >
+        {{ state.draftIsNew() ? 'Save theme' : 'Save changes' }}
+      </button>
+      <button nz-button type="button" (click)="state.revert()">Revert</button>
+      <button nz-button type="button" (click)="state.closeEditor()">Close</button>
+      @if (state.status()) {
+        <span class="ant-typography ant-typography-secondary">{{ state.status() }}</span>
+      }
+    </div>
+  </div>
+}

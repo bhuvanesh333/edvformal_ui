@@ -1,0 +1,34 @@
+<div class="title-bar" style="display: flex; align-items: center; gap: 8px">
+  <app-brand-mark />
+  <div class="title-bar-divider"></div>
+  <app-menu-bar />
+
+  <div class="title-bar-project">
+    @if (state.project(); as project) {
+      <span class="ant-typography title-bar-project-name">
+        {{ project.name }}
+        @if (project.topModule) {
+          <span class="ant-typography ant-typography-secondary title-bar-project-module">
+            · {{ project.topModule }}</span
+          >
+        }
+      </span>
+    }
+  </div>
+
+  <div class="title-bar-trailing" style="display: flex; align-items: center; gap: 8px">
+    <nz-input-wrapper class="title-bar-search" nzAllowClear>
+      <nz-icon nzInputPrefix nzType="search" nzTheme="outline" />
+      <input
+        nz-input
+        nzSize="small"
+        aria-label="Search signals, properties"
+        placeholder="Search signals, properties…"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+        (keydown.enter)="search()"
+      />
+    </nz-input-wrapper>
+    <nz-tag class="kbd-hint">⌘P</nz-tag>
+  </div>
+</div>

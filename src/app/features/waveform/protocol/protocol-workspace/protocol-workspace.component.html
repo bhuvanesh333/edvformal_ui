@@ -1,0 +1,122 @@
+<nz-modal
+  [nzVisible]="true"
+  nzTitle="Protocol mapping"
+  nzWidth="min(1280px, 96vw)"
+  nzClassName="protocol-modal"
+  [nzMaskClosable]="false"
+  [nzContent]="body"
+  [nzFooter]="footer"
+  (nzOnCancel)="state.workspaceOpen.set(false)"
+/>
+
+<ng-template #footer>
+  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+    @if (state.status()) {
+      <span class="ant-typography ant-typography-secondary protocol-footer-status" role="status">{{
+        state.status()
+      }}</span>
+    }
+    <button nz-button type="button" [disabled]="!state.schema()" (click)="state.validate()">
+      Validate mapping
+    </button>
+    <button nz-button nzType="primary" type="button" [disabled]="!state.canSave()" (click)="state.save()">
+      Save mapping
+    </button>
+    <button nz-button type="button" (click)="state.workspaceOpen.set(false)">Close</button>
+  </div>
+</ng-template>
+
+<ng-template #body>
+  <nz-steps
+    nzSize="small"
+    class="protocol-steps"
+    [nzCurrent]="currentIndex()"
+    (nzIndexChange)="select($event)"
+  >
+    @for (step of steps; track step.id) {
+      <nz-step
+        [nzTitle]="step.label"
+        [nzDescription]="step.description"
+        [nzDisabled]="step.id !== 'protocol' && !state.schema()"
+      />
+    }
+  </nz-steps>
+
+  @if (state.importErrors().length) {
+    <nz-alert
+      nzType="error"
+      nzShowIcon
+      nzMessage="The schema was rejected"
+      [nzDescription]="importErrorList"
+    />
+    <ng-template #importErrorList>
+      <ul class="protocol-error-list">
+        @for (error of state.importErrors(); track error) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    </ng-template>
+  }
+  @if (state.importWarnings().length) {
+    <nz-alert
+      nzType="warning"
+      nzShowIcon
+      nzMessage="Imported with warnings"
+      [nzDescription]="importWarningList"
+    />
+    <ng-template #importWarningList>
+      <ul class="protocol-error-list">
+        @for (warning of state.importWarnings(); track warning) {
+          <li>{{ warning }}</li>
+        }
+      </ul>
+    </ng-template>
+  }
+  @if (state.validated() && state.errors().length > 0) {
+    <nz-alert
+      nzType="error"
+      nzShowIcon
+      [nzMessage]="
+        state.errors().length +
+        ' problem' +
+        (state.errors().length === 1 ? '' : 's') +
+        ' to fix before saving'
+      "
+      [nzDescription]="errorList"
+    />
+    <ng-template #errorList>
+      <ul class="protocol-error-list">
+        @for (issue of state.errors(); track $index) {
+          <li>{{ issue.message }}</li>
+        }
+      </ul>
+    </ng-template>
+  }
+  @if (state.validated() && state.warnings().length > 0) {
+    <nz-alert nzType="warning" nzShowIcon nzMessage="Warnings" [nzDescription]="warningList" />
+    <ng-template #warningList>
+      <ul class="protocol-error-list">
+        @for (issue of state.warnings(); track $index) {
+          <li>{{ issue.message }}</li>
+        }
+      </ul>
+    </ng-template>
+  }
+  @if (state.validated() && state.errors().length === 0 && state.warnings().length === 0) {
+    <nz-alert nzType="success" nzShowIcon nzMessage="Mapping is valid." />
+  }
+
+  <div class="protocol-modal-body">
+    @switch (state.step()) {
+      @case ('protocol') {
+        <app-protocol-library-step />
+      }
+      @case ('configure') {
+        <app-protocol-configure-step />
+      }
+      @case ('map') {
+        <app-protocol-map-step />
+      }
+    }
+  </div>
+</ng-template>

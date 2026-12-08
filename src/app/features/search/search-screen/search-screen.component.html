@@ -1,0 +1,185 @@
+<app-screen-container [padded]="false">
+  <div class="split-row">
+    <div class="split-column" style="width: 460px; flex: 0 0 auto">
+      <app-panel
+        title="Search"
+        [subtitle]="workspace.project()?.name ?? 'no project'"
+        [fill]="true"
+        [flush]="true"
+      >
+        <div class="search-screen">
+          <div class="search-screen-controls" style="display: flex; flex-direction: column; gap: 8px">
+            <form ngNoForm style="display: flex; gap: 8px; align-items: center" (ngSubmit)="submit()">
+              <nz-input-group [nzPrefix]="searchIcon" [nzSuffix]="clearIcon" style="flex: 1">
+                <input
+                  nz-input
+                  name="query"
+                  aria-label="Search query"
+                  placeholder="Find in every file — searches as you type…"
+                  [(ngModel)]="query"
+                  [disabled]="!workspace.project()"
+                />
+              </nz-input-group>
+              <ng-template #searchIcon><nz-icon nzType="search" /></ng-template>
+              <ng-template #clearIcon>
+                @if (query) {
+                  <nz-icon
+                    nzType="close-circle"
+                    nzTheme="fill"
+                    style="cursor: pointer"
+                    (click)="query = ''"
+                  />
+                }
+              </ng-template>
+              @if (search.loading()) {
+                <button nz-button nzSize="small" type="button" (click)="search.cancel()">
+                  <nz-icon nzType="close" />Stop
+                </button>
+              } @else {
+                <button
+                  nz-button
+                  nzSize="small"
+                  nzType="primary"
+                  [disabled]="!query.trim() || !workspace.project()"
+                >
+                  Search
+                </button>
+              }
+            </form>
+            <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap">
+              <label nz-checkbox [(ngModel)]="caseSensitive">Match case</label>
+              <label nz-checkbox [(ngModel)]="isRegex">Regular expression</label>
+              <label
+                nz-checkbox
+                [(ngModel)]="includeGenerated"
+                nz-tooltip
+                nzTooltipTitle="run/work holds solver scratch and copies of the design, so every hit there is a duplicate of one in your sources"
+                >Include run folder</label
+              >
+              <input
+                nz-input
+                nzSize="small"
+                class="search-screen-include"
+                aria-label="Include files"
+                placeholder="Files to include (e.g. *.sv)"
+                nz-tooltip
+                nzTooltipTitle="Only search paths matching this glob, e.g. *.sv"
+                [(ngModel)]="include"
+                (keydown.enter)="submit()"
+              />
+              @if (grouped().length > 0) {
+                <button
+                  nz-button
+                  nzSize="small"
+                  nzType="text"
+                  type="button"
+                  [attr.aria-pressed]="allCollapsed()"
+                  (click)="toggleAll()"
+                >
+                  <nz-icon nzType="shrink" />{{ allCollapsed() ? 'Expand all' : 'Collapse all' }}
+                </button>
+              }
+              @if (search.matches().length > 0) {
+                <button nz-button nzSize="small" nzType="text" type="button" (click)="search.clear()">
+                  Clear
+                </button>
+              }
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+              @if (search.loading()) {
+                <nz-tag nzColor="processing">Searching… {{ search.matches().length }} so far</nz-tag>
+              } @else if (search.summary(); as summary) {
+                <nz-tag>
+                  {{ summary.totalMatches }} {{ summary.totalMatches === 1 ? 'match' : 'matches' }} in
+                  {{ summary.matchedFiles }} {{ summary.matchedFiles === 1 ? 'file' : 'files' }}
+                </nz-tag>
+              }
+              @if (search.summary()?.truncated) {
+                <nz-tag nzColor="warning"
+                  >Stopped at the result cap — narrow the query to see the rest</nz-tag
+                >
+              }
+            </div>
+          </div>
+
+          @if (search.error()) {
+            <nz-alert
+              class="search-screen-error"
+              nzType="error"
+              nzShowIcon
+              nzMessage="Search failed"
+              [nzDescription]="search.error()"
+            />
+          }
+
+          @if (!workspace.project()) {
+            <nz-empty nzNotFoundContent="Open a project to search it" />
+          } @else if (grouped().length === 0 && !search.loading()) {
+            <nz-empty
+              nzNotFoundImage="simple"
+              [nzNotFoundContent]="search.summary() ? 'No matches' : 'Enter a search to begin'"
+            />
+          } @else {
+            <div class="search-results">
+              @for (group of grouped(); track group.path) {
+                <div class="search-result-group">
+                  <button
+                    type="button"
+                    class="search-result-file"
+                    [attr.aria-expanded]="!collapsed().has(group.path)"
+                    (click)="toggle(group.path)"
+                  >
+                    <span class="search-result-chevron">
+                      <nz-icon [nzType]="collapsed().has(group.path) ? 'right' : 'down'" />
+                    </span>
+                    <nz-icon nzType="file" />
+                    <span class="search-result-name">{{ nameOf(group.path) }}</span>
+                    <span class="ant-typography ant-typography-secondary search-result-folder">{{
+                      folderOf(group.path)
+                    }}</span>
+                    <nz-tag class="search-result-count">{{ group.matches.length }}</nz-tag>
+                  </button>
+                  @if (!collapsed().has(group.path)) {
+                    @for (match of group.matches; track match.line + ':' + match.column) {
+                      <button
+                        type="button"
+                        class="search-result-row"
+                        [class.search-result-row--active]="
+                          preview()?.path === match.path && preview()?.line === match.line
+                        "
+                        (click)="open(match)"
+                        (dblclick)="reveal(match)"
+                      >
+                        <span class="search-result-line">{{ match.line }}</span>
+                        <span class="search-result-text">
+                          @if (parts(match); as p) {
+                            @if (p.windowStart > 0) {
+                              <span class="search-result-ellipsis">…</span>
+                            }
+                            {{ p.before }}<mark class="search-result-hit">{{ p.hit }}</mark
+                            >{{ p.after }}
+                          } @else {
+                            {{ match.text.trim() }}
+                          }
+                        </span>
+                      </button>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </app-panel>
+    </div>
+    <div class="split-column">
+      @if (workspace.project()) {
+        <app-workspace-editor-pane />
+      } @else {
+        <app-panel title="Editor" [fill]="true" [flush]="true">
+          <nz-empty nzNotFoundImage="simple" nzNotFoundContent="Open a project to edit files" />
+        </app-panel>
+      }
+    </div>
+  </div>
+</app-screen-container>

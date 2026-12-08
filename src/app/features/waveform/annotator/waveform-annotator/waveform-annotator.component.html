@@ -1,0 +1,214 @@
+<nz-modal
+  [nzVisible]="true"
+  [nzTitle]="'Annotate ' + snapshot().name"
+  nzWidth="min(1180px, 94vw)"
+  nzOkText="Save capture"
+  [nzOkLoading]="busy()"
+  [nzClosable]="!busy()"
+  nzClassName="annotator-modal"
+  (nzOnOk)="save()"
+  (nzOnCancel)="cancelled.emit()"
+>
+  <ng-container *nzModalContent>
+    <div class="annotator-toolbar" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <span style="display: inline-flex; gap: 2px">
+        @for (entry of toolList; track entry.value) {
+          <button
+            nz-button
+            nzSize="small"
+            [nzType]="tool() === entry.value ? 'primary' : 'default'"
+            [nz-tooltip]="entry.label"
+            [attr.aria-label]="entry.label"
+            [attr.aria-pressed]="tool() === entry.value"
+            (click)="tool.set(entry.value)"
+          >
+            @if (entry.icon) {
+              <span nz-icon [nzType]="entry.icon"></span>
+            } @else {
+              <span class="annotator-ellipse-glyph">◯</span>
+            }
+          </button>
+        }
+      </span>
+
+      <span class="annotator-swatches" style="display: inline-flex; gap: 3px">
+        @for (entry of colors; track entry) {
+          <button
+            type="button"
+            class="annotator-swatch"
+            [class.annotator-swatch--active]="entry === color()"
+            [style.background]="entry"
+            [attr.aria-label]="'Colour ' + entry"
+            (click)="setColor(entry)"
+          ></button>
+        }
+      </span>
+
+      <nz-input-number
+        nzSize="small"
+        class="annotator-number"
+        nz-tooltip="Stroke width"
+        aria-label="Annotation stroke width"
+        [nzMin]="1"
+        [nzMax]="30"
+        [ngModel]="stroke()"
+        (ngModelChange)="setStroke($event)"
+      />
+      <nz-input-number
+        nzSize="small"
+        class="annotator-number"
+        nz-tooltip="Text size"
+        aria-label="Annotation font size"
+        [nzMin]="6"
+        [nzMax]="200"
+        [ngModel]="fontSize()"
+        (ngModelChange)="setFont($event)"
+      />
+
+      <div class="annotator-toolbar-spacer" style="flex: 1"></div>
+
+      <span style="display: inline-flex; gap: 2px">
+        <button
+          nz-button
+          nzSize="small"
+          nz-tooltip="Undo (⌘Z)"
+          aria-label="Undo"
+          [disabled]="!history().length"
+          (click)="undo()"
+        >
+          <span nz-icon nzType="undo"></span>
+        </button>
+        <button
+          nz-button
+          nzSize="small"
+          nz-tooltip="Redo"
+          aria-label="Redo"
+          [disabled]="!redoHistory().length"
+          (click)="redo()"
+        >
+          <span nz-icon nzType="redo"></span>
+        </button>
+        <button
+          nz-button
+          nzSize="small"
+          nzDanger
+          nz-tooltip="Delete selected (Del)"
+          aria-label="Delete shape"
+          [disabled]="!selected()"
+          (click)="remove()"
+        >
+          <span nz-icon nzType="delete"></span>
+        </button>
+        <button nz-button nzSize="small" [disabled]="!annotations().length" (click)="clear()">Clear</button>
+      </span>
+    </div>
+
+    @if (tool() === 'text' || selected()?.kind === 'text') {
+      <textarea
+        nz-input
+        rows="2"
+        class="annotator-text-input"
+        aria-label="Annotation text"
+        placeholder="Type the label, then click on the image"
+        [ngModel]="text()"
+        (ngModelChange)="setText($event)"
+      ></textarea>
+    }
+    @if (error()) {
+      <p class="ant-typography ant-typography-danger" role="alert">{{ error() }}</p>
+    }
+
+    <div class="annotator-surface-host">
+      <div
+        #imageHost
+        class="image-stage"
+        [style.aspect-ratio]="snapshot().imageWidth + '/' + contentHeight()"
+      >
+        <img [src]="snapshot().imageDataUrl" alt="Waveform snapshot to annotate" (load)="initialize()" /><svg
+          class="annotation-overlay"
+          tabindex="0"
+          [attr.viewBox]="'0 0 ' + snapshot().imageWidth + ' ' + contentHeight()"
+          (pointerdown)="down($event)"
+          (pointermove)="move($event)"
+          (pointerup)="up($event)"
+          (pointercancel)="up($event, true)"
+          aria-label="Annotation drawing area"
+        >
+          @for (item of annotations(); track item.id) {
+            <g [attr.stroke]="item.color" [attr.stroke-width]="item.strokeWidth" fill="none">
+              @switch (item.kind) {
+                @case ('rect') {
+                  @let b = box(item);
+                  <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.width" [attr.height]="b.height" />
+                }
+                @case ('ellipse') {
+                  @let b = box(item);
+                  <ellipse
+                    [attr.cx]="b.x + b.width / 2"
+                    [attr.cy]="b.y + b.height / 2"
+                    [attr.rx]="b.width / 2"
+                    [attr.ry]="b.height / 2"
+                  />
+                }
+                @case ('arrow') {
+                  <line [attr.x1]="item.x1" [attr.y1]="item.y1" [attr.x2]="item.x2" [attr.y2]="item.y2" />
+                  <polygon [attr.points]="head(item)" [attr.fill]="item.color" />
+                }
+                @case ('freehand') {
+                  <polyline [attr.points]="freehand(item)" stroke-linecap="round" stroke-linejoin="round" />
+                }
+                @case ('text') {
+                  <text
+                    [attr.fill]="item.color"
+                    stroke="none"
+                    [attr.font-size]="item.fontSize"
+                    font-weight="600"
+                    font-family="Inter,Segoe UI,sans-serif"
+                  >
+                    @for (line of lines(item); track $index) {
+                      <tspan [attr.x]="item.x" [attr.y]="item.y + $index * item.fontSize * 1.25">
+                        {{ line }}
+                      </tspan>
+                    }
+                  </text>
+                }
+              }
+            </g>
+          }
+          @if (bounds(); as b) {
+            <rect
+              class="selection-box"
+              [attr.x]="b.x - 4"
+              [attr.y]="b.y - 4"
+              [attr.width]="b.width + 8"
+              [attr.height]="b.height + 8"
+            />
+            @for (handle of handles(); track handle.id) {
+              <circle
+                class="resize-handle"
+                [attr.cx]="handle.x"
+                [attr.cy]="handle.y"
+                r="5"
+                (pointerdown)="$event.stopPropagation(); down($event, handle.id)"
+              />
+            }
+          }
+        </svg>
+      </div>
+    </div>
+
+    <div class="annotator-description">
+      <span class="ant-typography ant-typography-secondary section-title"
+        >Description — rendered into the saved image</span
+      >
+      <textarea
+        nz-input
+        rows="2"
+        aria-label="Description rendered below the exported image"
+        placeholder="What does this capture show?"
+        [ngModel]="description()"
+        (ngModelChange)="description.set($event)"
+      ></textarea>
+    </div>
+  </ng-container>
+</nz-modal>

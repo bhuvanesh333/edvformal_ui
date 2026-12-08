@@ -1,0 +1,60 @@
+<div
+  class="menu-bar-items"
+  style="display: flex; align-items: center; gap: 1px"
+  role="menubar"
+  aria-label="Application menu"
+  (keydown.escape)="openMenu.set(null)"
+>
+  @for (menu of menus; track menu.key) {
+    <button
+      type="button"
+      class="menu-bar-trigger"
+      aria-haspopup="menu"
+      nz-dropdown
+      nzTrigger="click"
+      nzPlacement="bottomLeft"
+      [nzDropdownMenu]="dropdown"
+      [nzVisible]="openMenu() === menu.key"
+      [attr.aria-expanded]="openMenu() === menu.key"
+      (nzVisibleChange)="openMenu.set($event ? menu.key : null)"
+      (mouseenter)="hover(menu.key)"
+    >
+      {{ menu.label }}
+    </button>
+    <nz-dropdown-menu #dropdown="nzDropdownMenu">
+      <ul nz-menu role="menu">
+        @for (item of menu.items; track $index) {
+          @switch (item.kind) {
+            @case ('divider') {
+              <li nz-menu-divider></li>
+            }
+            @case ('group') {
+              <li nz-menu-group [nzTitle]="item.label"></li>
+            }
+            @case ('toggle') {
+              <li nz-menu-item (click)="toggle(item.actionId)">
+                <span class="menu-icon-slot">
+                  @if (isOn(item.actionId)) {
+                    <span nz-icon nzType="check"></span>
+                  }
+                </span>
+                {{ item.label }}
+              </li>
+            }
+            @case ('command') {
+              @let command = find(item.commandId);
+              <li nz-menu-item [nzDisabled]="!command || !!command.disabled" (click)="run(item.commandId)">
+                {{ item.label ?? command?.title ?? item.commandId }}
+                @if (command?.accelerator) {
+                  <span class="ant-typography ant-typography-secondary menu-accelerator">{{
+                    command?.accelerator
+                  }}</span>
+                }
+              </li>
+            }
+          }
+        }
+      </ul>
+    </nz-dropdown-menu>
+  }
+</div>

@@ -1,0 +1,16 @@
+<nz-card nzSize="small" class="metric-tile metric-tile--{{ tone() }}">
+  @if (percent() !== undefined) {
+    <span class="ant-typography ant-typography-secondary metric-tile-percent">{{ rounded() }}%</span>
+  }
+  <div class="metric-tile-value" [style.color]="stroke()">{{ value() }}</div>
+  <span class="ant-typography ant-typography-secondary metric-tile-label">{{ label() }}</span>
+  @if (percent() !== undefined) {
+    <nz-progress
+      class="metric-tile-bar"
+      [nzPercent]="percent()!"
+      [nzShowInfo]="false"
+      [nzStrokeWidth]="4"
+      [nzStrokeColor]="stroke()"
+    />
+  }
+</nz-card>

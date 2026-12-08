@@ -1,0 +1,411 @@
+<div class="protocol-step">
+  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+    <strong class="ant-typography">Custom handshake</strong>
+    <span class="ant-typography ant-typography-secondary"
+      >Define the transaction boundaries and add any payload signals you need.</span
+    >
+  </div>
+  @if (errors().length) {
+    <nz-alert
+      nzType="error"
+      nzShowIcon
+      [nzMessage]="errors().length + (errors().length === 1 ? ' field needs' : ' fields need') + ' attention'"
+      [nzDescription]="errorList"
+    />
+    <ng-template #errorList>
+      <ul class="protocol-error-list">
+        @for (error of errors(); track error) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    </ng-template>
+  }
+  <nz-card nzSize="small" nzTitle="Protocol">
+    <div class="protocol-field-grid">
+      <label class="protocol-field">
+        <span class="protocol-field-label">Name</span>
+        <input nz-input nzSize="small" [ngModel]="draft().name" (ngModelChange)="patch('name', $event)" />
+      </label>
+      <label class="protocol-field protocol-field-wide">
+        <span class="protocol-field-label">Description</span>
+        <input
+          nz-input
+          nzSize="small"
+          [ngModel]="draft().description"
+          (ngModelChange)="patch('description', $event)"
+        />
+      </label>
+      <label class="protocol-field">
+        <span class="protocol-field-label">Reset</span>
+        <div style="display: flex; align-items: center; gap: 6px">
+          <nz-switch
+            nzSize="small"
+            [ngModel]="draft().resetEnabled"
+            (ngModelChange)="patch('resetEnabled', $event)"
+          />
+          <nz-select
+            nzSize="small"
+            class="protocol-field-control"
+            [nzDisabled]="!draft().resetEnabled"
+            [ngModel]="draft().resetActiveLevel"
+            (ngModelChange)="patch('resetActiveLevel', $event)"
+            [nzOptions]="levels"
+          />
+        </div>
+      </label>
+    </div>
+  </nz-card>
+  <nz-card nzSize="small" nzTitle="Start event">
+    <div class="protocol-field-grid">
+      <label class="protocol-field">
+        <span class="protocol-field-label">Label</span>
+        <input
+          nz-input
+          nzSize="small"
+          [ngModel]="draft().startLabel"
+          (ngModelChange)="patch('startLabel', $event)"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Key</span>
+        <input
+          nz-input
+          nzSize="small"
+          class="mono"
+          [ngModel]="draft().startKey"
+          (ngModelChange)="patch('startKey', $event)"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Active level</span>
+        <nz-select
+          nzSize="small"
+          class="protocol-field-control"
+          [ngModel]="draft().startActiveLevel"
+          (ngModelChange)="patch('startActiveLevel', $event)"
+          [nzOptions]="levels"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Style</span>
+        <nz-select
+          nzSize="small"
+          class="protocol-field-control"
+          [ngModel]="draft().requestStyle"
+          (ngModelChange)="patch('requestStyle', $event)"
+          [nzOptions]="styles"
+        />
+      </label>
+    </div>
+  </nz-card>
+  <nz-card nzSize="small" nzTitle="Completion event">
+    <div class="protocol-field-grid">
+      <label class="protocol-field">
+        <span class="protocol-field-label">Label</span>
+        <input
+          nz-input
+          nzSize="small"
+          [ngModel]="draft().completionLabel"
+          (ngModelChange)="patch('completionLabel', $event)"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Key</span>
+        <input
+          nz-input
+          nzSize="small"
+          class="mono"
+          [ngModel]="draft().completionKey"
+          (ngModelChange)="patch('completionKey', $event)"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Active level</span>
+        <nz-select
+          nzSize="small"
+          class="protocol-field-control"
+          [ngModel]="draft().completionActiveLevel"
+          (ngModelChange)="patch('completionActiveLevel', $event)"
+          [nzOptions]="levels"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Required</span>
+        <nz-switch
+          nzSize="small"
+          [ngModel]="draft().completionRequired"
+          (ngModelChange)="patch('completionRequired', $event)"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Pulse width</span>
+        <nz-input-number
+          nzSize="small"
+          [nzMin]="1"
+          [nzMax]="4096"
+          [ngModel]="draft().completionPulseWidth"
+          (ngModelChange)="patch('completionPulseWidth', $event ?? 1)"
+        />
+      </label>
+    </div>
+  </nz-card>
+  <nz-card nzSize="small" nzTitle="Transaction">
+    <div class="protocol-field-grid">
+      <label class="protocol-field">
+        <span class="protocol-field-label">Minimum latency</span>
+        <nz-input-number
+          nzSize="small"
+          [nzMin]="0"
+          [nzMax]="1048576"
+          [ngModel]="draft().minimumLatency"
+          (ngModelChange)="patch('minimumLatency', $event ?? 0)"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Maximum latency</span>
+        <nz-input-number
+          nzSize="small"
+          [nzMin]="0"
+          [nzMax]="1048576"
+          [ngModel]="draft().maximumLatency"
+          (ngModelChange)="patch('maximumLatency', $event ?? 0)"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Max outstanding</span>
+        <nz-input-number
+          nzSize="small"
+          [nzMin]="1"
+          [nzMax]="4096"
+          [ngModel]="draft().maximumOutstanding"
+          (ngModelChange)="patch('maximumOutstanding', $event ?? 1)"
+        /> </label
+      ><label class="protocol-field">
+        <span class="protocol-field-label">Correlation</span>
+        <nz-select
+          nzSize="small"
+          class="protocol-field-control"
+          [ngModel]="draft().correlationMode"
+          (ngModelChange)="patch('correlationMode', $event)"
+          [nzOptions]="correlations"
+        />
+      </label>
+      @if (draft().correlationMode === 'id') {
+        <label class="protocol-field">
+          <span class="protocol-field-label">Request id payload</span>
+          <nz-select
+            nzSize="small"
+            class="protocol-field-control"
+            [ngModel]="draft().triggerIdKey || null"
+            (ngModelChange)="patch('triggerIdKey', $event)"
+            [nzOptions]="payloadOptions()"
+          /> </label
+        ><label class="protocol-field">
+          <span class="protocol-field-label">Response id payload</span>
+          <nz-select
+            nzSize="small"
+            class="protocol-field-control"
+            [ngModel]="draft().responseIdKey || null"
+            (ngModelChange)="patch('responseIdKey', $event)"
+            [nzOptions]="payloadOptions()"
+          />
+        </label>
+      }
+    </div>
+  </nz-card>
+  <nz-card nzSize="small" nzTitle="Payload signals" [nzExtra]="addBtn">
+    <ng-template #addBtn
+      ><button nz-button nzSize="small" type="button" (click)="addPayload()">
+        <span nz-icon nzType="plus"></span>Add payload
+      </button></ng-template
+    >
+    @if (payloads().length === 0) {
+      <span class="ant-typography ant-typography-secondary"
+        >No payloads. The protocol will check only its handshake timing and polarity.</span
+      >
+    } @else {
+      <nz-table
+        nzSize="small"
+        [nzShowPagination]="false"
+        [nzFrontPagination]="false"
+        nzTemplateMode
+        [nzScroll]="{ x: 'max-content' }"
+      >
+        <thead>
+          <tr>
+            <th style="width: 180px">Label / key</th>
+            <th style="width: 140px">Role / required</th>
+            <th style="width: 130px">Width / format</th>
+            <th style="width: 200px">Valid from</th>
+            <th style="width: 200px">Valid until</th>
+            <th style="width: 200px">Sample at</th>
+            <th style="width: 230px">Checks</th>
+            <th style="width: 44px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of payloads(); track p.id) {
+            <tr>
+              <td>
+                <div class="protocol-cell-stack">
+                  <input
+                    nz-input
+                    nzSize="small"
+                    [attr.aria-label]="'Payload ' + p.id + ' Label'"
+                    [ngModel]="p.label"
+                    (ngModelChange)="patchPayload(p.id, 'label', $event)"
+                  />
+                  <input
+                    nz-input
+                    nzSize="small"
+                    class="mono"
+                    [attr.aria-label]="'Payload ' + p.id + ' Signal key'"
+                    [ngModel]="p.key"
+                    (ngModelChange)="patchPayload(p.id, 'key', $event)"
+                  />
+                </div>
+              </td>
+              <td>
+                <div class="protocol-cell-stack">
+                  <nz-select
+                    nzSize="small"
+                    [ngModel]="p.role"
+                    (ngModelChange)="patchPayload(p.id, 'role', $event)"
+                    [nzOptions]="roles"
+                  />
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <nz-switch
+                      nzSize="small"
+                      [ngModel]="p.required"
+                      (ngModelChange)="patchPayload(p.id, 'required', $event)"
+                    /><span class="ant-typography ant-typography-secondary">required</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="protocol-cell-stack">
+                  <nz-input-number
+                    nzSize="small"
+                    [nzMin]="1"
+                    [nzMax]="4096"
+                    [ngModel]="p.width"
+                    (ngModelChange)="patchPayload(p.id, 'width', $event ?? 1)"
+                  />
+                  <nz-select
+                    nzSize="small"
+                    [ngModel]="p.format"
+                    (ngModelChange)="patchPayload(p.id, 'format', $event)"
+                    [nzOptions]="formats"
+                  />
+                </div>
+              </td>
+              <td>
+                <div style="display: flex; gap: 4px; align-items: center">
+                  <nz-select
+                    nzSize="small"
+                    class="protocol-event-select"
+                    [ngModel]="p.validFrom"
+                    (ngModelChange)="patchPayload(p.id, 'validFrom', $event)"
+                    [nzOptions]="eventOptions()"
+                  />
+                  <nz-input-number
+                    nzSize="small"
+                    class="protocol-offset-input"
+                    [nzMin]="0"
+                    [nzMax]="4096"
+                    [ngModel]="p.validFromOffset"
+                    (ngModelChange)="patchPayload(p.id, 'validFromOffset', $event ?? 0)"
+                  />
+                </div>
+              </td>
+              <td>
+                <div style="display: flex; gap: 4px; align-items: center">
+                  <nz-select
+                    nzSize="small"
+                    class="protocol-event-select"
+                    [ngModel]="p.validUntil"
+                    (ngModelChange)="patchPayload(p.id, 'validUntil', $event)"
+                    [nzOptions]="eventOptions()"
+                  />
+                  <nz-input-number
+                    nzSize="small"
+                    class="protocol-offset-input"
+                    [nzMin]="0"
+                    [nzMax]="4096"
+                    [ngModel]="p.validUntilOffset"
+                    (ngModelChange)="patchPayload(p.id, 'validUntilOffset', $event ?? 0)"
+                  />
+                </div>
+              </td>
+              <td>
+                <div style="display: flex; gap: 4px; align-items: center">
+                  <nz-select
+                    nzSize="small"
+                    class="protocol-event-select"
+                    [ngModel]="p.sampleEvent"
+                    (ngModelChange)="patchPayload(p.id, 'sampleEvent', $event)"
+                    [nzOptions]="eventOptions()"
+                  />
+                  <nz-input-number
+                    nzSize="small"
+                    class="protocol-offset-input"
+                    [nzMin]="0"
+                    [nzMax]="4096"
+                    [ngModel]="p.sampleOffset"
+                    (ngModelChange)="patchPayload(p.id, 'sampleOffset', $event ?? 0)"
+                  />
+                </div>
+              </td>
+              <td>
+                <div class="protocol-cell-stack">
+                  <nz-select
+                    nzSize="small"
+                    [ngModel]="p.stability"
+                    (ngModelChange)="patchPayload(p.id, 'stability', $event)"
+                    [nzOptions]="stabilities"
+                  />
+                  <nz-select
+                    nzSize="small"
+                    [ngModel]="p.unknownPolicy"
+                    (ngModelChange)="patchPayload(p.id, 'unknownPolicy', $event)"
+                    [nzOptions]="unknowns"
+                  />
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <nz-switch
+                      nzSize="small"
+                      [ngModel]="p.qualifierEnabled"
+                      (ngModelChange)="patchPayload(p.id, 'qualifierEnabled', $event)"
+                    /><span class="ant-typography ant-typography-secondary">valid qualifier</span>
+                  </div>
+                  @if (p.qualifierEnabled) {
+                    <input
+                      nz-input
+                      nzSize="small"
+                      class="mono"
+                      [ngModel]="p.qualifierKey"
+                      (ngModelChange)="patchPayload(p.id, 'qualifierKey', $event)"
+                    />
+                    <nz-select
+                      nzSize="small"
+                      [ngModel]="p.qualifierScope"
+                      (ngModelChange)="patchPayload(p.id, 'qualifierScope', $event)"
+                      [nzOptions]="scopes"
+                    />
+                  }
+                </div>
+              </td>
+              <td>
+                <button
+                  nz-button
+                  nzSize="small"
+                  nzType="text"
+                  nzDanger
+                  type="button"
+                  [attr.aria-label]="'Delete payload ' + p.id"
+                  (click)="removePayload(p.id)"
+                >
+                  <span nz-icon nzType="delete"></span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    }
+  </nz-card>
+  <div style="display: flex; gap: 8px">
+    <button nz-button type="button" (click)="cancelled.emit()">Cancel</button>
+    <button nz-button nzType="primary" type="button" (click)="create()">Create protocol</button>
+  </div>
+</div>

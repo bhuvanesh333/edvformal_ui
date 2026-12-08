@@ -1,0 +1,102 @@
+<form ngNoForm nz-form nzLayout="horizontal">
+  <nz-form-item>
+    <nz-form-label
+      [nzSpan]="8"
+      nzRequired
+      nzNoColon
+      nzTooltipTitle="elaborate -top — pre-filled from the project"
+      >Top module</nz-form-label
+    >
+    <nz-form-control [nzSpan]="16">
+      <input
+        nz-input
+        nzSize="small"
+        aria-label="Top module"
+        placeholder="Search or type a module name"
+        [ngModel]="state.config().topModule"
+        (ngModelChange)="state.field('topModule', $event)"
+      />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-divider style="margin: 4px 0" />
+  <span class="ant-typography ant-typography-secondary section-title"
+    >Parameters — -parameter {{ '{' }}NAME VALUE{{ '}' }}</span
+  >
+  @for (parameter of state.config().parameters; track parameter.id) {
+    <div style="display: flex; gap: 6px; align-items: center; margin-top: 6px">
+      <input
+        nz-input
+        nzSize="small"
+        class="mono"
+        placeholder="NAME"
+        aria-label="Parameter name"
+        [ngModel]="parameter.name"
+        (ngModelChange)="state.changeParameter(parameter.id, { name: $event })"
+      />
+      <input
+        nz-input
+        nzSize="small"
+        class="mono"
+        placeholder="VALUE"
+        aria-label="Parameter value"
+        [ngModel]="parameter.value"
+        (ngModelChange)="state.changeParameter(parameter.id, { value: $event })"
+      />
+      <button
+        nz-button
+        nzSize="small"
+        nzType="text"
+        nzDanger
+        type="button"
+        aria-label="Remove parameter"
+        (click)="state.removeParameter(parameter.id)"
+      >
+        <nz-icon nzType="delete" />
+      </button>
+    </div>
+  }
+  <div style="margin-top: 6px">
+    <button nz-button nzSize="small" nzType="dashed" type="button" (click)="state.addParameter()">
+      <nz-icon nzType="plus" />Add parameter
+    </button>
+  </div>
+  <nz-divider style="margin: 4px 0" />
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="create_clock">Clock</nz-form-label>
+    <nz-form-control [nzSpan]="16">
+      <input
+        nz-input
+        nzSize="small"
+        placeholder="clk"
+        aria-label="Clock"
+        [ngModel]="state.config().clockName"
+        (ngModelChange)="state.field('clockName', $event)"
+      />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="create_reset">Reset</nz-form-label>
+    <nz-form-control [nzSpan]="16">
+      <input
+        nz-input
+        nzSize="small"
+        placeholder="rst_n"
+        aria-label="Reset"
+        [ngModel]="state.config().resetName"
+        (ngModelChange)="state.field('resetName', $event)"
+      />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="Appends -low (on) or -high (off) to create_reset"
+      >Reset active-low</nz-form-label
+    >
+    <nz-form-control [nzSpan]="16">
+      <nz-switch
+        nzSize="small"
+        [ngModel]="state.config().resetActiveLow"
+        (ngModelChange)="state.field('resetActiveLow', $event)"
+      />
+    </nz-form-control>
+  </nz-form-item>
+</form>

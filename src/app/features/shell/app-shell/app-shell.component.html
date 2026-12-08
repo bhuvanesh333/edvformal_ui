@@ -1,0 +1,44 @@
+<div class="app-shell">
+  <app-title-bar />
+  <app-toolbar />
+
+  <div class="app-body">
+    @if (shell.railVisible()) {
+      <app-nav-rail />
+    }
+
+    <div class="app-content">
+      <div class="app-workspace">
+        <main class="screen-host">
+          <router-outlet />
+        </main>
+
+        @if (shell.assistantVisible()) {
+          <app-assistant-panel />
+        }
+      </div>
+
+      @if (shell.logVisible()) {
+        <app-run-log-panel />
+      }
+    </div>
+  </div>
+
+  @if (shell.statusBarVisible()) {
+    <app-status-bar />
+  }
+
+  <app-shell-modals />
+
+  @if (!isAdmin() && workspace.bootStage() === 'launcher') {
+    <app-workspace-launcher />
+  } @else if (!isAdmin() && workspace.bootStage() === 'project-picker') {
+    <app-project-picker />
+  }
+</div>
+
+@defer (when trace.mode()!=='closed') {
+  @if (trace.mode() !== 'closed') {
+    <app-cex-panel />
+  }
+}

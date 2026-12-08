@@ -1,0 +1,153 @@
+<div class="waveform-panel">
+  <div class="waveform-panel-toolbar">
+    <button nz-button nzSize="small" nzType="primary" (click)="state.createGroup()">
+      <span nz-icon nzType="plus"></span>New group
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      [disabled]="state.groups().length === 0"
+      title="Drop a group here to move it to the top level"
+      (dragover)="$event.preventDefault()"
+      (drop)="drop($event, null)"
+    >
+      Top level
+    </button>
+  </div>
+  @if (state.groupError()) {
+    <div class="waveform-panel-alert">
+      <nz-alert
+        nzType="error"
+        nzShowIcon
+        nzCloseable
+        [nzMessage]="state.groupError()"
+        (nzOnClose)="state.groupError.set('')"
+      />
+    </div>
+  }
+  <div class="waveform-panel-body" role="tree" aria-label="Signal groups">
+    @for (group of state.groupRows(); track group.id) {
+      <div
+        class="group-row"
+        role="treeitem"
+        [style.padding-left.px]="6 + group.depth * 14"
+        draggable="true"
+        (dragstart)="drag($event, group.id)"
+        (dragover)="over($event)"
+        (drop)="drop($event, group.id)"
+      >
+        <button
+          nz-button
+          nzType="text"
+          nzSize="small"
+          class="group-row-chevron"
+          [attr.aria-label]="(group.expanded ? 'Collapse ' : 'Expand ') + group.name"
+          (click)="state.toggleGroup(group.id)"
+        >
+          <span nz-icon [nzType]="group.expanded ? 'down' : 'right'"></span>
+        </button>
+        <nz-color-picker
+          nzSize="small"
+          nzDisabledAlpha
+          [nzValue]="group.color"
+          (nzOnChange)="state.colorGroup(group.id, $event.color.toHexString())"
+        />
+        @if (editingId() === group.id) {
+          <input
+            nz-input
+            nzSize="small"
+            class="group-row-rename"
+            aria-label="Group name"
+            [(ngModel)]="name"
+            (keydown.enter)="commit()"
+            (blur)="commit()"
+          />
+        } @else {
+          <span
+            class="ant-typography group-row-name"
+            title="Double-click to rename"
+            (dblclick)="rename(group)"
+            >{{ group.name }}</span
+          >
+        }
+        <span class="ant-typography ant-typography-secondary group-row-count">{{
+          group.signalIds.length
+        }}</span>
+        <span class="group-row-actions">
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            nz-tooltip="Add highlighted signals"
+            [attr.aria-label]="'Add highlighted to ' + group.name"
+            [disabled]="state.highlightedIds().length === 0"
+            (click)="state.addToGroup(group.id)"
+          >
+            <span nz-icon nzType="plus"></span>
+          </button>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            [nz-tooltip]="group.visible ? 'Hide these signals' : 'Show these signals'"
+            [attr.aria-label]="(group.visible ? 'Hide ' : 'Show ') + group.name"
+            (click)="state.toggleGroupVisible(group.id)"
+          >
+            <span nz-icon [nzType]="group.visible ? 'eye' : 'eye-invisible'"></span>
+          </button>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            nz-tooltip="New subgroup"
+            [attr.aria-label]="'New subgroup in ' + group.name"
+            (click)="state.createGroup(group.id)"
+          >
+            +/
+          </button>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            nz-tooltip="Ungroup — keeps the signals, promotes any subgroups"
+            [attr.aria-label]="'Ungroup ' + group.name"
+            (click)="state.dissolveGroup(group.id)"
+          >
+            <span nz-icon nzType="scissor"></span>
+          </button>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            nzDanger
+            nz-tooltip="Delete this group and its subgroups"
+            [attr.aria-label]="'Delete ' + group.name"
+            (click)="state.deleteGroup(group.id)"
+          >
+            <span nz-icon nzType="delete"></span>
+          </button>
+        </span>
+      </div>
+      @if (group.expanded) {
+        @for (id of group.signalIds; track id) {
+          <div class="group-member-row" [style.padding-left.px]="34 + group.depth * 14">
+            <span class="ant-typography mono group-member-name" [title]="signalName(id)">{{
+              signalName(id)
+            }}</span>
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              [attr.aria-label]="'Remove ' + signalName(id) + ' from ' + group.name"
+              (click)="state.removeFromGroup(group.id, id)"
+            >
+              <span nz-icon nzType="delete"></span>
+            </button>
+          </div>
+        }
+      }
+    } @empty {
+      <nz-empty nzNotFoundContent="Select signals, then create a group" [nzNotFoundImage]="'simple'" />
+    }
+  </div>
+</div>

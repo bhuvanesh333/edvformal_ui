@@ -1,0 +1,39 @@
+<nav class="nav-rail" aria-label="Screens">
+  @for (entry of grouped(); track entry.group; let index = $index) {
+    @if (index > 0) {
+      <div class="nav-rail-separator" role="separator"></div>
+    }
+    @for (screen of entry.screens; track screen.id) {
+      <button
+        type="button"
+        class="nav-rail-button"
+        nz-tooltip
+        nzTooltipPlacement="right"
+        [nzTooltipTitle]="screen.title"
+        [routerLink]="screen.path"
+        routerLinkActive="nav-rail-button--active"
+        ariaCurrentWhenActive="page"
+      >
+        <app-screen-icon [name]="screen.iconName" />
+        <span class="nav-rail-label">{{ screen.railLabel }}</span>
+      </button>
+    }
+  }
+
+  <!-- Assistant is a docked side panel, not a routed screen, so it toggles rather than navigates. -->
+  <div class="nav-rail-separator" role="separator"></div>
+  <button
+    type="button"
+    class="nav-rail-button"
+    nz-tooltip
+    nzTooltipPlacement="right"
+    nzTooltipTitle="Assistant"
+    aria-label="Assistant"
+    [class.nav-rail-button--active]="shell.assistantVisible()"
+    [attr.aria-pressed]="shell.assistantVisible()"
+    (click)="shell.assistantVisible.set(!shell.assistantVisible())"
+  >
+    <app-ai-text-icon />
+    <span class="nav-rail-label">AI</span>
+  </button>
+</nav>

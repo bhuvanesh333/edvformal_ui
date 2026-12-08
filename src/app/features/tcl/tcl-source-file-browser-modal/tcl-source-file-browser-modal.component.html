@@ -1,0 +1,46 @@
+<nz-modal
+  [nzVisible]="true"
+  [nzTitle]="'Select ' + type() + ' files from the project'"
+  [nzWidth]="560"
+  nzOkText="OK"
+  [nzOkDisabled]="loading()"
+  [nzContent]="body"
+  (nzOnOk)="confirmed.emit(selected())"
+  (nzOnCancel)="cancelled.emit()"
+/>
+<ng-template #body>
+  @if (error()) {
+    <nz-alert nzType="error" nzShowIcon [nzMessage]="error()" />
+  }
+  <nz-table
+    nzSize="small"
+    [nzData]="files()"
+    [nzShowPagination]="false"
+    [nzFrontPagination]="false"
+    [nzLoading]="loading()"
+    [nzNoResult]="'No matching ' + type() + ' files found in the project yet.'"
+  >
+    <thead>
+      <tr>
+        <th style="width: 40px"></th>
+        <th>File</th>
+        <th>Path</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (path of files(); track path) {
+        <tr style="cursor: pointer" (click)="toggle(path)">
+          <td
+            [nzChecked]="selected().includes(path)"
+            (nzCheckedChange)="toggle(path)"
+            (click)="$event.stopPropagation()"
+          ></td>
+          <td class="mono">{{ name(path) }}</td>
+          <td class="mono">
+            <span class="ant-typography ant-typography-secondary">{{ path }}</span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</ng-template>

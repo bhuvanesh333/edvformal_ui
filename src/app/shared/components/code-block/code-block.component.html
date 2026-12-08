@@ -1,0 +1,20 @@
+@if (html(); as html) {
+  <!-- Monaco's own colorizer output, not user input. -->
+  <pre
+    class="code-block code-block--highlighted"
+    [style.max-height.px]="maxHeight()"
+    [style.overflow]="maxHeight() ? 'auto' : null"
+    [style.white-space]="wrap() ? 'pre-wrap' : 'pre'"
+    [style.word-break]="wrap() ? 'break-word' : null"
+    [innerHTML]="html"
+  ></pre>
+} @else {
+  <pre
+    class="code-block"
+    [style.max-height.px]="maxHeight()"
+    [style.overflow]="maxHeight() ? 'auto' : null"
+    [style.white-space]="wrap() ? 'pre-wrap' : 'pre'"
+    [style.word-break]="wrap() ? 'break-word' : null"
+    >{{ code() }}</pre
+  >
+}

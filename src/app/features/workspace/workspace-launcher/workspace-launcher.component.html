@@ -1,0 +1,125 @@
+<div class="launcher">
+  <div class="launcher-body" style="display: flex">
+    <div class="launcher-brand-column" style="display: flex; align-items: center; justify-content: center">
+      <app-brand-mark size="xlarge" [showText]="false" />
+    </div>
+
+    <div class="launcher-content-column">
+      <div class="launcher-main">
+        <span class="ant-typography launcher-eyebrow">Workspace</span>
+        <h2 class="ant-typography launcher-heading">Create a workspace</h2>
+        <div class="ant-typography ant-typography-secondary launcher-subheading">
+          A workspace holds your design sources, formal setup, and proof results. Name it and
+          {{ appName }} will keep everything organized there.
+        </div>
+
+        <form ngNoForm nz-form nzLayout="vertical" [formGroup]="createForm" (ngSubmit)="create()">
+          <nz-form-item>
+            <nz-form-label nzFor="workspace-name">Workspace name</nz-form-label>
+            <nz-form-control
+              [nzValidateStatus]="nameError() ? 'error' : ''"
+              [nzErrorTip]="nameError()"
+              [nzExtra]="savedAs"
+            >
+              <input
+                nz-input
+                id="workspace-name"
+                aria-label="Workspace name"
+                formControlName="name"
+                autocomplete="off"
+                [spellcheck]="false"
+                (blur)="nameTouched.set(true)"
+              />
+            </nz-form-control>
+            <ng-template #savedAs>
+              @if (!nameError()) {
+                <span class="ant-typography ant-typography-secondary mono"
+                  >Saved as {{ nameValidation.directoryName }}</span
+                >
+              }
+            </ng-template>
+          </nz-form-item>
+        </form>
+
+        <div class="launcher-actions" style="display: flex; align-items: center; gap: 12px">
+          <button
+            nz-button
+            nzType="primary"
+            nzSize="large"
+            type="button"
+            [nzLoading]="state.loading()"
+            [disabled]="nameTouched() && !nameValidation.valid"
+            (click)="create()"
+          >
+            <nz-icon nzType="folder-open" nzTheme="outline" />
+            <span>Create workspace</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="launcher-recent">
+        <div
+          class="launcher-recent-heading"
+          style="display: flex; align-items: center; justify-content: space-between"
+        >
+          <h5 class="ant-typography launcher-recent-title">Recent workspaces</h5>
+          <nz-input-wrapper class="launcher-recent-search" nzAllowClear>
+            <nz-icon nzInputPrefix nzType="search" nzTheme="outline" />
+            <input
+              nz-input
+              nzSize="small"
+              aria-label="Search recent workspaces"
+              placeholder="Search workspaces…"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)"
+            />
+          </nz-input-wrapper>
+        </div>
+
+        <div class="launcher-recent-list">
+          @for (workspace of filteredRecent(); track workspace.id) {
+            <nz-card
+              nzSize="small"
+              class="launcher-workspace-card"
+              [nzHoverable]="openingPath() !== workspace.path"
+              (click)="openRecent(workspace.path)"
+            >
+              @if (openingPath() === workspace.path) {
+                <nz-skeleton
+                  [nzActive]="true"
+                  [nzTitle]="false"
+                  [nzParagraph]="{ rows: 3, width: ['60%', '90%', '75%'] }"
+                />
+              } @else {
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <strong class="ant-typography">{{ workspace.name }}</strong>
+                  <nz-tag class="launcher-mode-tag">
+                    {{ workspace.projectCount }}
+                    {{ workspace.projectCount === 1 ? 'project' : 'projects' }}
+                  </nz-tag>
+                </div>
+                <span class="ant-typography ant-typography-secondary launcher-workspace-path">{{
+                  workspace.path
+                }}</span>
+                <span class="ant-typography ant-typography-secondary launcher-workspace-meta"
+                  >opened {{ relativeTime(workspace.lastOpenedAt) }}</span
+                >
+              }
+            </nz-card>
+          } @empty {
+            <div class="ant-list-empty-text">
+              {{
+                search().trim()
+                  ? 'No workspaces match "' + search().trim() + '".'
+                  : 'No recent workspaces yet. Create one to get started.'
+              }}
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Reserved for future use. -->
+    <div class="launcher-side-column"></div>
+  </div>
+</div>

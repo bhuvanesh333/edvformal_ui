@@ -1,0 +1,58 @@
+@if (error()) {
+  <nz-alert
+    class="schematic-alert"
+    style="margin: 24px"
+    nzType="error"
+    nzShowIcon
+    [nzMessage]="errorTitle()"
+    [nzDescription]="error()"
+  />
+} @else if (!svg() || loading()) {
+  <div
+    style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 100vh;
+    "
+  >
+    <nz-spin nzSize="large" />
+    <span class="ant-typography ant-typography-secondary">{{
+      loading() ? 'Elaborating ' + property() + '…' : 'Rendering ' + property() + '…'
+    }}</span>
+  </div>
+} @else {
+  <div style="display: flex; flex-direction: column; height: 100vh">
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      "
+    >
+      <strong class="ant-typography mono" style="flex: 1">{{ property() }}</strong>
+      <button nz-button nzSize="small" (click)="showProperty.set(!showProperty())">
+        <span nz-icon nzType="file-text"></span>Property
+      </button>
+    </div>
+    <app-schematic-canvas
+      [svg]="svg()"
+      [autoHighlightClasses]="seedClasses()"
+      [coneHighlightClasses]="coneClasses()"
+      [transitions]="transitions()"
+      [netNames]="netNames()"
+    >
+      @if (showProperty()) {
+        <app-property-info-panel
+          [name]="property()"
+          [definition]="netlist()?.definition ?? ''"
+          (closed)="showProperty.set(false)"
+        />
+      }
+    </app-schematic-canvas>
+  </div>
+}

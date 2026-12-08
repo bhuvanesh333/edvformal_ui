@@ -1,0 +1,10 @@
+<nz-result
+  nzStatus="warning"
+  [nzTitle]="heading()"
+  [nzSubTitle]="subtitle()"
+  [nzExtra]="retry() ? extra : undefined"
+>
+  <ng-template #extra>
+    <button nz-button type="button" (click)="retry()?.()"><span nz-icon nzType="reload"></span>Retry</button>
+  </ng-template>
+</nz-result>

@@ -1,0 +1,13 @@
+<div
+  class="segmented-progress"
+  role="img"
+  nz-tooltip
+  [nzTooltipTitle]="title()"
+  [attr.aria-label]="title()"
+  [style.width.px]="width()"
+  [style.height.px]="height()"
+>
+  @for (segment of segments(); track segment.key) {
+    <span [style.width.%]="segment.percent" [style.background]="segment.color"></span>
+  }
+</div>

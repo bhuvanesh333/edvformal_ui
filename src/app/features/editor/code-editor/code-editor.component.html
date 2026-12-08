@@ -1,0 +1,7 @@
+<div #host class="editor-host" aria-label="Source code editor"></div>
+@if (!ready() && !error()) {
+  <p class="editor-message muted">Loading editor…</p>
+}
+@if (error()) {
+  <p role="alert" class="editor-message error">{{ error() }}</p>
+}

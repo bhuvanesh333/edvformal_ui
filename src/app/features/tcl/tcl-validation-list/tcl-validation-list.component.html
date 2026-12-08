@@ -1,0 +1,21 @@
+<div class="sby-validation">
+  <span class="ant-typography ant-typography-secondary section-title">Validation</span>
+  <div class="ant-list ant-list-sm ant-list-split-false">
+    @for (issue of state.validation().issues; track $index) {
+      <div class="ant-list-item validation-row" [class]="'validation-row--' + issue.level">
+        @switch (issue.level) {
+          @case ('error') {
+            <nz-icon nzType="close-circle" nzTheme="fill" class="validation-icon validation-icon--error" />
+          }
+          @case ('warning') {
+            <nz-icon nzType="warning" nzTheme="fill" class="validation-icon validation-icon--warning" />
+          }
+          @default {
+            <nz-icon nzType="check-circle" nzTheme="fill" class="validation-icon validation-icon--ok" />
+          }
+        }
+        <span>{{ issue.message }}</span>
+      </div>
+    }
+  </div>
+</div>

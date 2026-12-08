@@ -1,0 +1,61 @@
+<div
+  class="property-info-panel"
+  style="
+    position: absolute;
+    z-index: 2;
+    width: 420px;
+    max-width: calc(100% - 32px);
+    background: #fff;
+    color: #1f1f1f;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    overflow: hidden;
+  "
+  [style.left.px]="position().x"
+  [style.top.px]="position().y"
+>
+  <div
+    style="
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #00bbdd;
+      color: #fff;
+      cursor: grab;
+      touch-action: none;
+    "
+    (pointerdown)="down($event)"
+    (pointermove)="move($event)"
+    (pointerup)="end($event)"
+    (pointerleave)="end($event)"
+  >
+    <span nz-icon nzType="holder"></span>
+    <strong
+      class="ant-typography mono"
+      style="color: #fff; flex: 1; overflow: hidden; text-overflow: ellipsis"
+      >{{ name() }}</strong
+    >
+    <span
+      nz-icon
+      nzType="close"
+      style="cursor: pointer"
+      role="button"
+      aria-label="Close"
+      (click)="closed.emit()"
+    ></span>
+  </div>
+  <pre
+    class="mono"
+    style="
+      margin: 0;
+      padding: 12px;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+    "
+    >{{ definition() || '// definition unavailable' }}</pre
+  >
+</div>

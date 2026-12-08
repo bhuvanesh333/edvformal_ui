@@ -1,0 +1,101 @@
+<form ngNoForm nz-form nzLayout="horizontal">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_jobs — auto or a job count">Jobs</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><input
+        nz-input
+        nzSize="small"
+        placeholder="auto"
+        aria-label="Jobs"
+        [ngModel]="state.config().jobs"
+        (ngModelChange)="state.field('jobs', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_timeout — seconds, or none"
+      >Timeout (s)</nz-form-label
+    >
+    <nz-form-control [nzSpan]="16"
+      ><input
+        nz-input
+        nzSize="small"
+        placeholder="(none)"
+        aria-label="Timeout"
+        [ngModel]="state.config().timeout"
+        (ngModelChange)="state.field('timeout', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_property_timeout"
+      >Property timeout (s)</nz-form-label
+    >
+    <nz-form-control [nzSpan]="16"
+      ><nz-input-number
+        [nzMin]="0"
+        nzPlaceHolder="(none)"
+        aria-label="Property timeout"
+        [ngModel]="state.config().propertyTimeout"
+        (ngModelChange)="state.field('propertyTimeout', $event ?? null)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_cache">Cache</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><nz-switch
+        nzSize="small"
+        [ngModel]="state.config().cache"
+        (ngModelChange)="state.field('cache', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_debug_artifacts">Debug artifacts</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><nz-switch
+        nzSize="small"
+        [ngModel]="state.config().debugArtifacts"
+        (ngModelChange)="state.field('debugArtifacts', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_keep_output">Keep output</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><nz-switch
+        nzSize="small"
+        [ngModel]="state.config().keepOutput"
+        (ngModelChange)="state.field('keepOutput', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-divider style="margin: 4px 0" />
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="run_formal -dry_run">Dry run</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><nz-switch
+        nzSize="small"
+        [ngModel]="state.config().dryRun"
+        (ngModelChange)="state.field('dryRun', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="report_results">Report results</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><nz-switch
+        nzSize="small"
+        [ngModel]="state.config().reportResults"
+        (ngModelChange)="state.field('reportResults', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-divider style="margin: 4px 0" />
+  <span class="ant-typography ant-typography-secondary section-title"
+    >Advanced — extra lines appended before run_formal</span
+  >
+  <textarea
+    nz-input
+    nzSize="small"
+    class="mono"
+    [nzAutosize]="{ minRows: 2, maxRows: 5 }"
+    aria-label="Additional TCL commands"
+    placeholder="set_extraction_limits -max_depth 10"
+    [ngModel]="state.config().extraScript"
+    (ngModelChange)="state.field('extraScript', $event)"
+  ></textarea>
+</form>

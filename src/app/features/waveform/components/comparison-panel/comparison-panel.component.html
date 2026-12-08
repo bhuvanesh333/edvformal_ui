@@ -1,0 +1,250 @@
+<div class="waveform-panel-body" aria-label="Waveform comparison">
+  <div class="waveform-panel-toolbar" style="flex-wrap: wrap">
+    <button nz-button nzSize="small" [disabled]="state.referenceLoading()" (click)="referenceInput.click()">
+      <span nz-icon nzType="folder-open"></span
+      >{{
+        state.referenceLoading()
+          ? 'Loading reference…'
+          : state.reference()
+            ? 'Change reference'
+            : 'Open reference VCD'
+      }}
+    </button>
+    <input
+      #referenceInput
+      type="file"
+      accept=".vcd,.dump,text/plain"
+      class="waveform-file-input"
+      hidden
+      (change)="open($event)"
+    />
+    @if (state.reference()) {
+      <nz-tag nzColor="cyan" class="mono">{{ state.referenceName() }}</nz-tag>
+      <button nz-button nzSize="small" aria-label="Close reference" (click)="state.closeReference()">
+        Close
+      </button>
+    }
+  </div>
+
+  @if (!state.waveform.session()) {
+    <nz-empty nzNotFoundContent="Open a dump first" [nzNotFoundImage]="'simple'" />
+  } @else {
+    <div class="comparison-form">
+      <nz-select
+        nzSize="small"
+        nzShowSearch
+        nzAllowClear
+        nzPlaceHolder="signal on the wave"
+        class="comparison-select"
+        aria-label="Left comparison signal"
+        [ngModel]="left()"
+        (ngModelChange)="left.set($event ?? '')"
+      >
+        @for (signal of state.waveform.selectedSignals(); track signal.id) {
+          <nz-option [nzValue]="path(signal)" [nzLabel]="path(signal)" />
+        }
+      </nz-select>
+      <nz-select
+        nzSize="small"
+        nzShowSearch
+        nzAllowClear
+        [nzPlaceHolder]="state.reference() ? 'reference signal' : 'signal in this dump'"
+        class="comparison-select"
+        aria-label="Right comparison signal"
+        [ngModel]="right()"
+        (ngModelChange)="right.set($event ?? '')"
+      >
+        @for (signal of state.rightSignals(); track signal.id) {
+          <nz-option [nzValue]="path(signal)" [nzLabel]="path(signal)" />
+        }
+      </nz-select>
+      <nz-select
+        nzSize="small"
+        class="comparison-narrow"
+        aria-label="Comparison operation"
+        [(ngModel)]="operation"
+      >
+        <nz-option nzValue="equal" nzLabel="equal" />
+        <nz-option nzValue="not-equal" nzLabel="not equal" />
+        <nz-option nzValue="xor" nzLabel="xor" />
+      </nz-select>
+      <nz-select
+        nzSize="small"
+        class="comparison-narrow"
+        nz-tooltip="How to treat x/z bits"
+        aria-label="Unknown bit policy"
+        [(ngModel)]="policy"
+      >
+        <nz-option nzValue="strict" nzLabel="strict" />
+        <nz-option nzValue="wildcard" nzLabel="wildcard" />
+        <nz-option nzValue="propagate" nzLabel="propagate" />
+      </nz-select>
+      <nz-input-number
+        nzSize="small"
+        class="comparison-narrow"
+        nz-tooltip="Shift the reference trace, in primary ticks"
+        aria-label="Reference offset"
+        [(ngModel)]="offset"
+      />
+      <nz-select
+        nzSize="small"
+        nzAllowClear
+        nzPlaceHolder="mask"
+        class="comparison-narrow"
+        nz-tooltip="Binary mask; zero bits are ignored"
+        aria-label="Comparison mask"
+        [ngModel]="mask() || null"
+        (ngModelChange)="mask.set($event ?? '')"
+      >
+        <nz-option nzValue="" nzLabel="all bits" />
+        <nz-option nzValue="1" nzLabel="lsb only" />
+      </nz-select>
+      <span class="ant-space" style="display: inline-flex; gap: 4px">
+        <button nz-button nzSize="small" nzType="primary" [disabled]="!left() || !right()" (click)="add()">
+          Add pair
+        </button>
+        <button
+          nz-button
+          nzSize="small"
+          nz-tooltip="Match signals on the wave to the reference by path"
+          [disabled]="!state.reference()"
+          (click)="autoMap()"
+        >
+          <span nz-icon nzType="link"></span>Auto-map
+        </button>
+      </span>
+    </div>
+
+    <div class="waveform-panel-toolbar">
+      <button
+        nz-button
+        nzSize="small"
+        nzType="primary"
+        [nzLoading]="state.busy()"
+        [disabled]="state.referenceLoading() || !state.rules().length"
+        (click)="state.run()"
+      >
+        <span nz-icon nzType="play-circle"></span>Compare
+      </button>
+      <button nz-button nzSize="small" [disabled]="!state.totals().analyzed" (click)="state.exportReport()">
+        <span nz-icon nzType="download"></span>Report
+      </button>
+      <button nz-button nzSize="small" [disabled]="!state.rules().length" (click)="state.clear()">
+        Clear
+      </button>
+    </div>
+
+    @if (state.error()) {
+      <p class="ant-typography ant-typography-danger" role="alert">{{ state.error() }}</p>
+    }
+    @if (state.status()) {
+      <div class="waveform-panel-alert" role="status">
+        <nz-alert
+          [nzType]="state.totals().failing > 0 ? 'warning' : 'info'"
+          nzShowIcon
+          [nzMessage]="state.status()"
+          [nzDescription]="
+            state.totals().analyzed
+              ? state.totals().failing +
+                ' of ' +
+                state.totals().analyzed +
+                ' pairs differ · ' +
+                state.totals().mismatchIntervals +
+                ' mismatch runs · ' +
+                state.totals().unknownTicks +
+                ' unknown ticks'
+              : null
+          "
+        />
+      </div>
+    }
+
+    @if (rows().length === 0) {
+      <nz-empty
+        nzNotFoundContent="Add a pair, or auto-map against a reference"
+        [nzNotFoundImage]="'simple'"
+      />
+    } @else {
+      <nz-table #pairs nzSize="small" [nzData]="rows()" [nzShowPagination]="false">
+        <thead>
+          <tr>
+            <th nzWidth="44px"></th>
+            <th>Pair</th>
+            <th nzWidth="90px" nzAlign="right">Mismatch</th>
+            <th nzWidth="60px" nzAlign="right">Runs</th>
+            <th nzWidth="100px">Hot bits</th>
+            <th nzWidth="86px">Jump</th>
+            <th nzWidth="40px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of pairs.data; track row.rule.id) {
+            <tr>
+              <td>
+                <nz-switch
+                  nzSize="small"
+                  [attr.aria-label]="'Enable ' + row.rule.name"
+                  [ngModel]="row.rule.enabled"
+                  (ngModelChange)="state.toggle(row.rule.id)"
+                />
+              </td>
+              <td>
+                <span class="ant-typography mono comparison-pair" [title]="row.rule.name">{{
+                  row.rule.name
+                }}</span>
+              </td>
+              <td nzAlign="right">
+                <span
+                  class="ant-typography mono"
+                  [class.ant-typography-danger]="row.mismatch !== '—' && !row.mismatch.startsWith('0.00')"
+                  [class.ant-typography-success]="row.mismatch === '—' || row.mismatch.startsWith('0.00')"
+                  >{{ row.mismatch }}</span
+                >
+              </td>
+              <td nzAlign="right">{{ row.summary?.mismatchIntervals ?? '—' }}</td>
+              <td>
+                <span class="ant-typography ant-typography-secondary mono">{{ row.hotBits }}</span>
+              </td>
+              <td>
+                <button
+                  nz-button
+                  nzType="link"
+                  nzSize="small"
+                  nz-tooltip="First mismatch"
+                  aria-label="First mismatch"
+                  [disabled]="row.summary?.firstMismatch == null"
+                  (click)="jump(row.summary?.firstMismatch)"
+                >
+                  ⇤
+                </button>
+                <button
+                  nz-button
+                  nzType="link"
+                  nzSize="small"
+                  nz-tooltip="Last mismatch"
+                  aria-label="Last mismatch"
+                  [disabled]="row.summary?.lastMismatch == null"
+                  (click)="jump(row.summary?.lastMismatch)"
+                >
+                  ⇥
+                </button>
+              </td>
+              <td>
+                <button
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  nzDanger
+                  [attr.aria-label]="'Delete ' + row.rule.name"
+                  (click)="state.remove(row.rule.id)"
+                >
+                  <span nz-icon nzType="delete"></span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    }
+  }
+</div>

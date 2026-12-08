@@ -1,0 +1,14 @@
+<app-screen-container [padded]="false">
+  <app-readout-header
+    [eyebrow]="'Connectivity · ' + (workspace.project()?.topModule || '—')"
+    title="Connectivity Check"
+  />
+  <div class="split-row">
+    <app-panel title="Connectivity Rule Editor" [fill]="true" [flush]="true">
+      @if (state.error()) {
+        <nz-alert nzType="error" nzShowIcon [nzMessage]="state.error()" />
+      }
+      <app-connectivity-rule-grid />
+    </app-panel>
+  </div>
+</app-screen-container>

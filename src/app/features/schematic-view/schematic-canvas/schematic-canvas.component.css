@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.schematic-control {
+  background: #00bbdd;
+  border-color: #00bbdd;
+  color: #fff;
+}
+:host ::ng-deep .schematic-canvas [class*='net_'] {
+  cursor: pointer;
+}
+:host ::ng-deep .schematic-canvas .hl-cone {
+  stroke: #0e2a47 !important;
+  stroke-width: 2px !important;
+}
+:host ::ng-deep .schematic-canvas .hl-property {
+  stroke: #00bbdd !important;
+  stroke-width: 3px !important;
+}
+:host ::ng-deep .schematic-canvas .hl-signal {
+  stroke: #ff5722 !important;
+  stroke-width: 3px !important;
+}
+:host ::ng-deep .schematic-canvas .hl-signal-seq {
+  stroke: #ff5722 !important;
+  stroke-width: 3px !important;
+  stroke-dasharray: 5 3 !important;
+}

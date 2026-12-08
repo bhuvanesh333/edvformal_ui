@@ -1,0 +1,73 @@
+<div class="waveform-panel">
+  <div class="waveform-panel-toolbar">
+    <nz-input-group nzSize="small" [nzPrefix]="searchIcon" [nzSuffix]="state.query() ? clearIcon : undefined">
+      <input
+        nz-input
+        nzSize="small"
+        aria-label="Filter signals"
+        placeholder="filter signals…"
+        [ngModel]="state.query()"
+        (ngModelChange)="state.query.set($event)"
+      />
+    </nz-input-group>
+    <ng-template #searchIcon><span nz-icon nzType="search"></span></ng-template>
+    <ng-template #clearIcon
+      ><span
+        nz-icon
+        nzType="close-circle"
+        nzTheme="fill"
+        class="hierarchy-clear"
+        (click)="state.query.set('')"
+      ></span
+    ></ng-template>
+  </div>
+  <div class="waveform-panel-toolbar">
+    <button nz-button nzSize="small" nzType="primary" [disabled]="count() === 0" (click)="addHighlighted()">
+      <span nz-icon nzType="plus"></span>Add {{ count() > 0 ? '(' + count() + ')' : '' }}
+    </button>
+    <button nz-button nzSize="small" [disabled]="count() === 0" (click)="groupHighlighted()">Group</button>
+    <span class="ant-typography ant-typography-secondary waveform-panel-count"
+      >{{ signalRows().length }} of {{ browsableCount() }}</span
+    >
+  </div>
+  <div class="waveform-panel-body">
+    @if (state.hierarchyRows().length === 0) {
+      <nz-empty nzNotFoundContent="No matching signals" [nzNotFoundImage]="'simple'" />
+    } @else {
+      @for (row of state.hierarchyRows(); track row.key) {
+        @if (row.kind === 'scope') {
+          <div
+            class="hierarchy-row hierarchy-row--scope"
+            [style.padding-left.px]="6 + row.depth * 12"
+            title="Click to expand · double-click to add every signal beneath"
+            (click)="state.toggleScope(row.key)"
+            (dblclick)="addScope(row.key)"
+          >
+            <span class="hierarchy-chevron"
+              ><span nz-icon [nzType]="row.expanded ? 'down' : 'right'"></span
+            ></span>
+            <strong class="ant-typography">{{ row.label }}</strong>
+          </div>
+        } @else if (row.signal; as signal) {
+          <div
+            class="hierarchy-row hierarchy-row--signal"
+            [class.hierarchy-row--selected]="highlighted().has(signal.id)"
+            [style.padding-left.px]="20 + row.depth * 12"
+            [title]="path(signal) + ' · ' + signal.type"
+            draggable="true"
+            (click)="select(signal.id, $event)"
+            (dblclick)="state.addSignals([signal.id])"
+            (dragstart)="drag($event, signal.id)"
+          >
+            <span class="ant-typography mono hierarchy-signal-name">{{ row.label }}</span>
+            @if (signal.width > 1) {
+              <span class="ant-typography ant-typography-secondary mono hierarchy-signal-width"
+                >[{{ signal.width - 1 }}:0]</span
+              >
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+</div>

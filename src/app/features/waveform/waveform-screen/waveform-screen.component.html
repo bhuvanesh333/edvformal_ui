@@ -1,0 +1,109 @@
+<app-screen-container [padded]="false">
+  <app-readout-header
+    eyebrow="Visualize · Waveform"
+    title="Waveform Viewer"
+    [context]="state.sourceName() || undefined"
+    [metrics]="metrics()"
+  />
+
+  <div class="waveform-screen">
+    <app-waveform-toolbar />
+
+    @if (rtl.error()) {
+      <nz-alert
+        class="waveform-alert"
+        nzType="error"
+        nzShowIcon
+        nzMessage="Could not open the source"
+        [nzDescription]="rtl.error()"
+      />
+    }
+    @if (state.error()) {
+      <nz-alert
+        class="waveform-alert"
+        nzType="error"
+        nzShowIcon
+        nzMessage="Could not open the dump"
+        [nzDescription]="state.error()"
+        [nzAction]="loadSample"
+      />
+      <ng-template #loadSample>
+        <span class="ant-typography waveform-alert-action" (click)="state.sample()"
+          >Load the sample instead</span
+        >
+      </ng-template>
+    }
+
+    @if (state.loading()) {
+      <div class="waveform-progress" style="display: flex; align-items: center; gap: 10px">
+        <nz-progress class="waveform-progress-bar" nzSize="small" [nzPercent]="state.progress()" />
+        <span class="ant-typography ant-typography-secondary">Indexing {{ state.sourceName() }}…</span>
+      </div>
+    }
+
+    @if (state.session()) {
+      <nz-splitter class="waveform-splitter">
+        <nz-splitter-panel [nzDefaultSize]="300" [nzMin]="220" [nzMax]="520">
+          <div class="waveform-left-column">
+            <app-panel title="Signals" subtitle="design hierarchy" [fill]="true" [flush]="true">
+              <app-hierarchy-panel />
+            </app-panel>
+            <app-panel title="Measure" subtitle="markers & bookmarks" [fill]="true" [flush]="true">
+              <app-waveform-inspector [canCapture]="canCapture()" (capture)="capture()" />
+            </app-panel>
+          </div>
+        </nz-splitter-panel>
+
+        <nz-splitter-panel [nzDefaultSize]="260" [nzMin]="200" [nzMax]="460">
+          <app-panel title="Groups" subtitle="nested" [fill]="true" [flush]="true">
+            <app-groups-panel />
+          </app-panel>
+        </nz-splitter-panel>
+
+        <nz-splitter-panel>
+          <div class="waveform-main">
+            <div class="waveform-body">
+              <div class="wave-scroll">
+                <div class="wave-tracks"><app-wave-list-panel /><app-waveform-canvas /></div>
+              </div>
+            </div>
+            <app-waveform-minimap />
+          </div>
+        </nz-splitter-panel>
+      </nz-splitter>
+    } @else if (!state.loading()) {
+      <div class="empty-state">
+        <nz-empty
+          nzNotFoundImage="simple"
+          nzNotFoundContent="Open a VCD file or load the sample trace."
+          [nzNotFoundFooter]="sampleFooter"
+        />
+        <ng-template #sampleFooter>
+          <button nz-button nzType="primary" nzSize="small" type="button" (click)="state.sample()">
+            Load sample trace
+          </button>
+        </ng-template>
+      </div>
+    }
+  </div>
+</app-screen-container>
+
+@if (snapshots.annotating(); as snapshot) {
+  <app-waveform-annotator
+    [snapshot]="snapshot"
+    (saved)="snapshots.saveAnnotation($event)"
+    (cancelled)="snapshots.annotating.set(null)"
+  />
+}
+
+@if (protocol.workspaceOpen()) {
+  <app-protocol-workspace />
+}
+
+@if (rtl.occurrences(); as occurrences) {
+  <app-rtl-occurrences-modal
+    [state]="occurrences"
+    (selected)="rtl.reveal($event)"
+    (closed)="rtl.occurrences.set(null)"
+  />
+}

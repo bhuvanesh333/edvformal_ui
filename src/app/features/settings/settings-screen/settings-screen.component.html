@@ -1,0 +1,171 @@
+<app-screen-container>
+  <app-panel title="Settings" subtitle="application preferences" [fill]="true" [flush]="true">
+    <ng-container panelExtra>
+      <span style="display: inline-flex; gap: 4px">
+        <button nz-button nzSize="small" type="button" [disabled]="!state.dirty()" (click)="state.discard()">
+          Discard
+        </button>
+        <button nz-button nzSize="small" type="button" (click)="state.reset()">Reset defaults</button>
+        <button
+          nz-button
+          nzSize="small"
+          nzType="primary"
+          type="button"
+          [disabled]="!state.dirty()"
+          (click)="state.apply()"
+        >
+          Apply
+        </button>
+      </span>
+    </ng-container>
+
+    <nz-layout class="settings-layout">
+      <nz-sider [nzWidth]="210" nzTheme="light" class="settings-sider">
+        <ul nz-menu nzMode="inline" aria-label="Settings categories">
+          @for (group of groups; track group.group) {
+            <li nz-menu-group [nzTitle]="group.group">
+              <ul>
+                @for (item of group.items; track item.id) {
+                  <li
+                    nz-menu-item
+                    [nzSelected]="state.category() === item.id"
+                    (click)="state.category.set(item.id)"
+                  >
+                    {{ item.label }}
+                  </li>
+                }
+              </ul>
+            </li>
+          }
+        </ul>
+      </nz-sider>
+
+      <nz-content class="settings-content">
+        @if (category(); as current) {
+          <h5 class="ant-typography">{{ current.label }}</h5>
+          <span class="ant-typography ant-typography-secondary settings-description">{{
+            current.description
+          }}</span>
+        }
+
+        <div class="settings-fields">
+          @switch (state.category()) {
+            @case ('appearance') {
+              <app-theme-settings />
+            }
+            @case ('about') {
+              <nz-descriptions nzSize="small" [nzColumn]="1" [nzColon]="false">
+                <nz-descriptions-item nzTitle="Version">{{ appConfig.version }}</nz-descriptions-item>
+                <nz-descriptions-item nzTitle="Build">{{ appConfig.buildDate }}</nz-descriptions-item>
+                <nz-descriptions-item nzTitle="License">{{ appConfig.license }}</nz-descriptions-item>
+              </nz-descriptions>
+              <div class="ant-typography ant-typography-secondary settings-about-blurb">
+                Open-source, multi-engine formal verification platform for SystemVerilog designs.
+              </div>
+            }
+            @default {
+              @for (field of fields(); track field.key) {
+                <ng-container *ngTemplateOutlet="row; context: { field: field }" />
+              }
+              @if (state.category() === 'general') {
+                <div class="settings-field">
+                  <div>
+                    <div>Display size</div>
+                    <span class="ant-typography ant-typography-secondary settings-field-description">{{
+                      displayScaleDescription()
+                    }}</span>
+                  </div>
+                  <div class="settings-field-control">
+                    <nz-select
+                      nzSize="small"
+                      style="width: 220px"
+                      [ngModel]="state.draft()['displayScale']"
+                      (ngModelChange)="state.set('displayScale', $event)"
+                      [nzOptions]="displayScaleOptions"
+                    />
+                  </div>
+                </div>
+              }
+              @if (state.category() === 'editor') {
+                <div class="settings-field">
+                  <div>
+                    <div>Color theme</div>
+                    <span class="ant-typography ant-typography-secondary settings-field-description">{{
+                      codeThemeDescription()
+                    }}</span>
+                  </div>
+                  <div class="settings-field-control">
+                    <nz-select
+                      nzSize="small"
+                      style="width: 220px"
+                      [ngModel]="state.draft()['codeTheme']"
+                      (ngModelChange)="state.set('codeTheme', $event)"
+                      [nzOptions]="codeThemeOptions"
+                    />
+                  </div>
+                </div>
+              }
+            }
+          }
+        </div>
+
+        @if (state.dirty()) {
+          <span class="ant-typography ant-typography-warning settings-dirty-hint"
+            >Unapplied changes — press Apply to activate them.</span
+          >
+        }
+      </nz-content>
+    </nz-layout>
+  </app-panel>
+</app-screen-container>
+
+<ng-template #row let-field="field">
+  <div class="settings-field">
+    <div>
+      <div>{{ field.label }}</div>
+      @if (field.description) {
+        <span class="ant-typography ant-typography-secondary settings-field-description">{{
+          field.description
+        }}</span>
+      }
+    </div>
+    <div class="settings-field-control">
+      @switch (field.kind) {
+        @case ('toggle') {
+          <nz-switch
+            nzSize="small"
+            [ngModel]="state.draft()[field.key]"
+            (ngModelChange)="state.set(field.key, $event)"
+          />
+        }
+        @case ('number') {
+          <nz-input-number
+            nzSize="small"
+            [nzMin]="field.min"
+            [nzMax]="field.max"
+            [ngModel]="state.draft()[field.key]"
+            (ngModelChange)="state.set(field.key, $event ?? field.min)"
+          />
+        }
+        @case ('choice') {
+          <nz-select
+            nzSize="small"
+            [style.width.px]="field.width"
+            [ngModel]="state.draft()[field.key]"
+            (ngModelChange)="state.set(field.key, $event)"
+            [nzOptions]="field.options"
+          />
+        }
+        @default {
+          <input
+            nz-input
+            nzSize="small"
+            [style.width.px]="field.width"
+            [ngModel]="state.draft()[field.key]"
+            (ngModelChange)="state.set(field.key, $event)"
+          />
+        }
+      }
+    </div>
+  </div>
+</ng-template>

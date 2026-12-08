@@ -1,0 +1,135 @@
+<app-screen-container>
+  <div class="split-row">
+    <div class="split-column">
+      <app-panel title="TCL Generator" subtitle="edvFormal" [fill]="true">
+        <ng-container panelExtra>
+          <span style="display: inline-flex; gap: 4px">
+            <button nz-button nzSize="small" type="button" (click)="state.reset()">
+              <nz-icon nzType="reload" />Reset
+            </button>
+            <button
+              nz-button
+              nzSize="small"
+              nzType="primary"
+              type="button"
+              [nzLoading]="state.busy()"
+              [disabled]="state.busy() || !state.validation().isValid"
+              (click)="state.save()"
+            >
+              Create / Update Script
+            </button>
+            <button
+              nz-button
+              nzSize="small"
+              type="button"
+              [disabled]="state.busy() || run.busy() || !state.validation().isValid"
+              (click)="runNow()"
+            >
+              Save and run
+            </button>
+          </span>
+        </ng-container>
+
+        <div class="sby-toolbar" style="display: flex; align-items: center; gap: 10px">
+          <nz-input-group nzSize="small" nzPrefix="📄" class="sby-filename-input">
+            <input
+              nz-input
+              spellcheck="false"
+              aria-label="Script filename"
+              [ngModel]="state.config().filename"
+              (ngModelChange)="state.field('filename', $event)"
+            />
+          </nz-input-group>
+          <span class="ant-typography ant-typography-secondary">
+            <strong class="ant-typography"
+              >{{ state.validation().requiredComplete }}/{{ state.validation().requiredTotal }}</strong
+            >
+            required fields complete
+          </span>
+          @if (state.saved()) {
+            <span class="ant-typography ant-typography-secondary">Saved</span>
+          }
+        </div>
+
+        @if (state.error()) {
+          <nz-alert nzType="error" nzShowIcon [nzMessage]="state.error()" />
+        }
+
+        <nz-collapse nzSize="small">
+          @for (group of groups(); track group.key) {
+            <nz-collapse-panel
+              [nzHeader]="header"
+              [nzActive]="!collapsed().includes(group.key)"
+              (nzActiveChange)="toggle(group.key, $event)"
+            >
+              <ng-template #header>
+                <span style="display: flex; align-items: center; gap: 8px">
+                  <nz-tag>{{ group.tag }}</nz-tag>
+                  <span>{{ group.title }}</span>
+                  <nz-badge
+                    [nzStatus]="group.required ? 'error' : 'default'"
+                    [nzText]="group.required ? 'required' : 'optional'"
+                  />
+                </span>
+              </ng-template>
+              @switch (group.key) {
+                @case ('setup') {
+                  <app-tcl-setup-form />
+                }
+                @case ('sources') {
+                  <app-tcl-sources-form />
+                }
+                @case ('elaborate') {
+                  <app-tcl-elaboration-form />
+                }
+                @case ('mode') {
+                  @if (state.config().appMode === 'FPV') {
+                    <app-tcl-fpv-form />
+                  } @else {
+                    <app-tcl-fcv-form />
+                  }
+                }
+                @case ('tasks') {
+                  <app-tcl-tasks-form />
+                }
+                @case ('scheduling') {
+                  <app-tcl-scheduling-form />
+                }
+              }
+            </nz-collapse-panel>
+          }
+        </nz-collapse>
+      </app-panel>
+    </div>
+
+    <div class="split-column" style="width: 46%">
+      <app-panel
+        title="Live Preview"
+        [subtitle]="
+          state.validation().errorCount +
+          (state.validation().errorCount === 1 ? ' error, ' : ' errors, ') +
+          state.validation().warningCount +
+          (state.validation().warningCount === 1 ? ' warning' : ' warnings')
+        "
+        [fill]="true"
+        [flush]="true"
+      >
+        <nz-badge panelIcon [nzStatus]="state.validation().isValid ? 'success' : 'error'" />
+        <ng-container panelExtra>
+          <span style="display: inline-flex; gap: 4px">
+            <button nz-button nzSize="small" type="button" (click)="copy()">
+              <nz-icon nzType="copy" />Copy
+            </button>
+            <button nz-button nzSize="small" type="button" (click)="download()">
+              <nz-icon nzType="download" />Download
+            </button>
+          </span>
+        </ng-container>
+        <div class="sby-preview-editor">
+          <app-code-block [code]="state.text()" />
+        </div>
+        <app-tcl-validation-list />
+      </app-panel>
+    </div>
+  </div>
+</app-screen-container>

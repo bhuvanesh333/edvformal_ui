@@ -1,0 +1,61 @@
+@if (state.setupOrigin()) {
+  <div class="project-setup-overlay" role="dialog" aria-label="New project">
+    <app-new-project-screen (cancelled)="cancelSetup()" />
+  </div>
+} @else {
+  <div class="project-picker" role="dialog" aria-label="Choose a project">
+    <div
+      class="project-picker-top"
+      style="display: flex; align-items: center; justify-content: space-between"
+    >
+      <app-brand-mark size="large" [showText]="false" />
+      <button nz-button nzType="text" type="button" (click)="state.closeWorkspace()">
+        <nz-icon nzType="arrow-left" nzTheme="outline" />
+        <span>Back to workspaces</span>
+      </button>
+    </div>
+
+    <div class="project-picker-body">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div>
+          <span class="ant-typography project-picker-eyebrow">{{ state.workspace()?.name }}</span>
+          <h2 class="ant-typography project-picker-heading">Choose a project</h2>
+          <div class="ant-typography ant-typography-secondary project-picker-subheading">
+            {{ state.workspace()?.path }}
+          </div>
+        </div>
+        @if (state.projects().length > 0) {
+          <button nz-button nzType="primary" type="button" (click)="startSetup()">
+            <nz-icon nzType="plus" nzTheme="outline" />
+            <span>New project</span>
+          </button>
+        }
+      </div>
+
+      @if (state.error(); as error) {
+        <p role="alert" class="error">{{ error.message }}</p>
+      }
+
+      @if (state.projects().length === 0) {
+        <nz-empty
+          [nzNotFoundContent]="'No projects yet in ' + state.workspace()?.name"
+          [nzNotFoundFooter]="createFooter"
+        />
+        <ng-template #createFooter>
+          <button nz-button nzType="primary" type="button" (click)="startSetup()">
+            <nz-icon nzType="plus" nzTheme="outline" />
+            <span>Create a project</span>
+          </button>
+        </ng-template>
+      } @else {
+        <app-project-list
+          [projects]="state.projects()"
+          [openingId]="openingId()"
+          [deletingId]="deletingId()"
+          (selected)="select($event)"
+          (deleteRequested)="confirmDelete($event)"
+        />
+      }
+    </div>
+  </div>
+}

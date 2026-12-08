@@ -1,0 +1,33 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/*
+ * A local copy of `monaco-editor`'s own `codicon.css` + `codicon.ttf` — the
+ * package's `exports` map only publishes `.js` subpaths, so `import
+ * 'monaco-editor/.../codicon.css'` cannot resolve. Every `.codicon-xxx`
+ * glyph's `content:` rule is generated at runtime by monaco's own icon
+ * registry regardless (see the upstream file's own comment); what's actually
+ * missing without this is just the font face and base sizing, so that's all
+ * that needs to be mirrored here.
+ */
+
+@font-face {
+  font-family: 'codicon';
+  font-display: block;
+  src: url('./codicon.ttf') format('truetype');
+}
+
+.codicon[class*='codicon-'] {
+  font: normal normal normal 16px/1 codicon;
+  display: inline-block;
+  text-decoration: none;
+  text-rendering: auto;
+  text-align: center;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+}

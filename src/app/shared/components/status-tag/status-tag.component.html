@@ -1,0 +1,10 @@
+<nz-tag
+  [nzColor]="presentation().tagColor"
+  style="margin-inline-end: 0; font-variant-numeric: tabular-nums"
+  [nz-tooltip]="tooltip() ?? null"
+>
+  @if (showGlyph()) {
+    <span aria-hidden="true">{{ presentation().glyph }} </span>
+  }
+  {{ presentation().label }}
+</nz-tag>

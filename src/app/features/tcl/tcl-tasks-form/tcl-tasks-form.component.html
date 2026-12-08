@@ -1,0 +1,59 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%">
+  @for (task of state.config().tasks; track task.id) {
+    <div style="display: flex; gap: 6px; align-items: center">
+      <input
+        nz-input
+        nzSize="small"
+        class="mono"
+        placeholder="task name"
+        aria-label="Task name"
+        [ngModel]="task.name"
+        (ngModelChange)="edit(task.id, 'name', $event)"
+      />
+      <input
+        nz-input
+        nzSize="small"
+        class="mono"
+        placeholder="-tags (space separated)"
+        aria-label="Task tags"
+        [ngModel]="task.tags"
+        (ngModelChange)="edit(task.id, 'tags', $event)"
+      />
+      <button
+        nz-button
+        nzSize="small"
+        nzType="text"
+        nzDanger
+        type="button"
+        aria-label="Remove task"
+        (click)="remove(task.id)"
+      >
+        <nz-icon nzType="delete" />
+      </button>
+    </div>
+  }
+  <div>
+    <button nz-button nzSize="small" nzType="dashed" type="button" (click)="add()">
+      <nz-icon nzType="plus" />Add task
+    </button>
+  </div>
+  <form ngNoForm nz-form nzLayout="horizontal">
+    <nz-form-item>
+      <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="current_task">Current task</nz-form-label>
+      <nz-form-control [nzSpan]="16"
+        ><input
+          nz-input
+          nzSize="small"
+          placeholder="(none)"
+          aria-label="Current task"
+          [ngModel]="state.config().currentTask"
+          (ngModelChange)="state.field('currentTask', $event)"
+      /></nz-form-control>
+    </nz-form-item>
+  </form>
+  <nz-alert
+    nzType="info"
+    nzShowIcon
+    nzMessage="Tasks are optional — most single-run scripts skip this section."
+  />
+</div>

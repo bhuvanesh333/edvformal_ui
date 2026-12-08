@@ -1,0 +1,104 @@
+@for (block of blocks(); track $index) {
+  @switch (block.kind) {
+    @case ('code') {
+      <pre class="assistant-code"><code>{{ block.content }}</code></pre>
+    }
+    @case ('gap') {
+      <div class="assistant-gap"></div>
+    }
+    @case ('heading') {
+      <div class="assistant-h" [class]="'assistant-h' + block.level">
+        <ng-container *ngTemplateOutlet="inline; context: { nodes: block.inline }" />
+      </div>
+    }
+    @case ('line') {
+      <div class="assistant-line">
+        <ng-container *ngTemplateOutlet="inline; context: { nodes: block.inline }" />
+      </div>
+    }
+    @case ('quote') {
+      <blockquote class="assistant-quote">
+        @for (line of block.lines; track $index) {
+          <div><ng-container *ngTemplateOutlet="inline; context: { nodes: line }" /></div>
+        }
+      </blockquote>
+    }
+    @case ('table') {
+      <div class="assistant-table-wrap">
+        <table class="assistant-table">
+          <thead>
+            <tr>
+              @for (cell of block.header; track $index) {
+                <th><ng-container *ngTemplateOutlet="inline; context: { nodes: cell }" /></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of block.rows; track $index) {
+              <tr>
+                @for (cell of row; track $index) {
+                  <td><ng-container *ngTemplateOutlet="inline; context: { nodes: cell }" /></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ('list') {
+      <ng-container *ngTemplateOutlet="list; context: { node: block.list }" />
+    }
+  }
+}
+
+<ng-template #list let-node="node">
+  @if (node.ordered) {
+    <ol class="assistant-list">
+      @for (item of node.items; track $index) {
+        <li>
+          <ng-container *ngTemplateOutlet="inline; context: { nodes: item.inline }" />
+          @if (item.children) {
+            <ng-container *ngTemplateOutlet="list; context: { node: item.children }" />
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <ul class="assistant-list">
+      @for (item of node.items; track $index) {
+        <li>
+          <ng-container *ngTemplateOutlet="inline; context: { nodes: item.inline }" />
+          @if (item.children) {
+            <ng-container *ngTemplateOutlet="list; context: { node: item.children }" />
+          }
+        </li>
+      }
+    </ul>
+  }
+</ng-template>
+
+<ng-template #inline let-nodes="nodes">
+  @for (node of nodes; track $index) {
+    @switch (node.kind) {
+      @case ('strong') {
+        <strong>{{ node.text }}</strong>
+      }
+      @case ('em') {
+        <em>{{ node.text }}</em>
+      }
+      @case ('code') {
+        <code class="assistant-inline-code">{{ node.text }}</code>
+      }
+      @case ('link') {
+        @if (node.href) {
+          <a [href]="node.href" target="_blank" rel="noopener noreferrer">{{ node.text }}</a>
+        } @else {
+          {{ node.text }}
+        }
+      }
+      @default {
+        {{ node.text }}
+      }
+    }
+  }
+</ng-template>

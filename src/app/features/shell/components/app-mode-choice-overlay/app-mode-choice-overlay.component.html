@@ -1,0 +1,50 @@
+<div class="app-mode-choice" role="dialog" aria-label="Choose the verification mode">
+  <div class="app-mode-choice-top" style="display: flex; align-items: center; gap: 12px">
+    <app-brand-mark size="large" />
+  </div>
+
+  <div class="app-mode-choice-body">
+    <h4 class="ant-typography">How will you verify {{ workspace.project()?.name || 'this project' }}?</h4>
+    <div class="ant-typography ant-typography-secondary">
+      Both applications read the same design database, so this only sets which one the project opens in. You
+      can switch later from the tabs at the top.
+    </div>
+
+    <div class="app-mode-card-grid">
+      @for (app of appList; track app) {
+        <nz-card
+          class="app-mode-card"
+          [class.app-mode-card--selected]="selected() === app"
+          [nzTitle]="title"
+          nzHoverable
+          (click)="selected.set(app)"
+        >
+          <ng-template #title>
+            <span style="display: flex; align-items: center; gap: 8px">
+              @if (selected() === app) {
+                <nz-icon nzType="check-circle" nzTheme="fill" class="app-mode-card-check" />
+              }
+              <strong class="ant-typography">{{ presentation[app].label }}</strong>
+              <span class="ant-typography ant-typography-secondary">{{ presentation[app].name }}</span>
+            </span>
+          </ng-template>
+          <div class="ant-typography">{{ presentation[app].description }}</div>
+          <ul class="app-mode-card-highlights">
+            @for (highlight of presentation[app].highlights; track highlight) {
+              <li>
+                <span class="ant-typography ant-typography-secondary">{{ highlight }}</span>
+              </li>
+            }
+          </ul>
+        </nz-card>
+      }
+    </div>
+
+    <div class="app-mode-choice-actions" style="display: flex; align-items: center; gap: 12px">
+      <button nz-button nzType="primary" nzSize="large" type="button" (click)="shell.selectApp(selected())">
+        Continue in {{ presentation[selected()].label }}
+      </button>
+      <span class="ant-typography ant-typography-secondary">Saved as the default mode for this project.</span>
+    </div>
+  </div>
+</div>

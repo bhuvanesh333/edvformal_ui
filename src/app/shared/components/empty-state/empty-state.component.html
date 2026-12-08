@@ -1,0 +1,15 @@
+<div class="empty-state">
+  <nz-empty [nzNotFoundImage]="'simple'" [nzNotFoundContent]="content">
+    <ng-template #content>
+      <div>
+        <div>{{ title() }}</div>
+        @if (description()) {
+          <span class="ant-typography ant-typography-secondary empty-state-description">{{
+            description()
+          }}</span>
+        }
+      </div>
+    </ng-template>
+    <ng-content />
+  </nz-empty>
+</div>

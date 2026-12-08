@@ -1,0 +1,42 @@
+@switch (spec().type) {
+  @case ('boolean') {
+    <nz-switch
+      nzSize="small"
+      [attr.aria-label]="spec().label"
+      [ngModel]="!!value()"
+      (ngModelChange)="change($event)"
+    />
+  }
+  @case ('enum') {
+    <nz-select
+      class="protocol-field-control"
+      nzSize="small"
+      [nzStatus]="invalid() ? 'error' : ''"
+      [attr.aria-label]="spec().label"
+      [ngModel]="value() === undefined || value() === '' ? null : '' + value()"
+      (ngModelChange)="change($event)"
+    >
+      @for (option of spec().options ?? []; track option) {
+        <nz-option [nzValue]="option" [nzLabel]="option" />
+      }
+    </nz-select>
+  }
+  @default {
+    <span class="protocol-number-field">
+      <nz-input-number
+        class="protocol-field-control"
+        nzSize="small"
+        [nzStatus]="invalid() ? 'error' : ''"
+        [attr.aria-label]="spec().label"
+        [nzMin]="spec().min ?? -inf"
+        [nzMax]="spec().max ?? inf"
+        [nzStep]="spec().type === 'integer' ? 1 : 0.1"
+        [ngModel]="value() === undefined || value() === '' ? null : +value()!"
+        (ngModelChange)="change($event)"
+      />
+      @if (spec().unit) {
+        <span class="ant-typography ant-typography-secondary">{{ spec().unit }}</span>
+      }
+    </span>
+  }
+}

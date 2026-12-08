@@ -1,0 +1,46 @@
+<nz-modal
+  [nzVisible]="true"
+  [nzFooter]="null"
+  [nzClosable]="false"
+  [nzWidth]="620"
+  nzClassName="command-palette"
+  [nzStyle]="{ top: '90px' }"
+  [nzBodyStyle]="{ padding: '0' }"
+  [nzContent]="body"
+  (nzOnCancel)="close()"
+  (nzAfterOpen)="focusInput()"
+/>
+<ng-template #body>
+  <input
+    #field
+    nz-input
+    nzSize="large"
+    nzVariant="borderless"
+    class="command-palette-input"
+    aria-label="Find a command"
+    placeholder="Type a command…"
+    [ngModel]="query()"
+    (ngModelChange)="onQuery($event)"
+    (keydown)="onKeydown($event)"
+  />
+  <div class="ant-list ant-list-sm command-palette-results">
+    @for (command of commands(); track command.id; let i = $index) {
+      <div
+        class="ant-list-item command-palette-item"
+        [class.command-palette-item--active]="i === highlighted()"
+        (mouseenter)="active.set(i)"
+        (click)="go(command.id)"
+      >
+        <span class="ant-typography ant-typography-secondary command-palette-category">{{
+          command.category
+        }}</span>
+        <span class="command-palette-title">{{ command.title }}</span>
+        @if (command.accelerator) {
+          <nz-tag class="kbd-hint">{{ command.accelerator }}</nz-tag>
+        }
+      </div>
+    } @empty {
+      <div class="ant-list-item ant-typography-secondary">No matching commands</div>
+    }
+  </div>
+</ng-template>

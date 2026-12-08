@@ -1,0 +1,11 @@
+@if (missing()) {
+  <nz-alert
+    style="margin: 24px"
+    nzType="error"
+    nzShowIcon
+    nzMessage="Missing trace parameters"
+    nzDescription="This window needs a projectId and path query parameter to know which trace to load."
+  />
+} @else {
+  <app-waveform-screen />
+}

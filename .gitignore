@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.angular/
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+out-tsc/
+generate-components*.sh

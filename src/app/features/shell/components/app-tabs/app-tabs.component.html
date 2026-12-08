@@ -1,0 +1,49 @@
+<div class="app-tabs">
+  <!-- Lives inside the toolbar rather than as its own bar, so the chrome stays
+       at two rows instead of three. -->
+  <nz-tabs nzSize="small" nzType="card" [nzSelectedIndex]="selectedIndex()" [nzCanDeactivate]="canSwitch">
+    @for (app of apps; track app) {
+      <nz-tab [nzTitle]="titleTpl">
+        <ng-template #titleTpl>
+          <span
+            class="app-tab-label"
+            nz-tooltip
+            nzTooltipPlacement="bottom"
+            [nzTooltipTitle]="presentation[app].name"
+          >
+            <nz-badge [nzStatus]="app === state.app() ? 'processing' : 'default'" />
+            {{ presentation[app].label }}
+          </span>
+        </ng-template>
+      </nz-tab>
+    }
+  </nz-tabs>
+
+  <nz-modal
+    [nzVisible]="pendingApp() !== null"
+    [nzTitle]="modalTitle"
+    [nzContent]="modalBody"
+    [nzOkText]="target() ? 'Switch to ' + target()!.label : 'Switch'"
+    nzCancelText="Stay here"
+    (nzOnOk)="confirmSwitch()"
+    (nzOnCancel)="stay()"
+  />
+  <ng-template #modalTitle>
+    <span><nz-icon nzType="swap" nzTheme="outline" /> Switch app mode?</span>
+  </ng-template>
+  <ng-template #modalBody>
+    @if (target(); as target) {
+      <div class="ant-typography">
+        This project moves from <strong>{{ current().name }}</strong> to <strong>{{ target.name }}</strong
+        >.
+      </div>
+      <div class="ant-typography ant-typography-secondary">
+        {{ target.description }} Both modes read the same design database, so nothing is lost — the screens,
+        toolbar and results change to {{ target.label
+        }}{{
+          workspace.project() ? ', and ' + target.label + ' becomes the default mode for this project.' : '.'
+        }}
+      </div>
+    }
+  </ng-template>
+</div>

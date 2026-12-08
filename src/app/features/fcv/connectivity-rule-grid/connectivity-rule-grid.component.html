@@ -1,0 +1,166 @@
+<div class="connectivity-rule-grid">
+  <div class="connectivity-rule-grid-toolbar" style="display: flex; align-items: center; gap: 8px">
+    <button nz-button nzSize="small" type="button" [disabled]="busy()" (click)="openAdd()">
+      <nz-icon nzType="plus" />Add row
+    </button>
+    <button nz-button nzSize="small" type="button" [disabled]="busy()" (click)="picker.click()">
+      <nz-icon nzType="upload" />Import CSV / Excel
+    </button>
+    <input
+      #picker
+      type="file"
+      accept=".csv,.xlsx,.xls"
+      class="connectivity-rule-grid-file-input"
+      aria-label="Import connectivity rules"
+      (change)="importFile($event)"
+    />
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-dropdown
+      nzTrigger="click"
+      [nzDropdownMenu]="exportMenu"
+      [disabled]="busy()"
+    >
+      <nz-icon nzType="download" />Export
+    </button>
+    <nz-dropdown-menu #exportMenu="nzDropdownMenu">
+      <ul nz-menu>
+        <li nz-menu-item (click)="exportRules('csv')">Export as CSV</li>
+        <li nz-menu-item (click)="exportRules('xlsx')">Export as Excel (.xlsx)</li>
+      </ul>
+    </nz-dropdown-menu>
+    @if (progress(); as p) {
+      <nz-progress
+        class="connectivity-rule-grid-import-progress"
+        nzStatus="active"
+        [nzPercent]="Math.round((p.done / p.total) * 100)"
+        [nzFormat]="format"
+      />
+    } @else {
+      <nz-tag>{{ state.rows().length }} rows</nz-tag>
+      <nz-tag [nzColor]="state.dirty() ? 'warning' : 'default'">{{
+        state.saving() ? 'Saving…' : state.dirty() ? 'Unsaved changes' : 'Saved'
+      }}</nz-tag>
+    }
+  </div>
+
+  <nz-table
+    #table
+    nzSize="small"
+    class="connectivity-rule-grid-table"
+    [nzData]="state.rows()"
+    [nzShowPagination]="false"
+    [nzFrontPagination]="false"
+    [nzLoading]="state.loading()"
+    [nzScroll]="{ x: scrollX, y: 'calc(100vh - 420px)' }"
+  >
+    <thead>
+      <tr>
+        <th nzWidth="44px" nzLeft></th>
+        <th nzWidth="76px" nzLeft></th>
+        @for (column of columns; track column.key) {
+          <th [nzWidth]="width(column.key)">
+            <div style="display: flex; flex-direction: column">
+              <span
+                >{{ column.label }}
+                @if (column.mandatory) {
+                  <span class="ant-typography ant-typography-danger" title="mandatory"> *</span>
+                }
+              </span>
+              @if (column.hint) {
+                <span
+                  class="ant-typography ant-typography-secondary"
+                  style="font-weight: 400; font-size: 11px"
+                  >{{ column.hint }}</span
+                >
+              }
+            </div>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="reorder($event)">
+      @for (row of table.data; track row.id) {
+        <tr cdkDrag [cdkDragData]="row">
+          <td nzLeft>
+            <span cdkDragHandle style="cursor: grab" aria-label="Drag to reorder"
+              ><nz-icon nzType="holder"
+            /></span>
+          </td>
+          <td nzLeft>
+            <span style="display: inline-flex; gap: 2px">
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                type="button"
+                aria-label="Edit rule"
+                (click)="openEdit(row)"
+              >
+                <nz-icon nzType="edit" />
+              </button>
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                nzDanger
+                type="button"
+                aria-label="Delete rule"
+                [disabled]="state.rows().length === 1"
+                (click)="state.remove(row.id)"
+              >
+                <nz-icon nzType="delete" />
+              </button>
+            </span>
+          </td>
+          @for (column of columns; track column.key) {
+            <td>
+              @if (row[column.key]; as value) {
+                <span class="connectivity-rule-grid-cell" [title]="value">{{ value }}</span>
+              } @else {
+                <span class="ant-typography ant-typography-secondary">—</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+
+  @if (editor(); as e) {
+    <nz-modal
+      [nzVisible]="true"
+      [nzTitle]="e.mode === 'add' ? 'Add connectivity rule' : 'Edit connectivity rule'"
+      nzOkText="Save"
+      [nzContent]="form"
+      (nzOnOk)="saveRow()"
+      (nzOnCancel)="editor.set(null)"
+    />
+    <ng-template #form>
+      <form ngNoForm nz-form nzLayout="vertical">
+        @for (column of columns; track column.key) {
+          <nz-form-item>
+            <nz-form-label [nzRequired]="column.mandatory">{{
+              column.hint ? column.label + ' (' + column.hint + ')' : column.label
+            }}</nz-form-label>
+            <nz-form-control
+              [nzErrorTip]="column.label + ' is required'"
+              [nzValidateStatus]="invalid(column) ? 'error' : ''"
+            >
+              <input
+                nz-input
+                [name]="column.key"
+                [attr.aria-label]="column.label"
+                [placeholder]="column.mandatory ? 'required' : ''"
+                [ngModel]="e.row[column.key]"
+                (ngModelChange)="setField(column.key, $event)"
+              />
+            </nz-form-control>
+          </nz-form-item>
+        }
+      </form>
+    </ng-template>
+  }
+</div>

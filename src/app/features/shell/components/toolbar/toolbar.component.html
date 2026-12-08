@@ -1,0 +1,61 @@
+<div class="toolbar" style="display: flex; align-items: center; gap: 8px">
+  <div style="display: inline-flex; gap: 4px">
+    <button nz-button nzSize="small" type="button" (click)="router.navigateByUrl('/open')">
+      <nz-icon nzType="folder-open" nzTheme="outline" /><span>Open</span>
+    </button>
+    <button nz-button nzSize="small" type="button" (click)="commands.run('file.save-database')">
+      <nz-icon nzType="save" nzTheme="outline" /><span>Save</span>
+    </button>
+  </div>
+
+  <nz-divider nzType="vertical" />
+
+  <div style="display: inline-flex; gap: 4px">
+    <button
+      nz-button
+      nzSize="small"
+      nzType="primary"
+      type="button"
+      [nzLoading]="starting()"
+      (click)="onRun()"
+    >
+      <nz-icon nzType="caret-right" nzTheme="fill" /><span>Run</span>
+    </button>
+    <button nz-button nzSize="small" nzDanger type="button" [nzLoading]="stopping()" (click)="onStop()">
+      <nz-icon nzType="poweroff" nzTheme="outline" /><span>Stop</span>
+    </button>
+  </div>
+
+  <nz-divider nzType="vertical" />
+
+  <div class="toolbar-parameters" style="display: inline-flex; gap: 6px">
+    <nz-input-number
+      nz-tooltip
+      nzTooltipTitle="Bounded Proof depth — set_depth in run/run.tcl"
+      nzSize="small"
+      class="toolbar-number"
+      [nzMin]="1"
+      [nzMax]="10000"
+      [nzPrefix]="'Depth'"
+      [ngModel]="depth()"
+      (ngModelChange)="commitDepth($event)"
+    />
+  </div>
+
+  @if (shell.appTabsVisible()) {
+    <app-app-tabs />
+  }
+
+  <div class="toolbar-spacer"></div>
+
+  <button
+    nz-button
+    nzSize="small"
+    nzType="primary"
+    nzGhost
+    type="button"
+    (click)="shell.commandsVisible.set(true)"
+  >
+    <nz-icon nzType="thunderbolt" nzTheme="outline" /><span>Commands</span>
+  </button>
+</div>

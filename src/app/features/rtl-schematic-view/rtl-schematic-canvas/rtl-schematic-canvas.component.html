@@ -1,0 +1,225 @@
+<div class="canvas-tools">
+  <button aria-label="Zoom in" (click)="zoom(1.25)">+</button
+  ><button aria-label="Zoom out" (click)="zoom(0.8)">−</button><button (click)="fit()">Fit diagram</button
+  ><span>{{ (scale() * 100).toFixed(0) }}%</span><span class="spacer"></span
+  ><span>Drag to pan · Scroll to zoom · Click instance to expand</span>
+</div>
+<svg
+  #viewport
+  class="viewport"
+  aria-label="RTL schematic"
+  tabindex="0"
+  (click)="backgroundClick()"
+  (wheel)="wheel($event)"
+  (pointerdown)="down($event)"
+  (pointermove)="move($event)"
+  (pointerup)="up($event)"
+  (pointercancel)="up($event)"
+  (keydown)="key($event)"
+>
+  <g [attr.transform]="transform()">
+    <ng-container
+      *ngTemplateOutlet="
+        diagram;
+        context: { $implicit: layout(), parent: '', module: state.logic()?.module ?? '' }
+      "
+    />
+  </g>
+  <ng-template #diagram let-graph let-parent="parent" let-module="module">
+    @for (edge of graph.edges; track edge.id) {
+      <path
+        class="wire"
+        [class.highlight]="state.highlighted(parent, edge.id, edge.net)"
+        [attr.d]="edge.path"
+      >
+        <title>{{ edge.net || edge.id }}</title>
+      </path>
+    }
+    @for (node of graph.nodes; track node.id) {
+      @let path = parent ? parent + '/' + node.id : node.id;
+      @let view = state.views().get(path);
+      @let box = body(node.width, node.pins);
+      <g
+        class="node"
+        [class.selected]="state.selected()?.path === path"
+        [attr.data-path]="path"
+        [attr.transform]="'translate(' + node.x + ',' + node.y + ')'"
+        (contextmenu)="menu($event, path, node, module)"
+      >
+        <title>{{ node.detail }}</title>
+        @if (node.kind === 'port') {
+          <rect
+            class="port-hit"
+            [attr.width]="node.width"
+            [attr.height]="node.height"
+            (click)="click($event, path, node, module, parent)"
+          />
+          <line
+            class="port-stub"
+            [class.highlight]="state.highlights().includes(node.label)"
+            x1="0"
+            [attr.x2]="node.width"
+            [attr.y1]="node.height / 2"
+            [attr.y2]="node.height / 2"
+          />
+          <text
+            [attr.x]="node.direction === 'input' ? 0 : node.width"
+            [attr.y]="node.height / 2 - 7"
+            [attr.text-anchor]="node.direction === 'input' ? 'start' : 'end'"
+          >
+            {{ node.label }}
+          </text>
+        } @else if (view?.graph; as nested) {
+          @let card = frame(node);
+          <rect
+            class="card-border"
+            [attr.x]="box.x"
+            [attr.width]="box.width"
+            [attr.height]="node.height"
+            rx="4"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Collapse ' + node.label"
+            (click)="$event.stopPropagation(); state.collapse(path)"
+            (keydown.enter)="state.collapse(path)"
+          />
+          <text class="instance-title" [attr.x]="box.x + 12" y="22">{{ node.label }}</text>
+          <text class="detail-label" [attr.x]="box.x + 12" y="35">{{ node.detail }}</text>
+          <rect
+            class="nested-panel"
+            [attr.x]="card.panelX"
+            [attr.y]="card.panelY"
+            [attr.width]="card.panelWidth"
+            [attr.height]="card.panelHeight"
+            rx="4"
+            (click)="click($event, path, node, module, parent)"
+          />
+          <path class="boundary" [attr.d]="boundary(node, nested)" />
+          <g [attr.transform]="'translate(' + card.originX + ',' + card.originY + ')'">
+            <ng-container
+              *ngTemplateOutlet="
+                diagram;
+                context: { $implicit: nested, parent: path, module: view?.logic?.module ?? node.label }
+              "
+            />
+          </g>
+        } @else {
+          <g
+            class="node-body"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="(node.symbol === 'instance' ? 'Expand ' : 'Select ') + node.label"
+            (click)="click($event, path, node, module, parent)"
+            (keydown.enter)="click($event, path, node, module, parent)"
+          >
+            @if (shape(node); as gate) {
+              <path [attr.d]="gate.path" />
+              @if (gate.extraStroke) {
+                <path class="gate-extra" [attr.d]="gate.extraStroke" />
+              }
+              @if (gate.bubble; as bubble) {
+                <circle [attr.cx]="bubble.cx" [attr.cy]="bubble.cy" [attr.r]="bubble.r" />
+              }
+            } @else if (node.symbol === 'mux') {
+              <path [attr.d]="mux(node)" />
+            } @else {
+              <rect [attr.x]="box.x" [attr.width]="box.width" [attr.height]="node.height" rx="4" />
+            }
+            @if (node.symbol !== 'gate') {
+              <text
+                [attr.x]="node.symbol === 'instance' ? box.x + 12 : box.x + box.width / 2"
+                [attr.text-anchor]="node.symbol === 'instance' ? 'start' : 'middle'"
+                y="22"
+              >
+                {{ node.label }}
+              </text>
+              <text class="detail-label" [attr.x]="box.x + 12" y="38">
+                {{ node.symbol === 'instance' ? node.detail : node.cellName }}
+              </text>
+            }
+          </g>
+          @if (view?.loading) {
+            <text class="pending" [attr.x]="box.x + 12" [attr.y]="node.height - 8">Expanding…</text>
+          }
+          @if (view?.error) {
+            <g
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="'Retry ' + node.label"
+              (click)="$event.stopPropagation(); state.retry(path, node, module)"
+              (keydown.enter)="state.retry(path, node, module)"
+            >
+              <title>{{ view?.error }}</title>
+              <text class="failure" [attr.x]="box.x + 12" [attr.y]="node.height - 8">Failed · Retry</text>
+            </g>
+          }
+        }
+        @for (pin of node.pins; track pin.id) {
+          <g
+            class="pin"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'Trace ' + node.label + '.' + pin.name"
+            (click)="$event.stopPropagation(); state.togglePin(parent, pin.id)"
+            (keydown.enter)="$event.stopPropagation(); state.togglePin(parent, pin.id)"
+          >
+            <circle
+              [attr.cx]="pin.x"
+              [attr.cy]="pin.y"
+              r="3"
+              [class.highlight]="state.highlights().includes(pin.net)"
+            />
+            <circle class="pin-hit" [attr.cx]="pin.x" [attr.cy]="pin.y" r="8" />
+            <text
+              [attr.x]="pin.x + (pin.side === 'left' ? 6 : -6)"
+              [attr.y]="pin.y - 5"
+              [attr.text-anchor]="pin.side === 'left' ? 'start' : 'end'"
+            >
+              {{ pin.name }}
+            </text>
+          </g>
+        }
+      </g>
+    }
+  </ng-template>
+</svg>
+@if (context(); as menu) {
+  <div
+    class="context-menu"
+    role="menu"
+    [style.left.px]="menu.x"
+    [style.top.px]="menu.y"
+    (click)="$event.stopPropagation()"
+  >
+    @if (menu.node.symbol === 'instance') {
+      @if (state.views().has(menu.path)) {
+        <button role="menuitem" (click)="state.collapse(menu.path); context.set(null)">
+          Collapse instance
+        </button>
+      } @else {
+        <button role="menuitem" (click)="state.expand(menu.path, menu.node, menu.module); context.set(null)">
+          Expand instance
+        </button>
+      }
+    }
+    <button
+      role="menuitem"
+      [disabled]="!menu.node.source"
+      (click)="source.emit(menu.node); context.set(null)"
+    >
+      Go to source
+    </button>
+    <button role="menuitem" (click)="focusPath(menu.path); context.set(null)">Focus block</button>
+  </div>
+}
+@if (state.selected(); as selection) {
+  <aside class="selection-details" aria-label="Selected schematic cell">
+    <strong>{{ selection.node.label }}</strong
+    ><span>{{ selection.node.cellType || selection.node.moduleType }}</span>
+    <p>{{ selection.node.statement || selection.node.detail }}</p>
+    @if (selection.node.source; as location) {
+      <button (click)="source.emit(selection.node)">{{ location.path }}:{{ location.line }}</button>
+    }
+    <button (click)="state.selected.set(null)">Clear selection</button>
+  </aside>
+}

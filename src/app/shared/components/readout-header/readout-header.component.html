@@ -1,0 +1,37 @@
+<div class="readout">
+  <div
+    class="ant-flex"
+    style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap"
+  >
+    <div class="readout-identity">
+      @if (eyebrow()) {
+        <span class="ant-typography readout-eyebrow">{{ eyebrow() }}</span>
+      }
+      <h4 class="ant-typography readout-title">
+        @if (appBadge()) {
+          <span class="readout-app-badge">{{ appBadge() }}</span>
+        }
+        {{ title() }}
+        @if (context()) {
+          <span class="readout-context">{{ context() }}</span>
+        }
+      </h4>
+    </div>
+
+    <div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <ng-content select="[readoutActions]" />
+      </div>
+      @if (metrics().length > 0) {
+        <div class="readout-metrics" style="display: flex; align-items: flex-end">
+          @for (metric of metrics(); track metric.key) {
+            <div class="readout-metric readout-metric--{{ metric.tone ?? 'neutral' }}">
+              <nz-statistic [nzValue]="metric.value" [nzValueStyle]="statValueStyle" />
+              <span class="ant-typography readout-metric-label">{{ metric.label }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

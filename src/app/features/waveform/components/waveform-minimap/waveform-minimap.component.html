@@ -1,0 +1,41 @@
+<div
+  class="waveform-minimap"
+  role="slider"
+  tabindex="0"
+  aria-label="Trace overview"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="(left() + right()) / 20"
+  [attr.aria-valuetext]="state.start().toString() + ' to ' + state.end().toString() + ' ticks'"
+  (pointerdown)="down($event)"
+  (pointermove)="move($event)"
+  (pointerup)="up($event)"
+  (pointercancel)="up($event)"
+  (keydown)="key($event)"
+>
+  <svg viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="0" y="0" width="1000" height="24" class="ground" />
+    @for (bookmark of state.bookmarks(); track bookmark.id) {
+      <line
+        [attr.x1]="ratio(bookmark.time)"
+        [attr.x2]="ratio(bookmark.time)"
+        y1="0"
+        y2="24"
+        [attr.stroke]="bookmark.color"
+      />
+    }
+    @for (marker of markers(); track $index) {
+      <line [attr.x1]="marker" [attr.x2]="marker" y1="0" y2="24" class="marker" />
+    }
+    @if (state.cursor() !== null) {
+      <line
+        [attr.x1]="ratio(state.cursor()!)"
+        [attr.x2]="ratio(state.cursor()!)"
+        y1="0"
+        y2="24"
+        class="cursor"
+      />
+    }
+    <rect [attr.x]="left()" y="1" [attr.width]="windowWidth()" height="22" class="window" />
+  </svg>
+</div>

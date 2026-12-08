@@ -1,0 +1,11 @@
+:host {
+  display: contents;
+}
+
+.project-picker-card-path {
+  display: block;
+}
+
+.open-project-list > nz-card + nz-card {
+  margin-top: 8px;
+}

@@ -1,0 +1,61 @@
+<div class="explorer-screen" [class.explorer-fullscreen]="fullscreen()">
+  <app-screen-container [padded]="false">
+    @if (files.error(); as error) {
+      <nz-alert nzType="error" nzShowIcon [nzMessage]="error.message" />
+    }
+    @if (actionError()) {
+      <nz-alert
+        nzType="error"
+        nzShowIcon
+        nzCloseable
+        [nzMessage]="actionError()"
+        (nzOnClose)="actionError.set('')"
+      />
+    }
+    <nz-splitter class="explorer-splitter">
+      <nz-splitter-panel [nzDefaultSize]="280" [nzMin]="200" [nzMax]="520">
+        <app-panel
+          title="Project"
+          [subtitle]="workspace.project()?.name ?? 'directory'"
+          [fill]="true"
+          [flush]="true"
+        >
+          <app-workspace-file-tree
+            [selectedPath]="editor.active()?.path ?? null"
+            (nodeSelected)="selectedNode.set($event)"
+            (fileSelected)="open($event)"
+            (directorySelected)="selectDirectory($event)"
+            [canPaste]="clipboard() !== null"
+            (action)="onAction($event)"
+          />
+        </app-panel>
+      </nz-splitter-panel>
+      <nz-splitter-panel>
+        <app-workspace-editor-pane>
+          <button
+            paneActions
+            nz-button
+            nzSize="small"
+            nzType="text"
+            type="button"
+            nz-tooltip
+            [nzTooltipTitle]="fullscreen() ? 'Exit fullscreen' : 'Fullscreen'"
+            [attr.aria-label]="fullscreen() ? 'Exit fullscreen' : 'Fullscreen'"
+            (click)="fullscreen.set(!fullscreen())"
+          >
+            <nz-icon [nzType]="fullscreen() ? 'fullscreen-exit' : 'fullscreen'" />
+          </button>
+        </app-workspace-editor-pane>
+      </nz-splitter-panel>
+    </nz-splitter>
+  </app-screen-container>
+</div>
+<input #uploadInput type="file" multiple hidden (change)="upload($event)" />
+@if (prompt(); as state) {
+  <app-file-name-prompt-modal
+    [state]="state"
+    [confirmLoading]="actionBusy()"
+    (submitted)="submitPrompt($event)"
+    (cancelled)="prompt.set(null)"
+  />
+}

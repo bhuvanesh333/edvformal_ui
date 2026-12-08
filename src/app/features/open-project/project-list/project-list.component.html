@@ -1,0 +1,50 @@
+<div nz-row [nzGutter]="[16, 16]">
+  @for (project of projects(); track project.id) {
+    <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="12" [nzLg]="8" [nzXl]="8" [nzXXl]="6">
+      <nz-card
+        nzSize="small"
+        class="project-picker-card"
+        [nzHoverable]="!busy(project)"
+        (click)="busy(project) ? null : selected.emit(project)"
+      >
+        @if (busy(project)) {
+          <nz-skeleton
+            [nzActive]="true"
+            [nzTitle]="{ width: '60%' }"
+            [nzParagraph]="{ rows: 3, width: ['80%', '50%', '40%'] }"
+          />
+        } @else {
+          <div class="project-picker-card-body" style="display: flex; flex-direction: column">
+            <div class="project-picker-card-header">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <h5 class="ant-typography project-picker-card-title">{{ project.name }}</h5>
+                <button
+                  nz-button
+                  nzType="text"
+                  nzDanger
+                  nzSize="small"
+                  type="button"
+                  [attr.aria-label]="'Delete ' + project.name"
+                  (click)="$event.stopPropagation(); deleteRequested.emit(project)"
+                >
+                  <nz-icon nzType="delete" nzTheme="outline" />
+                </button>
+              </div>
+            </div>
+            @if (project.topModule) {
+              <span class="ant-typography ant-typography-secondary project-picker-card-meta"
+                >top {{ project.topModule }}</span
+              >
+            }
+            <span class="ant-typography ant-typography-secondary project-picker-card-meta">{{
+              formatBytes(project.sizeBytes)
+            }}</span>
+            <span class="ant-typography project-picker-card-meta project-picker-card-time"
+              >updated {{ formatDateTime(project.updatedAt) }}</span
+            >
+          </div>
+        }
+      </nz-card>
+    </div>
+  }
+</div>

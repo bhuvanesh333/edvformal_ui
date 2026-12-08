@@ -1,0 +1,48 @@
+<app-screen-container>
+  <app-readout-header eyebrow="System" title="Admin" />
+
+  <app-panel title="File Explorer">
+    <div style="display: flex; flex-direction: column; gap: 20px">
+      <div
+        class="admin-setting-row"
+        style="display: flex; align-items: center; justify-content: space-between; gap: 16px"
+      >
+        <div>
+          <strong class="ant-typography">Show internal/generated folders</strong><br />
+          <span class="ant-typography ant-typography-secondary"
+            >The run flow's own <code class="ant-typography">work/</code> output, and every path listed below,
+            are hidden by default so the tree shows just the files an operator actually edits. Same toggle as
+            the Explorer toolbar's own button — flipping it here flips it there too.</span
+          >
+        </div>
+        <nz-switch
+          aria-label="Show internal/generated folders"
+          [ngModel]="state.showGenerated()"
+          (ngModelChange)="state.showGenerated.set($event)"
+        />
+      </div>
+
+      <div class="admin-setting-row">
+        <strong class="ant-typography">Hidden paths</strong><br />
+        <span class="ant-typography ant-typography-secondary"
+          >Project-root-relative paths to keep out of the Explorer tree — a folder or a file, e.g.
+          <code class="ant-typography">props/simulator_work</code>. Matched exactly, so this hides only that
+          one entry, never its parent (<code class="ant-typography">props</code> stays visible) or a
+          same-named item elsewhere in the project. Type a path and press Enter to add it, click a tag's
+          <code class="ant-typography">×</code> to remove it — revealed together with the folders above by the
+          same switch.</span
+        >
+        <nz-select
+          nzMode="tags"
+          style="width: 100%; margin-top: 8px"
+          aria-label="Hidden paths"
+          nzPlaceHolder="e.g. props/simulator_work"
+          [nzTokenSeparators]="[',']"
+          nzNotFoundContent=" "
+          [ngModel]="state.hiddenPaths()"
+          (ngModelChange)="state.hiddenPaths.set($event)"
+        />
+      </div>
+    </div>
+  </app-panel>
+</app-screen-container>

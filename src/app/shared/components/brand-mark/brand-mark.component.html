@@ -1,0 +1,17 @@
+<div class="brand-mark">
+  <img
+    class="brand-mark-logo"
+    [src]="logoSrc()"
+    [alt]="config.brandPrefix + config.brandSuffix"
+    [style.width.px]="width()"
+    style="height: auto"
+  />
+  @if (showText()) {
+    <span class="lc-brand"
+      >{{ config.brandPrefix }}<b>{{ config.brandSuffix }}</b></span
+    >
+  }
+  @if (showVersion()) {
+    <span class="ant-typography ant-typography-secondary brand-mark-version">v{{ config.version }}</span>
+  }
+</div>

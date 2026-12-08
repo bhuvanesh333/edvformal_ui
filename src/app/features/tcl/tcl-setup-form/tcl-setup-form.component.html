@@ -1,0 +1,45 @@
+<form ngNoForm nz-form nzLayout="horizontal" class="ant-form-small">
+  <nz-form-item>
+    <nz-form-label
+      [nzSpan]="8"
+      nzRequired
+      nzNoColon
+      nzTooltipTitle="set_workdir — output directory for this run"
+      >Work directory</nz-form-label
+    >
+    <nz-form-control [nzSpan]="16"
+      ><input nz-input nzSize="small" disabled [value]="state.config().workdir"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzRequired nzNoColon nzTooltipTitle="set_project — locked to the open project"
+      >Project name</nz-form-label
+    >
+    <nz-form-control [nzSpan]="16"
+      ><input
+        nz-input
+        nzSize="small"
+        disabled
+        placeholder="(no project open)"
+        [value]="state.config().project"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label
+      [nzSpan]="8"
+      nzRequired
+      nzNoColon
+      nzTooltipTitle="set_appmode — decided by the project's verification app"
+      >App mode</nz-form-label
+    >
+    <nz-form-control [nzSpan]="16"
+      ><nz-tag [nzColor]="state.config().appMode === 'FPV' ? 'blue' : 'purple'">{{
+        state.config().appMode
+      }}</nz-tag></nz-form-control
+    >
+  </nz-form-item>
+  <span class="ant-typography ant-typography-secondary sby-form-note"
+    >Work directory, project name and app mode are locked — every script still starts with clear -all before
+    these commands.</span
+  >
+</form>

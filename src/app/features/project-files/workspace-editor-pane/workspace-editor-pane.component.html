@@ -1,0 +1,92 @@
+<div class="panel panel--fill explorer-preview">
+  @if (documents().length > 0) {
+    <nz-tabs
+      nzSize="small"
+      nzType="editable-card"
+      nzHideAdd
+      class="explorer-tabs"
+      [nzSelectedIndex]="activeIndex()"
+      [nzTabBarExtraContent]="extra"
+      (nzSelectedIndexChange)="select($event)"
+    >
+      @for (doc of documents(); track doc.path) {
+        <nz-tab nzClosable [nzTitle]="title" (nzClose)="close(doc)">
+          <ng-template #title>
+            <span class="explorer-tab-label">
+              {{ name(doc.path) }}
+              @if (doc.content !== doc.savedContent) {
+                <span class="explorer-tab-dirty" aria-label="unsaved"></span>
+              }
+            </span>
+          </ng-template>
+        </nz-tab>
+      }
+    </nz-tabs>
+    <ng-template #extra>
+      <span style="display: inline-flex; gap: 4px">
+        <button
+          nz-button
+          nzSize="small"
+          nzType="text"
+          type="button"
+          nz-tooltip
+          nzTooltipTitle="Save (⌘S)"
+          aria-label="Save"
+          [disabled]="!isDirty()"
+          (click)="saveActive()"
+        >
+          <nz-icon nzType="save" />
+        </button>
+        <ng-container *ngTemplateOutlet="actions" />
+      </span>
+    </ng-template>
+  } @else {
+    <div class="explorer-preview-toolbar" style="display: flex; justify-content: flex-end">
+      <ng-container *ngTemplateOutlet="actions" />
+    </div>
+  }
+  <ng-template #actions><ng-content select="[paneActions]" /></ng-template>
+
+  @if (editor.error(); as error) {
+    <nz-alert nzType="error" nzShowIcon [nzMessage]="error.message" />
+  }
+
+  <div class="explorer-preview-body">
+    @if (active(); as doc) {
+      <div class="explorer-editor-host">
+        <app-code-editor
+          [document]="doc"
+          [minimap]="true"
+          (cursorChanged)="cursor.set($event)"
+          (contentChanged)="change(doc, $event)"
+          (saveRequested)="editor.save(doc.projectId, doc.path)"
+        />
+      </div>
+    } @else {
+      <div class="explorer-editor-empty" style="display: flex; align-items: center; justify-content: center">
+        <nz-empty nzNotFoundImage="simple" nzNotFoundContent="Select a file to read it here" />
+      </div>
+    }
+  </div>
+
+  @if (active(); as doc) {
+    <div class="editor-status" style="display: flex; align-items: center">
+      <span class="ant-typography ant-typography-secondary editor-status-cell"
+        >Ln {{ cursor().line }}, Col {{ cursor().column }}</span
+      >
+      <span class="ant-typography ant-typography-secondary editor-status-cell"
+        >{{ lineCount(doc) }} lines</span
+      >
+      <span class="ant-typography ant-typography-secondary editor-status-cell">UTF-8</span>
+      <span class="ant-typography ant-typography-secondary editor-status-cell">LF</span>
+      <div class="editor-status-spacer"></div>
+      @if (isDirty()) {
+        <span class="ant-typography ant-typography-warning editor-status-cell">unsaved</span>
+      }
+      <span class="ant-typography ant-typography-secondary editor-status-cell">{{ language(doc.path) }}</span>
+      <span class="ant-typography ant-typography-secondary editor-status-cell"
+        >tab {{ preferences.values()['tabSize'] }}</span
+      >
+    </div>
+  }
+</div>

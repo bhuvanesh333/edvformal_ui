@@ -1,0 +1,108 @@
+@if (builder()) {
+  <app-custom-protocol-builder (created)="create($event)" (cancelled)="builder.set(false)" />
+} @else {
+  <div class="protocol-step">
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <strong class="ant-typography">Choose a protocol</strong>
+      <button nz-button nzSize="small" type="button" (click)="builder.set(true)">
+        <nz-icon nzType="build" nzTheme="outline" /><span>Build in app</span>
+      </button>
+      <button nz-button nzSize="small" type="button" (click)="fileInput.click()">
+        <nz-icon nzType="upload" nzTheme="outline" /><span>Import schema</span>
+      </button>
+      <input
+        #fileInput
+        class="protocol-file-input"
+        hidden
+        type="file"
+        accept=".json,application/json"
+        aria-label="Import schema JSON"
+        (change)="import($event)"
+      />
+    </div>
+
+    @if (editing()) {
+      <nz-card nzSize="small" class="protocol-editor" nzTitle="Update protocol schema">
+        <textarea
+          nz-input
+          class="mono protocol-editor-text"
+          aria-label="Protocol schema JSON"
+          spellcheck="false"
+          [nzAutosize]="{ minRows: 12, maxRows: 24 }"
+          [(ngModel)]="json"
+        ></textarea>
+        <div style="display: flex; gap: 8px">
+          <button nz-button nzSize="small" type="button" (click)="editing.set(false)">Cancel</button>
+          <button nz-button nzSize="small" nzType="primary" type="button" (click)="saveJSON()">
+            Save protocol update
+          </button>
+        </div>
+      </nz-card>
+    }
+
+    <div class="protocol-card-grid">
+      @for (choice of state.choices(); track choice.schema.name + '@' + choice.schema.version) {
+        <nz-card nzSize="small" class="protocol-card" [nzTitle]="cardTitle">
+          <ng-template #cardTitle>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+              <strong class="ant-typography">{{ choice.schema.name }}</strong>
+              <nz-tag>v{{ choice.schema.version }}</nz-tag>
+              @if (choice.origin === 'built-in') {
+                <nz-tag nzColor="processing">built in</nz-tag>
+              }
+            </div>
+          </ng-template>
+          @if (choice.schema.description) {
+            <div class="ant-typography ant-typography-secondary">{{ choice.schema.description }}</div>
+          }
+          <div class="protocol-card-meta" style="display: flex; gap: 6px; flex-wrap: wrap">
+            <nz-tag>{{ choice.schema.signals.length }} signals</nz-tag>
+            <nz-tag
+              >{{
+                (choice.schema.parameters?.length ?? 0) + (choice.schema.timing?.length ?? 0)
+              }}
+              settings</nz-tag
+            >
+            <nz-tag>{{ executableRules(choice.schema) }} executable rules</nz-tag>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <button
+              nz-button
+              nzSize="small"
+              nzType="primary"
+              type="button"
+              [attr.aria-label]="'Choose ' + choice.schema.name + ' ' + choice.schema.version"
+              (click)="state.select(choice.schema)"
+            >
+              Select
+            </button>
+            <button nz-button nzSize="small" type="button" (click)="state.exportSchema(choice.schema)">
+              <nz-icon nzType="download" nzTheme="outline" /><span>Download schema</span>
+            </button>
+            @if (choice.origin !== 'built-in') {
+              <button nz-button nzSize="small" type="button" (click)="state.persistSchema(choice.schema)">
+                Save to library
+              </button>
+              <button nz-button nzSize="small" type="button" (click)="edit(choice.schema)">
+                <nz-icon nzType="edit" nzTheme="outline" /><span>Update</span>
+              </button>
+              <button
+                nz-button
+                nzSize="small"
+                nzDanger
+                type="button"
+                nz-popconfirm
+                nzPopconfirmTitle="Delete this protocol?"
+                nzOkText="Delete"
+                [nzOkDanger]="true"
+                (nzOnConfirm)="state.removeSchema(choice.schema)"
+              >
+                <nz-icon nzType="delete" nzTheme="outline" /><span>Delete</span>
+              </button>
+            }
+          </div>
+        </nz-card>
+      }
+    </div>
+  </div>
+}

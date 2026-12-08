@@ -1,0 +1,164 @@
+<div class="waveform-panel">
+  <nz-collapse nzSize="small" class="waveform-inspector-accordion">
+    <nz-collapse-panel
+      [nzHeader]="'Markers' + (markerRows().length ? ' (' + markerRows().length + ')' : '')"
+      [nzActive]="open().includes('markers')"
+      (nzActiveChange)="toggle('markers', $event)"
+    >
+      <div class="waveform-panel-body">
+        <div class="waveform-panel-toolbar">
+          <span class="ant-typography ant-typography-secondary"
+            >Double-click the wave to place A, then B.</span
+          >
+          <button nz-button nzSize="small" [disabled]="markerRows().length === 0" (click)="clearMarkers()">
+            Clear
+          </button>
+        </div>
+        @if (markerRows().length === 0) {
+          <nz-empty nzNotFoundContent="No markers placed" [nzNotFoundImage]="'simple'" />
+        } @else {
+          <nz-table #markers nzSize="small" [nzData]="markerRows()" [nzShowPagination]="false">
+            <thead>
+              <tr>
+                <th nzWidth="44px">#</th>
+                <th>A</th>
+                <th>B</th>
+                <th>Δ</th>
+                <th>Frequency</th>
+                <th nzWidth="40px"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pair of markers.data; track pair.index) {
+                <tr>
+                  <td>
+                    <strong class="ant-typography">{{ pair.index }}</strong>
+                  </td>
+                  <td class="mono">
+                    <button
+                      nz-button
+                      nzType="link"
+                      nzSize="small"
+                      class="inspector-time-link"
+                      (click)="jump(pair.a)"
+                    >
+                      {{ pair.aLabel }}
+                    </button>
+                  </td>
+                  <td class="mono">{{ pair.bLabel }}</td>
+                  <td class="mono">{{ pair.delta }}</td>
+                  <td class="mono">{{ pair.frequency }}</td>
+                  <td>
+                    <button
+                      nz-button
+                      nzType="text"
+                      nzSize="small"
+                      nzDanger
+                      [attr.aria-label]="'Delete marker pair ' + pair.index"
+                      (click)="removeMarker(pair.index)"
+                    >
+                      <span nz-icon nzType="delete"></span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        }
+      </div>
+    </nz-collapse-panel>
+
+    <nz-collapse-panel
+      [nzHeader]="'Bookmarks' + (state.bookmarks().length ? ' (' + state.bookmarks().length + ')' : '')"
+      [nzActive]="open().includes('bookmarks')"
+      (nzActiveChange)="toggle('bookmarks', $event)"
+    >
+      <div class="waveform-panel-body">
+        <div class="waveform-panel-toolbar">
+          <button
+            nz-button
+            nzSize="small"
+            nzType="primary"
+            [disabled]="state.cursor() === null"
+            (click)="addBookmark()"
+          >
+            <span nz-icon nzType="plus"></span>Bookmark cursor
+          </button>
+          <span class="ant-typography ant-typography-secondary">{{
+            state.cursor() === null ? 'Click the wave to set the cursor.' : 'Saved with this dump.'
+          }}</span>
+        </div>
+        @if (error()) {
+          <p role="alert" class="ant-typography ant-typography-danger">{{ error() }}</p>
+        }
+        @for (bookmark of state.bookmarks(); track bookmark.id) {
+          <div class="bookmark-row">
+            <nz-color-picker
+              nzSize="small"
+              nzDisabledAlpha
+              [nzValue]="bookmark.color"
+              (nzOnChange)="state.updateBookmark(bookmark.id, { color: $event.color.toHexString() })"
+            />
+            <input
+              nz-input
+              nzSize="small"
+              class="bookmark-label"
+              placeholder="label"
+              aria-label="Bookmark label"
+              [ngModel]="bookmark.label"
+              (ngModelChange)="state.updateBookmark(bookmark.id, { label: $event })"
+            />
+            <button
+              nz-button
+              nzType="link"
+              nzSize="small"
+              class="mono inspector-time-link"
+              aria-label="Go to bookmark"
+              (click)="jump(bookmark.time)"
+            >
+              {{ label(bookmark.time) }}
+            </button>
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              nzDanger
+              [attr.aria-label]="'Delete bookmark ' + bookmark.label"
+              (click)="state.removeBookmark(bookmark.id)"
+            >
+              <span nz-icon nzType="delete"></span>
+            </button>
+          </div>
+        } @empty {
+          <nz-empty nzNotFoundContent="No bookmarks" [nzNotFoundImage]="'simple'" />
+        }
+      </div>
+    </nz-collapse-panel>
+
+    <nz-collapse-panel
+      [nzHeader]="'Compare' + (comparison.rules().length ? ' (' + comparison.rules().length + ')' : '')"
+      [nzActive]="open().includes('comparison')"
+      (nzActiveChange)="toggle('comparison', $event)"
+    >
+      <app-comparison-panel />
+    </nz-collapse-panel>
+
+    <nz-collapse-panel
+      [nzHeader]="protocol.mapping() ? 'Protocol · ' + protocol.mapping()!.protocol.name : 'Protocol'"
+      [nzActive]="open().includes('protocol')"
+      (nzActiveChange)="toggle('protocol', $event)"
+    >
+      <app-protocol-panel />
+    </nz-collapse-panel>
+
+    <nz-collapse-panel
+      [nzHeader]="
+        'Snapshots' + (snapshots.snapshots().length ? ' (' + snapshots.snapshots().length + ')' : '')
+      "
+      [nzActive]="open().includes('snapshots')"
+      (nzActiveChange)="toggle('snapshots', $event)"
+    >
+      <app-snapshot-panel [canCapture]="canCapture()" (capture)="capture.emit()" />
+    </nz-collapse-panel>
+  </nz-collapse>
+</div>

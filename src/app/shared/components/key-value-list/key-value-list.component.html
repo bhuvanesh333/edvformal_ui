@@ -1,0 +1,19 @@
+<nz-descriptions
+  nzSize="small"
+  class="kv-list"
+  [nzColumn]="columns()"
+  [nzBordered]="bordered()"
+  [nzColon]="false"
+>
+  @for (entry of entries(); track entry.key) {
+    <nz-descriptions-item [nzTitle]="entry.label" [nzSpan]="entry.span ?? 1">
+      @if (entry.content) {
+        <ng-container *ngTemplateOutlet="entry.content" />
+      } @else if (entry.tone) {
+        <span class="ant-typography" [class]="'ant-typography-' + entry.tone">{{ entry.value }}</span>
+      } @else {
+        {{ entry.value }}
+      }
+    </nz-descriptions-item>
+  }
+</nz-descriptions>

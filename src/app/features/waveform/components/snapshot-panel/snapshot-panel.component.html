@@ -1,0 +1,90 @@
+<div class="waveform-panel-body">
+  <div class="waveform-panel-toolbar">
+    <button nz-button nzSize="small" nzType="primary" [disabled]="!canCapture()" (click)="capture.emit()">
+      <span nz-icon nzType="camera"></span>Capture view
+    </button>
+    <span class="ant-typography ant-typography-secondary"
+      >Stores the image plus the viewport and markers.</span
+    >
+  </div>
+  @if (state.error()) {
+    <p class="ant-typography ant-typography-danger" role="alert">{{ state.error() }}</p>
+  }
+  @for (snapshot of state.snapshots(); track snapshot.id) {
+    <div class="snapshot-row">
+      <img [src]="snapshot.imageDataUrl" [alt]="snapshot.name" class="snapshot-thumb" />
+      <div class="snapshot-meta">
+        <input
+          nz-input
+          nzSize="small"
+          nzVariant="borderless"
+          class="snapshot-name"
+          aria-label="Snapshot name"
+          [ngModel]="snapshot.name"
+          (ngModelChange)="state.rename(snapshot.id, $event)"
+        />
+        <span class="ant-typography ant-typography-secondary mono snapshot-detail"
+          >{{ time(snapshot.viewport.start) }} – {{ time(snapshot.viewport.end) }}</span
+        >
+        <span class="ant-typography ant-typography-secondary snapshot-detail"
+          >{{ relative(snapshot.createdAt)
+          }}{{
+            snapshot.markerPairs.length > 0 ? ' · ' + snapshot.markerPairs.length + ' markers' : ''
+          }}</span
+        >
+        @if (snapshot.description) {
+          <span
+            class="ant-typography ant-typography-secondary snapshot-description"
+            [title]="snapshot.description"
+            >{{ snapshot.description }}</span
+          >
+        }
+      </div>
+      <div class="snapshot-actions">
+        <button
+          nz-button
+          nzType="text"
+          nzSize="small"
+          nz-tooltip="Restore the viewport, cursor and markers"
+          aria-label="Restore view"
+          (click)="state.restore(snapshot)"
+        >
+          <span nz-icon nzType="rollback"></span>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          nzSize="small"
+          nz-tooltip="Annotate"
+          aria-label="Annotate"
+          (click)="state.annotating.set(snapshot)"
+        >
+          <span nz-icon nzType="edit"></span>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          nzSize="small"
+          nz-tooltip="Download PNG"
+          aria-label="Download PNG"
+          (click)="state.download(snapshot)"
+        >
+          <span nz-icon nzType="download"></span>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          nzSize="small"
+          nzDanger
+          nz-tooltip="Delete"
+          aria-label="Delete snapshot"
+          (click)="state.remove(snapshot.id)"
+        >
+          <span nz-icon nzType="delete"></span>
+        </button>
+      </div>
+    </div>
+  } @empty {
+    <nz-empty nzNotFoundContent="No snapshots yet" [nzNotFoundImage]="'simple'" />
+  }
+</div>

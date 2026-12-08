@@ -1,0 +1,23 @@
+<nz-card
+  nzSize="small"
+  class="panel"
+  [class.panel--fill]="fill()"
+  [ngStyle]="cardStyle()"
+  [nzTitle]="titleTpl"
+  [nzExtra]="extraTpl"
+  [nzBodyStyle]="bodyStyle()"
+>
+  <ng-content />
+</nz-card>
+<ng-template #titleTpl>
+  <div style="display: flex; align-items: center; gap: 8px">
+    <span class="panel-icon"><ng-content select="[panelIcon]" /></span>
+    <span class="panel-title">{{ title() }}</span>
+    @if (subtitle()) {
+      <span class="ant-typography ant-typography-secondary panel-subtitle">{{ subtitle() }}</span>
+    }
+  </div>
+</ng-template>
+<ng-template #extraTpl>
+  <div style="display: flex; gap: 4px"><ng-content select="[panelExtra]" /></div>
+</ng-template>

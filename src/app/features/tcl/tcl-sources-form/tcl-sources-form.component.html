@@ -1,0 +1,167 @@
+<div style="display: flex; flex-direction: column; gap: 10px; width: 100%">
+  @for (source of state.config().sources; track source.id) {
+    <div class="sby-file-tag" style="display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; gap: 6px; align-items: center">
+        <nz-tag [nzColor]="typeColor[source.type]">{{ source.type }}</nz-tag>
+        <nz-select
+          nzSize="small"
+          style="width: 110px"
+          aria-label="Source format"
+          [ngModel]="source.format"
+          (ngModelChange)="state.source(source.id, { format: $event })"
+          [nzOptions]="formats"
+        />
+        <button
+          nz-button
+          nzSize="small"
+          type="button"
+          (click)="browsing.set({ id: source.id, paths: source.paths, type: source.type, fileList: false })"
+        >
+          <nz-icon nzType="folder-open" />Browse…
+        </button>
+      </div>
+      <textarea
+        nz-input
+        nzSize="small"
+        class="mono"
+        aria-label="Source paths"
+        [nzAutosize]="{ minRows: 1, maxRows: 3 }"
+        placeholder="/path/to/file.sv (space or newline separated), or Browse… the project"
+        [ngModel]="source.paths"
+        (ngModelChange)="state.source(source.id, { paths: $event })"
+      ></textarea>
+      <div style="display: flex; gap: 6px">
+        <input
+          nz-input
+          nzSize="small"
+          class="mono"
+          aria-label="File list"
+          placeholder="-f filelist (e.g. design.f)"
+          [ngModel]="source.fileList"
+          (ngModelChange)="state.source(source.id, { fileList: $event })"
+        />
+        <button
+          nz-button
+          nzSize="small"
+          type="button"
+          (click)="
+            browsing.set({
+              id: source.id,
+              paths: source.fileList,
+              type: 'file list',
+              fileList: true,
+            })
+          "
+        >
+          <nz-icon nzType="folder-open" />Browse…
+        </button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px; flex: 1">
+        @for (row of rows(source); track $index; let i = $index) {
+          <div style="display: flex; gap: 4px">
+            <nz-select
+              nzSize="small"
+              style="width: 110px"
+              [ngModel]="row.type"
+              (ngModelChange)="setRow(source, i, { type: $event })"
+              [nzOptions]="flagOptions"
+            />
+            <input
+              nz-input
+              nzSize="small"
+              class="mono"
+              placeholder="value"
+              [ngModel]="row.value"
+              (ngModelChange)="setRow(source, i, { value: $event })"
+            />
+            <button
+              nz-button
+              nzSize="small"
+              nzType="text"
+              nzDanger
+              type="button"
+              aria-label="Remove flag"
+              (click)="removeRow(source, i)"
+            >
+              <nz-icon nzType="delete" />
+            </button>
+          </div>
+        }
+        <div>
+          <button nz-button nzSize="small" nzType="dashed" type="button" (click)="addRow(source)">
+            <nz-icon nzType="plus" />Add
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+  <nz-divider style="margin: 4px 0" />
+  <span class="ant-typography ant-typography-secondary section-title"
+    >add_files — auxiliary files (one per line)</span
+  >
+  <textarea
+    nz-input
+    nzSize="small"
+    class="mono"
+    aria-label="Additional files"
+    [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+    placeholder="constraints.sdc"
+    [ngModel]="state.config().addFiles"
+    (ngModelChange)="state.field('addFiles', $event)"
+  ></textarea>
+  <nz-divider style="margin: 4px 0" />
+  <span class="ant-typography ant-typography-secondary section-title"
+    >Defines — set_define / unset_define</span
+  >
+  @for (define of state.config().defines; track define.id) {
+    <div style="display: flex; gap: 6px; align-items: center">
+      <input
+        nz-input
+        nzSize="small"
+        class="mono"
+        placeholder="NAME"
+        aria-label="Define name"
+        [ngModel]="define.name"
+        (ngModelChange)="state.changeDefine(define.id, { name: $event })"
+      />
+      <input
+        nz-input
+        nzSize="small"
+        class="mono"
+        placeholder="VALUE (blank = unset_define)"
+        aria-label="Define value"
+        [ngModel]="define.value"
+        (ngModelChange)="state.changeDefine(define.id, { value: $event })"
+      />
+      <button
+        nz-button
+        nzSize="small"
+        nzType="text"
+        nzDanger
+        type="button"
+        aria-label="Remove define"
+        (click)="state.removeDefine(define.id)"
+      >
+        <nz-icon nzType="delete" />
+      </button>
+    </div>
+  }
+  <nz-alert
+    nzType="info"
+    nzShowIcon
+    nzMessage="Design and property sources are taken from this project's design/props files only — Browse… to pick which ones go into each analyze call."
+  />
+</div>
+
+@if (browsing(); as browse) {
+  <app-tcl-source-file-browser-modal
+    [type]="browse.type"
+    [paths]="browse.paths"
+    [multiple]="!browse.fileList"
+    (cancelled)="browsing.set(null)"
+    (confirmed)="
+      state.source(browse.id, browse.fileList ? { fileList: $event[0] || '' } : { paths: $event.join('\n') });
+      browsing.set(null)
+    "
+  />
+}

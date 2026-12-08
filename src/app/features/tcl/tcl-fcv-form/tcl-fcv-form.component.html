@@ -1,0 +1,83 @@
+<form ngNoForm nz-form nzLayout="horizontal">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzRequired nzTooltipTitle="set_fcv_mode">FCV mode</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><nz-radio-group [ngModel]="state.config().fcvMode" (ngModelChange)="state.field('fcvMode', $event)">
+        <label nz-radio-button nzValue="check">Check</label>
+        <label nz-radio-button nzValue="extraction">Extraction</label>
+      </nz-radio-group></nz-form-control
+    >
+  </nz-form-item>
+  @if (state.config().fcvMode === 'extraction') {
+    <nz-form-item>
+      <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_fcv_mode extraction [-extract_only]"
+        >Extraction type</nz-form-label
+      >
+      <nz-form-control [nzSpan]="16"
+        ><nz-radio-group
+          [ngModel]="state.config().extractOnly"
+          (ngModelChange)="state.field('extractOnly', $event)"
+        >
+          <label nz-radio-button [nzValue]="false">extract_check</label>
+          <label nz-radio-button [nzValue]="true">extract_only</label>
+        </nz-radio-group></nz-form-control
+      >
+    </nz-form-item>
+  }
+  <nz-form-item>
+    <nz-form-label
+      [nzSpan]="8"
+      nzNoColon
+      [nzRequired]="state.config().fcvMode === 'check'"
+      nzTooltipTitle="set_connectivity_file"
+      >Connectivity file</nz-form-label
+    >
+    <nz-form-control [nzSpan]="16">
+      <div style="display: flex; gap: 6px">
+        <input
+          nz-input
+          nzSize="small"
+          aria-label="Connectivity file"
+          [ngModel]="state.config().connectivityFile"
+          (ngModelChange)="state.field('connectivityFile', $event)"
+        />
+        <button nz-button nzSize="small" type="button" (click)="browsing.set(true)">
+          <nz-icon nzType="folder-open" />Browse…
+        </button>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_version">Version</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><input
+        nz-input
+        nzSize="small"
+        placeholder=""
+        aria-label="Version"
+        [ngModel]="state.config().version"
+        (ngModelChange)="state.field('version', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzNoColon nzTooltipTitle="set_rtl_name">RTL name</nz-form-label>
+    <nz-form-control [nzSpan]="16"
+      ><input
+        nz-input
+        nzSize="small"
+        placeholder=""
+        aria-label="RTL name"
+        [ngModel]="state.config().rtlName"
+        (ngModelChange)="state.field('rtlName', $event)"
+    /></nz-form-control>
+  </nz-form-item>
+  @if (browsing()) {
+    <app-tcl-source-file-browser-modal
+      type="connectivity"
+      [paths]="state.config().connectivityFile"
+      [multiple]="false"
+      (cancelled)="browsing.set(false)"
+      (confirmed)="state.field('connectivityFile', $event[0] || ''); browsing.set(false)"
+    />
+  }
+</form>

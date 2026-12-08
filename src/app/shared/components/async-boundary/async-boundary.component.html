@@ -1,0 +1,14 @@
+@if (isLoading() || transportRetrying()) {
+  <div class="async-boundary-skeleton">
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: skeletonRows() }" />
+  </div>
+} @else if (error()) {
+  <app-error-state
+    [error]="error()"
+    [context]="context()"
+    [retryable]="retryable()"
+    (retryRequested)="retry.emit()"
+  />
+} @else {
+  <ng-content />
+}

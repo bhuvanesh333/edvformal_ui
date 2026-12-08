@@ -1,0 +1,178 @@
+<div class="workspace-file-tree">
+  <div class="workspace-file-tree-toolbar" style="display: flex; align-items: center; gap: 4px">
+    <nz-badge
+      nz-tooltip
+      [nzTooltipTitle]="watchStatus().tip"
+      [nzStatus]="watchStatus().badge"
+      [nzText]="watchText"
+    />
+    <ng-template #watchText
+      ><span class="ant-typography ant-typography-secondary">{{ watchStatus().label }}</span></ng-template
+    >
+    <div style="flex: 1"></div>
+    <button
+      nz-button
+      nzSize="small"
+      nzType="text"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="New file"
+      aria-label="New file"
+      (click)="action.emit({ action: 'new-file', node: null })"
+    >
+      <nz-icon nzType="file-add" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      nzType="text"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="New folder"
+      aria-label="New folder"
+      (click)="action.emit({ action: 'new-folder', node: null })"
+    >
+      <nz-icon nzType="folder-add" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      nzType="text"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Import files…"
+      aria-label="Import files"
+      (click)="action.emit({ action: 'import', node: null })"
+    >
+      <nz-icon nzType="upload" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      nzType="text"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Paste"
+      aria-label="Paste"
+      [disabled]="!canPaste()"
+      (click)="action.emit({ action: 'paste', node: null })"
+    >
+      <nz-icon nzType="snippets" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      [nzType]="preferences.showGenerated() ? 'default' : 'text'"
+      type="button"
+      nz-tooltip
+      [nzTooltipTitle]="internalFoldersLabel()"
+      [attr.aria-label]="internalFoldersLabel()"
+      (click)="preferences.showGenerated.set(!preferences.showGenerated())"
+    >
+      <nz-icon [nzType]="preferences.showGenerated() ? 'folder-open' : 'folder'" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      nzType="text"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Refetch the listing"
+      aria-label="Refresh"
+      (click)="action.emit({ action: 'refresh', node: null })"
+    >
+      <nz-icon nzType="reload" />
+    </button>
+  </div>
+
+  @if (state.error(); as error) {
+    <nz-alert nzType="error" nzShowIcon nzBanner [nzMessage]="error.message" />
+  }
+
+  @if (rows().length === 0 && !state.pending()) {
+    <nz-empty nzNotFoundImage="simple" nzNotFoundContent="This project directory is empty" />
+  } @else {
+    <div
+      class="ant-tree ant-tree-directory ant-tree-show-line workspace-file-tree-body"
+      role="tree"
+      aria-label="Project files"
+    >
+      <div class="ant-tree-list">
+        @for (row of rows(); track row.node.path) {
+          <div
+            class="ant-tree-treenode"
+            [class.ant-tree-treenode-selected]="selectedPath() === row.node.path"
+            [class.ant-tree-treenode-switcher-open]="row.node.isDirectory && expanded().has(row.node.path)"
+            [class.ant-tree-treenode-switcher-close]="row.node.isDirectory && !expanded().has(row.node.path)"
+            role="treeitem"
+            [attr.aria-level]="row.level + 1"
+            [attr.aria-expanded]="row.node.isDirectory ? expanded().has(row.node.path) : null"
+            [attr.aria-label]="row.node.name"
+            tabindex="0"
+            (click)="toggle(row.node)"
+            (keydown.enter)="toggle(row.node)"
+            (contextmenu)="openMenu($event, row.node, menu)"
+          >
+            <span aria-hidden="true">
+              @for (i of indent(row.level); track i) {
+                <span class="ant-tree-indent-unit"></span>
+              }
+            </span>
+            <span
+              class="ant-tree-switcher"
+              [class.ant-tree-switcher_open]="row.node.isDirectory && expanded().has(row.node.path)"
+              [class.ant-tree-switcher_close]="row.node.isDirectory && !expanded().has(row.node.path)"
+              [class.ant-tree-switcher-noop]="!row.node.isDirectory"
+            >
+              @if (row.node.isDirectory) {
+                <nz-icon nzType="down" class="ant-tree-switcher-icon" style="font-size: 10px" />
+              }
+            </span>
+            <span
+              class="ant-tree-node-content-wrapper"
+              [class.ant-tree-node-selected]="selectedPath() === row.node.path"
+            >
+              <span class="ant-tree-iconEle">
+                <nz-icon [nzType]="iconFor(row.node).type" [style.color]="iconFor(row.node).color" />
+              </span>
+              <span class="ant-tree-title">{{ row.node.name }}</span>
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @if (state.pending()) {
+    <span class="ant-typography ant-typography-secondary" style="padding: 8px 12px">Loading…</span>
+  }
+</div>
+
+<nz-dropdown-menu #menu="nzDropdownMenu">
+  <ul nz-menu>
+    @if (menuNode(); as node) {
+      @if (node.isDirectory) {
+        <li nz-menu-item (click)="emit('new-file')"><nz-icon nzType="file-add" /> New file</li>
+        <li nz-menu-item (click)="emit('new-folder')"><nz-icon nzType="folder-add" /> New folder</li>
+        <li nz-menu-item (click)="emit('import')"><nz-icon nzType="upload" /> Import files…</li>
+        <li nz-menu-divider></li>
+      }
+      <li nz-menu-item (click)="emit('rename')"><nz-icon nzType="edit" /> Rename</li>
+      <li nz-menu-item (click)="emit('cut')"><nz-icon nzType="scissor" /> Cut</li>
+      <li nz-menu-item (click)="emit('copy')"><nz-icon nzType="copy" /> Copy</li>
+      @if (node.isDirectory) {
+        <li nz-menu-item [nzDisabled]="!canPaste()" (click)="canPaste() && emit('paste')">
+          <nz-icon nzType="snippets" /> Paste
+        </li>
+      }
+      <li nz-menu-divider></li>
+      <li
+        nz-menu-item
+        nzDanger
+        [nzDisabled]="isProtected(node.path)"
+        (click)="!isProtected(node.path) && emit('delete')"
+      >
+        <nz-icon nzType="delete" /> Delete
+      </li>
+    }
+  </ul>
+</nz-dropdown-menu>

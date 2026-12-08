@@ -1,0 +1,149 @@
+<aside
+  class="assistant-panel"
+  [class]="'assistant-panel assistant-panel--' + mode()"
+  aria-label="Assistant"
+  [style.width.px]="mode() === 'docked' ? width() : null"
+>
+  @if (mode() === 'docked') {
+    <div
+      class="assistant-resize-handle"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize assistant panel"
+      (pointerdown)="startResize($event)"
+    ></div>
+  }
+  <div class="assistant-header" style="display: flex; align-items: center; justify-content: space-between">
+    <div class="assistant-heading">
+      <h5 class="ant-typography assistant-title"><nz-icon nzType="robot" /> Assistant</h5>
+      @if (mode() !== 'minimized') {
+        <span
+          class="ant-typography ant-typography-secondary assistant-project"
+          [title]="project()?.path ?? ''"
+        >
+          {{ project()?.name ?? 'No project selected' }}
+        </span>
+      }
+    </div>
+    <div class="assistant-actions">
+      @if (mode() !== 'minimized') {
+        <button
+          nz-button
+          nzType="text"
+          class="assistant-action-btn"
+          type="button"
+          nz-tooltip
+          nzTooltipTitle="Clear conversation"
+          aria-label="New chat"
+          [disabled]="state.streaming() || state.messages().length === 0"
+          (click)="state.reset()"
+        >
+          <nz-icon nzType="clear" />
+        </button>
+      }
+      <button
+        nz-button
+        nzType="text"
+        class="assistant-action-btn"
+        type="button"
+        nz-tooltip
+        [nzTooltipTitle]="mode() === 'minimized' ? 'Restore' : 'Minimize'"
+        [attr.aria-label]="mode() === 'minimized' ? 'Restore assistant' : 'Minimize assistant'"
+        (click)="shell.assistantMode.set(mode() === 'minimized' ? 'docked' : 'minimized')"
+      >
+        <nz-icon [nzType]="mode() === 'minimized' ? 'up' : 'minus'" />
+      </button>
+      <button
+        nz-button
+        nzType="text"
+        class="assistant-action-btn"
+        type="button"
+        nz-tooltip
+        [nzTooltipTitle]="mode() === 'fullscreen' ? 'Exit full screen' : 'Full screen'"
+        [attr.aria-label]="mode() === 'fullscreen' ? 'Exit full screen' : 'Full screen'"
+        (click)="shell.assistantMode.set(mode() === 'fullscreen' ? 'docked' : 'fullscreen')"
+      >
+        <nz-icon [nzType]="mode() === 'fullscreen' ? 'shrink' : 'arrows-alt'" />
+      </button>
+      <button
+        nz-button
+        nzType="text"
+        class="assistant-action-btn assistant-action-btn--close"
+        type="button"
+        nz-tooltip
+        nzTooltipTitle="Close"
+        aria-label="Close assistant"
+        (click)="shell.assistantVisible.set(false)"
+      >
+        <nz-icon nzType="close" />
+      </button>
+    </div>
+  </div>
+
+  @if (mode() !== 'minimized') {
+    <div #scroller class="assistant-messages" aria-live="polite" (scroll)="onScroll(scroller)">
+      @if (state.messages().length === 0) {
+        <div class="assistant-empty">
+          <nz-empty
+            nzNotFoundImage="simple"
+            nzNotFoundContent="Ask the formal-verification agent anything about your project."
+          />
+        </div>
+      } @else {
+        @for (message of state.messages(); track message.id; let last = $last) {
+          <div class="assistant-message" [class]="'assistant-message assistant-message--' + message.role">
+            <span class="ant-typography ant-typography-secondary assistant-message-role">{{
+              message.role === 'user' ? 'You' : 'Assistant'
+            }}</span>
+            <div class="assistant-message-body">
+              @if (message.role === 'assistant' && message.parts && message.parts.length > 0) {
+                @for (part of message.parts; track $index) {
+                  @if (part.kind === 'text') {
+                    <app-chat-markdown [content]="part.text" />
+                  }
+                }
+              } @else if (message.content) {
+                <app-chat-markdown [content]="message.content" />
+              }
+              @if (message.role === 'assistant' && state.streaming() && last && state.status(); as status) {
+                <span class="assistant-thinking">
+                  {{ status.kind === 'tool' ? 'Calling ' + status.tool : 'Thinking' }}
+                  <span class="assistant-thinking-dots" aria-hidden="true"></span>
+                </span>
+              }
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    @if (state.error()) {
+      <nz-alert class="assistant-error" nzType="error" nzShowIcon nzBanner [nzMessage]="state.error()" />
+    }
+
+    <div class="assistant-composer" style="display: flex; gap: 8px; align-items: flex-end">
+      <textarea
+        nz-input
+        aria-label="Message the assistant"
+        placeholder="Ask the assistant…  (Enter to send, Shift+Enter for a new line)"
+        [nzAutosize]="{ minRows: 1, maxRows: 6 }"
+        [(ngModel)]="text"
+        (keydown.enter)="onEnter($event)"
+      ></textarea>
+      @if (state.streaming()) {
+        <button nz-button type="button" aria-label="Stop" (click)="state.cancel()">Stop</button>
+      }
+      <button
+        nz-button
+        nzType="primary"
+        type="button"
+        aria-label="Send"
+        [nzLoading]="state.streaming()"
+        [disabled]="!text.trim()"
+        (click)="send()"
+      >
+        <nz-icon nzType="send" />
+      </button>
+    </div>
+  }
+</aside>

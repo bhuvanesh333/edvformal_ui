@@ -1,0 +1,55 @@
+<div
+  class="schematic-viewport"
+  style="position: relative; flex: 1; overflow: hidden; background: #fff; height: 100%"
+>
+  <div
+    aria-hidden="true"
+    style="
+      position: absolute;
+      inset: 0;
+      background: url(assets/edvformal-watermark.png) no-repeat center / 40% auto;
+      opacity: 0.3;
+      pointer-events: none;
+    "
+  ></div>
+  <span
+    class="ant-space"
+    style="display: inline-flex; gap: 4px; position: absolute; top: 8px; right: 8px; z-index: 1"
+  >
+    <button nz-button nzSize="small" class="schematic-control" aria-label="Zoom in" (click)="zoomBy(1.25)">
+      <span nz-icon nzType="zoom-in"></span>
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      class="schematic-control"
+      aria-label="Zoom out"
+      (click)="zoomBy(1 / 1.25)"
+    >
+      <span nz-icon nzType="zoom-out"></span>
+    </button>
+    <button nz-button nzSize="small" class="schematic-control" (click)="reset()">
+      <span nz-icon nzType="expand"></span>Reset
+    </button>
+  </span>
+  <ng-content />
+  <div
+    #surface
+    style="width: 100%; height: 100%; touch-action: none"
+    [style.cursor]="dragging() ? 'grabbing' : 'grab'"
+    (wheel)="wheel($event)"
+    (pointerdown)="down($event)"
+    (pointermove)="move($event)"
+    (pointerup)="end($event)"
+    (pointerleave)="end($event)"
+  >
+    <div
+      #content
+      class="schematic-canvas"
+      role="img"
+      aria-label="Property cone of influence netlist"
+      style="width: fit-content; padding: 16px; transform-origin: 0 0"
+      [style.transform]="'translate(' + offset().x + 'px, ' + offset().y + 'px) scale(' + scale() + ')'"
+    ></div>
+  </div>
+</div>

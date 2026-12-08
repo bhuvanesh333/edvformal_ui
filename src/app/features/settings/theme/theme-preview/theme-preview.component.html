@@ -1,0 +1,62 @@
+@let s = surfaces();
+@let t = theme();
+<div
+  class="theme-preview"
+  aria-hidden="true"
+  [style.background]="s.background"
+  [style.border-color]="s.line"
+  [style.border-radius.px]="t.shape.radius"
+  [style.border-width.px]="t.shape.lineWidth"
+  [style.font-family]="t.typography.fontFamily"
+>
+  <div class="theme-preview-bar" [style.background]="s.surface" [style.border-color]="s.lineSoft">
+    <span class="theme-preview-dot" [style.background]="t.palette.primary"></span>
+    <span class="theme-preview-label" [style.color]="s.inkDim">edvFormal</span>
+  </div>
+  <div class="theme-preview-body">
+    <div class="theme-preview-rail" [style.background]="s.surface" [style.border-color]="s.lineSoft">
+      <span [style.background]="railAccent()" style="border-radius: 2px"></span>
+      <span [style.background]="s.fill" style="border-radius: 2px"></span>
+      <span [style.background]="s.fill" style="border-radius: 2px"></span>
+    </div>
+    <div
+      class="theme-preview-panel"
+      [style.background]="s.surface"
+      [style.border-color]="s.line"
+      [style.border-radius.px]="t.shape.radius"
+    >
+      <div class="theme-preview-row" [style.background]="s.fillSubtle" [style.color]="s.ink">
+        <span [style.background]="t.palette.success"></span><em [style.background]="s.fill"></em>
+      </div>
+      <div class="theme-preview-row" [style.color]="s.ink">
+        <span [style.background]="t.palette.error"></span><em [style.background]="s.fillSoft"></em>
+      </div>
+      <div class="theme-preview-row" [style.background]="rowAccent()">
+        <span [style.background]="t.palette.warning"></span><em [style.background]="s.fill"></em>
+      </div>
+      <div class="theme-preview-actions">
+        <span
+          class="theme-preview-button"
+          [style.background]="t.palette.primary"
+          [style.color]="onAccent()"
+          [style.border-radius.px]="t.shape.radius"
+          >Run</span
+        >
+        <span
+          class="theme-preview-button"
+          style="background: transparent"
+          [style.color]="s.inkDim"
+          [style.border]="t.shape.lineWidth + 'px solid ' + s.line"
+          [style.border-radius.px]="t.shape.radius"
+          >Stop</span
+        >
+        <span
+          class="theme-preview-code"
+          [style.color]="s.inkFaint"
+          [style.font-family]="t.typography.monoFamily"
+          >128 ns</span
+        >
+      </div>
+    </div>
+  </div>
+</div>

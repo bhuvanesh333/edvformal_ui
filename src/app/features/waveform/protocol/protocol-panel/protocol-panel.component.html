@@ -1,0 +1,186 @@
+<div class="waveform-panel-body">
+  @if (!state.waveform.session()) {
+    <nz-empty nzNotFoundImage="simple" nzNotFoundContent="Open a dump to map a protocol" />
+  } @else {
+    <div class="waveform-panel-toolbar" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+      <button
+        nz-button
+        nzSize="small"
+        type="button"
+        [nzType]="state.mapping() ? 'default' : 'primary'"
+        (click)="state.open()"
+      >
+        <nz-icon nzType="node-index" nzTheme="outline" /><span>{{
+          state.mapping() ? 'Edit mapping' : 'Map a protocol'
+        }}</span>
+      </button>
+      @if (state.mapping()) {
+        <button
+          nz-button
+          nzSize="small"
+          nzType="primary"
+          type="button"
+          nz-tooltip
+          [nzTooltipTitle]="
+            state.mappingValid()
+              ? 'Analyze the mapped protocol across the complete dump'
+              : 'The saved mapping no longer matches this dump — open it and repair the bindings'
+          "
+          [nzLoading]="state.analysisBusy()"
+          [disabled]="!state.mappingValid() || state.analysisBusy()"
+          (click)="state.run()"
+        >
+          <nz-icon nzType="play-circle" nzTheme="outline" /><span>{{
+            state.analysisBusy() ? 'Analyzing…' : 'Analyze'
+          }}</span>
+        </button>
+        <button
+          nz-button
+          nzType="text"
+          nzDanger
+          nzSize="small"
+          type="button"
+          nz-tooltip
+          nzTooltipTitle="Forget this dump's mapping"
+          aria-label="Remove mapping"
+          (click)="state.discard()"
+        >
+          <nz-icon nzType="delete" nzTheme="outline" />
+        </button>
+      }
+    </div>
+
+    @if (state.mapping(); as mapping) {
+      <div class="protocol-active">
+        <strong class="ant-typography">{{ mapping.protocol.name }}</strong>
+        <span class="ant-typography ant-typography-secondary"> v{{ mapping.protocol.version }}</span>
+        <div>
+          <span class="ant-typography ant-typography-secondary"
+            >{{ mapping.protocol.signals.length }} signals ·
+            {{ executableRules(mapping.protocol) }} executable rules</span
+          >
+        </div>
+        @if (!state.mappingValid()) {
+          <nz-alert
+            class="protocol-alert"
+            nzType="warning"
+            nzShowIcon
+            nzMessage="Mapping does not resolve against this dump"
+            nzDescription="Open the mapping workspace and rebind the missing signals."
+          />
+        }
+      </div>
+    } @else {
+      <nz-empty nzNotFoundImage="simple" nzNotFoundContent="No protocol mapped for this dump" />
+    }
+
+    @if (state.status()) {
+      <span class="ant-typography ant-typography-secondary protocol-status" role="status">{{
+        state.status()
+      }}</span>
+    }
+
+    @if (state.analysis(); as analysis) {
+      <div class="protocol-results">
+        <div
+          class="protocol-results-header"
+          style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"
+        >
+          <strong class="ant-typography">{{ analysis.protocolName }}</strong>
+          <nz-tag>{{ analysis.clockEdges }} edges</nz-tag>
+          <nz-tag nzColor="processing">{{ analysis.transactions.length }} transactions</nz-tag>
+          <nz-tag nzColor="success">{{ analysis.passed }} passed</nz-tag>
+          <nz-tag nzColor="error">{{ analysis.failed }} failed</nz-tag>
+          <nz-tag>{{ analysis.aborted }} aborted</nz-tag>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            type="button"
+            aria-label="Close protocol results"
+            (click)="state.analysis.set(null)"
+          >
+            <nz-icon nzType="close" nzTheme="outline" />
+          </button>
+        </div>
+
+        @if (analysis.transactions.length > 0) {
+          <div class="protocol-transactions">
+            @for (transaction of analysis.transactions; track transaction.transactionId) {
+              <button
+                type="button"
+                class="protocol-record"
+                [title]="'Go to tick ' + transaction.startTime"
+                (click)="jump(transaction.startTime)"
+              >
+                <span style="display: inline-flex; gap: 6px; flex-wrap: wrap">
+                  <nz-tag [nzColor]="tone(transaction.status)"
+                    >#{{ transaction.transactionId }} {{ transaction.status }}</nz-tag
+                  >
+                  <span class="ant-typography ant-typography-secondary mono"
+                    >{{ at(transaction.startTime)
+                    }}{{ transaction.endTime ? ' → ' + at(transaction.endTime) : ''
+                    }}{{
+                      transaction.latencyCycles !== null ? ' · ' + transaction.latencyCycles + ' cyc' : ''
+                    }}</span
+                  >
+                </span>
+                <span style="display: inline-flex; gap: 4px; flex-wrap: wrap">
+                  @for (entry of entries(transaction.payload); track entry[0]) {
+                    <code>{{ entry[0] }}={{ entry[1] }}</code>
+                  }
+                </span>
+                @if (transaction.violations.length > 0) {
+                  <span class="ant-typography ant-typography-danger"
+                    >{{ transaction.violations.length }} violation{{
+                      transaction.violations.length === 1 ? '' : 's'
+                    }}: {{ violationRules(transaction.violations) }}</span
+                  >
+                }
+              </button>
+            }
+          </div>
+        }
+
+        @if (analysis.findings.length > 0) {
+          <div class="protocol-findings">
+            @for (finding of analysis.findings; track $index) {
+              <button
+                type="button"
+                class="protocol-record"
+                [title]="'Go to tick ' + finding.startTime"
+                (click)="jump(finding.startTime)"
+              >
+                <span style="display: inline-flex; gap: 6px; flex-wrap: wrap">
+                  <nz-tag [nzColor]="tone(finding.status)">{{
+                    finding.status === 'pass'
+                      ? 'PASS'
+                      : finding.status === 'aborted'
+                        ? 'ABORTED'
+                        : finding.severity.toUpperCase()
+                  }}</nz-tag>
+                  <code>{{ finding.ruleId }}</code>
+                  <span class="ant-typography ant-typography-secondary mono">{{
+                    at(finding.startTime)
+                  }}</span>
+                </span>
+                <span class="ant-typography">{{ finding.message }}</span>
+                @if (finding.payload) {
+                  <span style="display: inline-flex; gap: 4px; flex-wrap: wrap">
+                    @for (entry of entries(finding.payload); track entry[0]) {
+                      <code>{{ entry[0] }}={{ entry[1] }}</code>
+                    }
+                  </span>
+                }
+              </button>
+            }
+          </div>
+        } @else {
+          <span class="ant-typography ant-typography-secondary"
+            >No protocol transactions or violations were found in this capture.</span
+          >
+        }
+      </div>
+    }
+  }
+</div>

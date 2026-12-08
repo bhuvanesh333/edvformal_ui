@@ -1,0 +1,9 @@
+:host {
+  display: contents;
+}
+
+.protocol-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

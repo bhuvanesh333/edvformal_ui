@@ -1,0 +1,18 @@
+:host {
+  display: contents;
+}
+.wave-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.wave-tracks {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+.empty-state {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}

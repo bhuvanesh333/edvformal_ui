@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": { "noEmit": true },
+  "files": ["src/app/features/setup/setup-screen/setup-screen.component.ts", "src/types/vendor.d.ts"],
+  "include": []
+}

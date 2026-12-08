@@ -1,0 +1,220 @@
+<app-screen-container [padded]="false">
+  <app-readout-header
+    [eyebrow]="workspace.setupOrigin() ? 'Workspace created · New project' : 'Project · New'"
+    title="New Project"
+    [context]="'step ' + (state.step() + 1) + ' of ' + steps.length"
+    [metrics]="metrics()"
+  >
+    <button
+      readoutActions
+      nz-button
+      nzType="text"
+      type="button"
+      [disabled]="state.busy() || !!state.pendingProject()"
+      (click)="cancel()"
+    >
+      <nz-icon nzType="arrow-left" nzTheme="outline" />
+      <span>{{ workspace.setupOrigin() === 'picker' ? 'Back to projects' : 'Cancel' }}</span>
+    </button>
+  </app-readout-header>
+
+  <div class="split-row wizard-row">
+    <div class="split-column" style="gap: 10px; width: 80%; max-width: 1100px; flex: 0 0 auto">
+      <app-panel title="Create a formal verification project" [fill]="true" [scroll]="false">
+        <nz-steps nzSize="small" class="wizard-steps" [nzCurrent]="state.step()">
+          @for (title of steps; track title) {
+            <nz-step [nzTitle]="title" />
+          }
+        </nz-steps>
+
+        <div class="wizard-body">
+          @switch (state.step()) {
+            @case (0) {
+              <nz-card nzSize="small" nzTitle="Project Details" class="wizard-narrow-card">
+                <div class="ant-typography ant-typography-secondary">
+                  Identify the new formal verification project.
+                </div>
+                <form ngNoForm nz-form nzLayout="vertical" (submit)="$event.preventDefault()">
+                  <nz-form-item>
+                    <nz-form-label nzFor="project-name">Project name</nz-form-label>
+                    <nz-form-control
+                      [nzValidateStatus]="nameError() ? 'error' : ''"
+                      [nzErrorTip]="nameError()"
+                      [nzExtra]="willSaveAs"
+                    >
+                      <input
+                        nz-input
+                        nzSize="small"
+                        id="project-name"
+                        [ngModel]="state.name()"
+                        (ngModelChange)="state.name.set($event)"
+                        (blur)="nameTouched.set(true)"
+                        [disabled]="!!state.pendingProject()"
+                      />
+                    </nz-form-control>
+                    <ng-template #willSaveAs>
+                      @if (!nameError()) {
+                        <span class="ant-typography ant-typography-secondary mono"
+                          >Will be saved as {{ state.validation().directoryName }}</span
+                        >
+                      }
+                    </ng-template>
+                  </nz-form-item>
+                </form>
+              </nz-card>
+            }
+            @case (1) {
+              <nz-card nzSize="small" nzTitle="Add Source Files" class="wizard-sources-card">
+                <div class="ant-typography ant-typography-secondary">
+                  Upload individual .v, .sv, .svh, and .sva files, or a single .zip — a zip is extracted on
+                  the server and its directory structure is preserved under
+                  <code class="ant-typography">design/</code>.
+                </div>
+                <nz-upload
+                  nzType="drag"
+                  [nzMultiple]="true"
+                  [nzShowUploadList]="false"
+                  nzAccept=".v,.vh,.sv,.svh,.sva,.zip"
+                  [nzDisabled]="!!state.pendingProject()"
+                  [nzBeforeUpload]="beforeUpload"
+                >
+                  <p class="ant-upload-drag-icon"><nz-icon nzType="inbox" nzTheme="outline" /></p>
+                  <p class="ant-upload-text">Click or drag files here</p>
+                  <p class="ant-upload-hint">Single files, or one .zip archive</p>
+                </nz-upload>
+
+                @if (state.scanProgress(); as progress) {
+                  <nz-progress
+                    class="wizard-scan-progress"
+                    nzStatus="active"
+                    [nzPercent]="scanPercent()"
+                    [nzFormat]="scanFormat"
+                  />
+                }
+                @if (state.scanError()) {
+                  <div role="status" class="ant-typography ant-typography-secondary">
+                    {{ state.scanError() }}
+                  </div>
+                }
+
+                <nz-list nzSize="small" class="wizard-source-list">
+                  @for (file of state.files(); track $index; let i = $index) {
+                    <nz-list-item [nzActions]="[removeAction]">
+                      <div
+                        class="wizard-source-row"
+                        style="
+                          display: flex;
+                          justify-content: space-between;
+                          align-items: center;
+                          width: 100%;
+                        "
+                      >
+                        <span class="ant-typography mono">{{ file.name }}</span>
+                        <span class="ant-typography ant-typography-secondary wizard-source-size">{{
+                          formatBytes(file.size)
+                        }}</span>
+                      </div>
+                      <ng-template #removeAction>
+                        <button
+                          nz-button
+                          nzType="text"
+                          nzDanger
+                          nzSize="small"
+                          type="button"
+                          [attr.aria-label]="'Remove ' + file.name"
+                          [disabled]="!!state.pendingProject()"
+                          (click)="state.removeFile(i)"
+                        >
+                          <nz-icon nzType="delete" nzTheme="outline" />
+                        </button>
+                      </ng-template>
+                    </nz-list-item>
+                  }
+                  @if (state.files().length === 0) {
+                    <div class="ant-list-empty-text">No files added yet.</div>
+                  }
+                </nz-list>
+              </nz-card>
+            }
+            @case (2) {
+              <nz-card nzSize="small" nzTitle="Select Top Module" class="wizard-narrow-card">
+                <div class="ant-typography ant-typography-secondary">
+                  @if (state.candidates().length > 0) {
+                    Every module declared in the source files uploaded in the previous step (a .zip is scanned
+                    too). Search the list, or type a name that isn’t in it.
+                  } @else {
+                    No modules found in the uploaded sources yet — type the top module name.
+                  }
+                </div>
+                <input
+                  nz-input
+                  id="top-module"
+                  aria-label="Top module"
+                  style="width: 100%"
+                  placeholder="Search or type a module name"
+                  [ngModel]="state.topModule()"
+                  (ngModelChange)="state.topModule.set($event)"
+                  [nzAutocomplete]="moduleAuto"
+                  [disabled]="!!state.pendingProject()"
+                />
+                <nz-autocomplete #moduleAuto>
+                  @for (candidate of filteredCandidates(); track candidate.name) {
+                    <nz-auto-option [nzValue]="candidate.name" [nzLabel]="candidate.name">
+                      <div style="display: flex; justify-content: space-between; gap: 8px">
+                        <span>{{ candidate.name }}</span>
+                        <span class="ant-typography ant-typography-secondary mono">{{ candidate.path }}</span>
+                      </div>
+                    </nz-auto-option>
+                  }
+                </nz-autocomplete>
+              </nz-card>
+            }
+            @case (3) {
+              <nz-card nzSize="small" nzTitle="Review" class="wizard-narrow-card">
+                <div class="ant-typography ant-typography-secondary">Confirm and create the project.</div>
+                <app-key-value-list [entries]="reviewEntries()" />
+              </nz-card>
+            }
+          }
+          @if (state.error()) {
+            <p class="error" role="alert">{{ state.error() }}</p>
+          }
+        </div>
+
+        <div class="wizard-actions" style="display: flex; justify-content: space-between">
+          <button
+            nz-button
+            type="button"
+            [disabled]="state.step() === 0 || state.busy() || !!state.pendingProject()"
+            (click)="state.back()"
+          >
+            ← Back
+          </button>
+          <div style="display: flex; gap: 8px">
+            @if (state.pendingProject() && state.error()) {
+              <button nz-button type="button" [disabled]="state.busy()" (click)="continueWithoutUpload()">
+                Continue without sources
+              </button>
+            }
+            @if (state.step() < 3) {
+              <button nz-button nzType="primary" type="button" [disabled]="state.busy()" (click)="next()">
+                Next →
+              </button>
+            } @else {
+              <button
+                nz-button
+                nzType="primary"
+                type="button"
+                [nzLoading]="state.busy()"
+                [disabled]="(nameTouched() && !state.validation().valid) || state.busy()"
+                (click)="create()"
+              >
+                {{ state.pendingProject() ? 'Retry source upload' : 'Create Project' }}
+              </button>
+            }
+          </div>
+        </div>
+      </app-panel>
+    </div>
+  </div>
+</app-screen-container>

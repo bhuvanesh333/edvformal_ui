@@ -22,6 +22,7 @@
               nz-input
               nzSize="small"
               placeholder="filter properties…"
+              aria-label="Filter properties"
               [ngModel]="state.query()"
               (ngModelChange)="state.query.set($event)"
             />
@@ -32,6 +33,7 @@
             nzSize="small"
             nzAllowClear
             nzPlaceHolder="Status"
+            aria-label="Property status"
             [nzMaxTagCount]="1"
             [nzMaxTagPlaceholder]="omitted"
             [ngModel]="state.statusFilters()"
@@ -64,6 +66,7 @@
             nzPopoverTitle="Show/hide columns"
             nzPopoverTrigger="click"
             nzPopoverPlacement="bottomRight"
+            aria-label="Columns"
             [nzPopoverContent]="columnMenu"
           >
             <nz-icon nzType="setting" nzTheme="outline" /><span>Columns</span>
@@ -118,6 +121,11 @@
         role="separator"
         aria-orientation="vertical"
         aria-label="Resize property detail panel"
+        tabindex="0"
+        [attr.aria-valuenow]="width()"
+        [attr.aria-valuemin]="minWidth"
+        [attr.aria-valuemax]="maxWidth()"
+        (keydown)="resizeKey($event)"
         (pointerdown)="startResize($event)"
       ></div>
       <app-panel title="Property Detail" [fill]="true">

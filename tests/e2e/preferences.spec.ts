@@ -14,10 +14,7 @@ test('applies, discards and persists editor preferences', async ({ page }) => {
   await page.getByRole('button', { name: 'Create Project', exact: true }).click();
   await page.getByRole('button', { name: /Continue in FPV/ }).click();
   await page.getByRole('button', { name: /CFG/ }).click();
-  await page
-    .locator('.settings-sider .ant-menu-item')
-    .filter({ hasText: /^Editor$/ })
-    .click();
+  await page.locator('[aria-label="Settings categories"]').getByText('Editor', { exact: true }).click();
   const font = page.locator('.settings-field', { hasText: 'Font size' }).locator('input');
   await font.fill('20');
   await page.getByRole('button', { name: 'Discard', exact: true }).click();

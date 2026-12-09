@@ -11,7 +11,7 @@ test('opens a workspace, creates a project and saves edits in Monaco', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'edvFormal', exact: true })).toBeVisible();
+  await expect(page.locator('.launcher-heading')).toHaveText('Create a workspace');
   await expect(page).toHaveURL(/\/$/);
   await page.getByRole('button', { name: /soc_top_fpv/ }).click();
   await page.getByRole('button', { name: /Create a project/ }).click();
@@ -33,9 +33,9 @@ test('opens a workspace, creates a project and saves edits in Monaco', async ({ 
   await page.locator('.monaco-editor textarea').first().focus();
   await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.type('\n// Angular migration smoke test');
-  await expect(page.getByText('1 unsaved', { exact: true })).toBeVisible();
+  await expect(page.locator('.editor-status').getByText('unsaved', { exact: true })).toBeVisible();
   await page.keyboard.press('ControlOrMeta+s');
-  await expect(page.getByText('0 unsaved', { exact: true })).toBeVisible();
+  await expect(page.locator('.editor-status').getByText('unsaved', { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 test('keeps popup viewers outside workspace startup overlays', async ({ page }) => {
@@ -63,9 +63,9 @@ test('renders a VCD in the worker and canvas, validates TCL and saves connectivi
   await page.keyboard.press('ControlOrMeta+2');
   await page.getByRole('button', { name: 'Load sample trace', exact: true }).click();
   await expect(page.locator('canvas[aria-label="Waveform canvas"]')).toBeVisible();
-  await expect(page.getByRole('checkbox').first()).toBeVisible();
+  await expect(page.locator('app-hierarchy-panel .hierarchy-row--signal').first()).toBeVisible();
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
-  await page.locator('canvas').click({ position: { x: 100, y: 60 } });
+  await page.locator('canvas[aria-label="Waveform canvas"]').click({ position: { x: 100, y: 60 } });
   await expect(page.locator('.readout-metric').filter({ hasText: 'cursor' })).not.toContainText('—');
   await page.getByRole('button', { name: /TCL/ }).click();
   await expect(page.getByText('TCL Generator', { exact: true }).first()).toBeVisible();

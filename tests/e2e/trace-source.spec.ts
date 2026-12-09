@@ -188,41 +188,45 @@ test('uses HTTP adapters to open a floating property trace and reveal its RTL dr
   await page.getByRole('button', { name: /integration_workspace/ }).click();
   await page.locator('.project-picker-card').filter({ hasText: 'fifo_project' }).click();
   await page.getByRole('button', { name: /PROPS/ }).click();
-  const results = page.getByRole('table', { name: 'Property results', exact: true });
-  const group = results.getByRole('button', { name: /fifo.checks \(2\)/ });
+  const results = page.locator('app-real-properties-table nz-table').first();
+  const group = results
+    .locator('tr.property-row--group')
+    .filter({ hasText: 'fifo.checks' })
+    .getByRole('button');
   await expect(group).toHaveAttribute('aria-expanded', 'true');
   await group.click();
-  await expect(results.getByRole('button', { name: 'safe', exact: true })).toHaveCount(0);
+  await expect(results.getByText('safe', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(group).toHaveAttribute('aria-expanded', 'false');
   await group.click();
-  await expect(results.getByRole('button', { name: 'safe', exact: true })).toBeVisible();
-  await expect(
-    results.getByRole('button', { name: 'bounded', exact: true }).locator('..').locator('..'),
-  ).toContainText('3/20');
-  await page.locator('summary').filter({ hasText: 'Status' }).click();
-  await page.getByRole('checkbox', { name: 'falsified', exact: true }).check();
-  await expect(results.getByRole('button', { name: 'safe', exact: true })).toHaveCount(0);
-  await expect(results.getByRole('button', { name: 'fifo_not_full', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Clear status filters', exact: true }).click();
-  await page.locator('summary').filter({ hasText: 'Status' }).click();
-  await page.locator('summary').filter({ hasText: 'Columns' }).click();
+  await expect(results.getByText('safe', { exact: true })).toBeVisible();
+  await expect(results.getByText('bounded', { exact: true }).locator('xpath=ancestor::tr')).toContainText(
+    '3/20',
+  );
+  await page.getByLabel('Property status', { exact: true }).click();
+  await page.locator('.cdk-overlay-container').getByText('Falsified', { exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(results.getByText('safe', { exact: true })).toHaveCount(0);
+  await expect(results.getByText('fifo_not_full', { exact: true })).toBeVisible();
+  await page.getByLabel('Property status', { exact: true }).click();
+  await page.locator('.cdk-overlay-container').getByText('Falsified', { exact: true }).click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Columns', exact: true }).click();
   await page.getByRole('checkbox', { name: 'Depth', exact: true }).uncheck();
   await expect(results.getByRole('columnheader', { name: 'Depth', exact: true })).toHaveCount(0);
   await page.getByRole('checkbox', { name: 'Depth', exact: true }).check();
-  await page.locator('summary').filter({ hasText: 'Columns' }).click();
-  await page.getByRole('button', { name: 'assume', exact: true }).click();
+  await page.getByRole('button', { name: 'Columns', exact: true }).click();
+  await page.getByRole('tab', { name: /^Assume/ }).click();
   await page.getByLabel('Filter properties', { exact: true }).fill('not_present');
-  await expect(page.getByRole('button', { name: 'input_stable', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('cell', { name: 'input_stable', exact: true })).toHaveCount(0);
   await page.getByLabel('Filter properties', { exact: true }).fill('stable');
-  await page.getByRole('button', { name: 'input_stable', exact: true }).click();
+  await page.getByRole('cell', { name: 'input_stable', exact: true }).click();
   await expect(page.locator('app-property-detail-pane')).toContainText('assume property ($stable(full));');
-  await expect(page.getByRole('button', { name: 'View trace', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Close property details', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'View CEX', exact: true })).toHaveCount(0);
   await page.getByLabel('Filter properties', { exact: true }).fill('');
-  await page.getByRole('button', { name: 'all', exact: true }).click();
+  await page.getByRole('tab', { name: /^Assert \/ Cover/ }).click();
   await page.getByRole('button', { name: 'fifo_not_full', exact: true }).click();
-  const separator = page.getByRole('separator', { name: 'Resize property details', exact: true });
+  const separator = page.getByRole('separator', { name: 'Resize property detail panel', exact: true });
   await expect(separator).toHaveAttribute('aria-valuenow', '340');
   const edge = await separator.boundingBox();
   expect(edge).not.toBeNull();
@@ -236,7 +240,7 @@ test('uses HTTP adapters to open a floating property trace and reveal its RTL dr
   await expect(separator).toHaveAttribute('aria-valuenow', '440');
   expect(await page.evaluate(() => localStorage.getItem('edvformal:properties:detail-width'))).toBe('440');
 
-  await page.getByRole('button', { name: 'View trace', exact: true }).click();
+  await page.getByRole('button', { name: 'View CEX', exact: true }).click();
   const panel = page.getByRole('dialog', { name: 'Trace viewer', exact: true });
   await expect(panel).toBeVisible();
   await expect(panel.getByLabel('Waveform canvas')).toBeVisible();

@@ -132,7 +132,9 @@ test('validates Add Source Files and Add Directory dialogs', async ({ page }) =>
     await dialog
       .getByRole('button', { name: title === 'Add Directory' ? 'Scan & Add' : 'Add', exact: true })
       .click();
-    await expect(dialog.locator('nz-alert')).toContainText('Enter at least one path or glob.');
+    await expect(dialog.locator('nz-alert')).toContainText(
+      title === 'Add Directory' ? 'Enter a directory to scan.' : 'Enter at least one path or glob.',
+    );
     await dialog
       .getByRole('textbox', { name: 'Source paths', exact: true })
       .fill(title === 'Add Directory' ? 'rtl' : 'rtl/extra.sv');

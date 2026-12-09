@@ -51,7 +51,7 @@
             [disabled]="nameTouched() && !nameValidation.valid"
             (click)="create()"
           >
-            <nz-icon nzType="folder-open" nzTheme="outline" />
+            <nz-icon aria-hidden="true" nzType="folder-open" nzTheme="outline" />
             <span>Create workspace</span>
           </button>
         </div>
@@ -64,7 +64,7 @@
         >
           <h5 class="ant-typography launcher-recent-title">Recent workspaces</h5>
           <nz-input-wrapper class="launcher-recent-search" nzAllowClear>
-            <nz-icon nzInputPrefix nzType="search" nzTheme="outline" />
+            <nz-icon aria-hidden="true" nzInputPrefix nzType="search" nzTheme="outline" />
             <input
               nz-input
               nzSize="small"

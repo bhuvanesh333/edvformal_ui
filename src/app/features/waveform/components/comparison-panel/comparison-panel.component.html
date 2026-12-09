@@ -1,7 +1,7 @@
 <div class="waveform-panel-body" aria-label="Waveform comparison">
   <div class="waveform-panel-toolbar" style="flex-wrap: wrap">
     <button nz-button nzSize="small" [disabled]="state.referenceLoading()" (click)="referenceInput.click()">
-      <span nz-icon nzType="folder-open"></span
+      <span aria-hidden="true" nz-icon nzType="folder-open"></span
       >{{
         state.referenceLoading()
           ? 'Loading reference…'
@@ -110,7 +110,7 @@
           [disabled]="!state.reference()"
           (click)="autoMap()"
         >
-          <span nz-icon nzType="link"></span>Auto-map
+          <span aria-hidden="true" nz-icon nzType="link"></span>Auto-map
         </button>
       </span>
     </div>
@@ -124,10 +124,10 @@
         [disabled]="state.referenceLoading() || !state.rules().length"
         (click)="state.run()"
       >
-        <span nz-icon nzType="play-circle"></span>Compare
+        <span aria-hidden="true" nz-icon nzType="play-circle"></span>Compare
       </button>
       <button nz-button nzSize="small" [disabled]="!state.totals().analyzed" (click)="state.exportReport()">
-        <span nz-icon nzType="download"></span>Report
+        <span aria-hidden="true" nz-icon nzType="download"></span>Report
       </button>
       <button nz-button nzSize="small" [disabled]="!state.rules().length" (click)="state.clear()">
         Clear
@@ -238,7 +238,7 @@
                   [attr.aria-label]="'Delete ' + row.rule.name"
                   (click)="state.remove(row.rule.id)"
                 >
-                  <span nz-icon nzType="delete"></span>
+                  <span aria-hidden="true" nz-icon nzType="delete"></span>
                 </button>
               </td>
             </tr>

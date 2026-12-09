@@ -12,22 +12,27 @@
     "build": "node scripts/check-components.mjs && ng build",
     "typecheck": "tsc --noEmit -p tsconfig.foundation.json",
     "test": "vitest run",
-    "verify": "npm run typecheck && npm test",
+    "verify": "npm run test:config && npm run typecheck && npm test",
     "migration:commands": "node scripts/component-commands.mjs",
     "migration:status": "node scripts/check-components.mjs",
     "test:e2e": "playwright test",
     "format": "prettier --write src scripts tests *.json *.ts *.cjs",
     "format:check": "prettier --check src scripts tests *.json *.ts *.cjs",
-    "typecheck:inactive": "ngc -p tsconfig.inactive-features.json"
+    "typecheck:inactive": "ngc -p tsconfig.inactive-features.json",
+    "configure": "node scripts/configure.mjs",
+    "prestart": "npm run configure",
+    "prebuild": "npm run configure",
+    "test:config": "node --test scripts/runtime-config.test.mjs"
   },
   "dependencies": {
-    "@angular/animations": "^21.2.23",
-    "@angular/common": "21.2.23",
-    "@angular/compiler": "21.2.23",
-    "@angular/core": "21.2.23",
-    "@angular/forms": "21.2.23",
-    "@angular/platform-browser": "21.2.23",
-    "@angular/router": "21.2.23",
+    "@angular/animations": "21.2.27",
+    "@angular/cdk": "21.2.14",
+    "@angular/common": "21.2.27",
+    "@angular/compiler": "21.2.27",
+    "@angular/core": "21.2.27",
+    "@angular/forms": "21.2.27",
+    "@angular/platform-browser": "21.2.27",
+    "@angular/router": "21.2.27",
     "elkjs": "0.12.0",
     "monaco-editor": "0.56.0",
     "netlistsvg": "1.0.2",
@@ -35,18 +40,23 @@
     "onml": "2.1.0",
     "rxjs": "7.8.2",
     "tslib": "2.8.1",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
-    "@angular/cdk": "21.2.14"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@angular/build": "21.2.24",
-    "@angular/cli": "21.2.24",
-    "@angular/compiler-cli": "21.2.23",
+    "@angular/build": "21.2.32",
+    "@angular/cli": "21.2.32",
+    "@angular/compiler-cli": "21.2.27",
     "@playwright/test": "^1.65.2",
     "@types/node": "22.18.0",
     "jsdom": "26.1.0",
-    "prettier": "^3.8.1",
+    "prettier": "3.8.1",
     "typescript": "5.9.3",
     "vitest": "^4.0.8"
+  },
+  "overrides": {
+    "dompurify": "^3.5.0",
+    "netlistsvg": {
+      "json5": "^1.0.2"
+    }
   }
 }

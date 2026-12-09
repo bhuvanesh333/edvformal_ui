@@ -158,10 +158,10 @@ test('scans ZIP modules, retries multipart upload without recreating the project
     .setInputFiles(fileURLToPath(new URL('../fixtures/project-sources.zip', import.meta.url)));
   await page.getByRole('button', { name: /Next/ }).click();
   await page.getByLabel('Top module', { exact: true }).click();
-  await expect(page.getByRole('option', { name: /zip_chip rtl\/chip.sv/ })).toBeVisible();
-  await expect(page.getByRole('option', { name: /comment_only/ })).toHaveCount(0);
-  await expect(page.getByRole('option', { name: /not_hdl/ })).toHaveCount(0);
-  await page.getByRole('option', { name: /zip_chip rtl\/chip.sv/ }).click();
+  await expect(page.getByRole('menuitem', { name: /zip_chip rtl\/chip.sv/ })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: /comment_only/ })).toHaveCount(0);
+  await expect(page.getByRole('menuitem', { name: /not_hdl/ })).toHaveCount(0);
+  await page.getByRole('menuitem', { name: /zip_chip rtl\/chip.sv/ }).click();
   await page.getByRole('button', { name: /Next/ }).click();
   await expect(page.getByText('Top source: design/rtl/chip.sv', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Create Project', exact: true }).click();

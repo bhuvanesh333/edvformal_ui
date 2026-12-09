@@ -1,7 +1,7 @@
 <div class="waveform-panel-body">
   <div class="waveform-panel-toolbar">
     <button nz-button nzSize="small" nzType="primary" [disabled]="!canCapture()" (click)="capture.emit()">
-      <span nz-icon nzType="camera"></span>Capture view
+      <span aria-hidden="true" nz-icon nzType="camera"></span>Capture view
     </button>
     <span class="ant-typography ant-typography-secondary"
       >Stores the image plus the viewport and markers.</span
@@ -49,7 +49,7 @@
           aria-label="Restore view"
           (click)="state.restore(snapshot)"
         >
-          <span nz-icon nzType="rollback"></span>
+          <span aria-hidden="true" nz-icon nzType="rollback"></span>
         </button>
         <button
           nz-button
@@ -59,7 +59,7 @@
           aria-label="Annotate"
           (click)="state.annotating.set(snapshot)"
         >
-          <span nz-icon nzType="edit"></span>
+          <span aria-hidden="true" nz-icon nzType="edit"></span>
         </button>
         <button
           nz-button
@@ -69,7 +69,7 @@
           aria-label="Download PNG"
           (click)="state.download(snapshot)"
         >
-          <span nz-icon nzType="download"></span>
+          <span aria-hidden="true" nz-icon nzType="download"></span>
         </button>
         <button
           nz-button
@@ -80,7 +80,7 @@
           aria-label="Delete snapshot"
           (click)="state.remove(snapshot.id)"
         >
-          <span nz-icon nzType="delete"></span>
+          <span aria-hidden="true" nz-icon nzType="delete"></span>
         </button>
       </div>
     </div>

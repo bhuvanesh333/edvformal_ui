@@ -10,7 +10,7 @@
         [nzType]="state.mapping() ? 'default' : 'primary'"
         (click)="state.open()"
       >
-        <nz-icon nzType="node-index" nzTheme="outline" /><span>{{
+        <nz-icon aria-hidden="true" nzType="node-index" nzTheme="outline" /><span>{{
           state.mapping() ? 'Edit mapping' : 'Map a protocol'
         }}</span>
       </button>
@@ -30,7 +30,7 @@
           [disabled]="!state.mappingValid() || state.analysisBusy()"
           (click)="state.run()"
         >
-          <nz-icon nzType="play-circle" nzTheme="outline" /><span>{{
+          <nz-icon aria-hidden="true" nzType="play-circle" nzTheme="outline" /><span>{{
             state.analysisBusy() ? 'Analyzing…' : 'Analyze'
           }}</span>
         </button>
@@ -45,7 +45,7 @@
           aria-label="Remove mapping"
           (click)="state.discard()"
         >
-          <nz-icon nzType="delete" nzTheme="outline" />
+          <nz-icon aria-hidden="true" nzType="delete" nzTheme="outline" />
         </button>
       }
     </div>
@@ -100,7 +100,7 @@
             aria-label="Close protocol results"
             (click)="state.analysis.set(null)"
           >
-            <nz-icon nzType="close" nzTheme="outline" />
+            <nz-icon aria-hidden="true" nzType="close" nzTheme="outline" />
           </button>
         </div>
 

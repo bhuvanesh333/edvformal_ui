@@ -19,12 +19,14 @@ test('falls back when the GPU context is lost and resumes when restored', async 
   await page.getByRole('button', { name: 'Load sample trace', exact: true }).click();
   const gpu = page.locator('app-waveform-canvas canvas[aria-hidden=true]');
   await expect(gpu).toHaveCSS('visibility', 'visible');
-  await page.getByLabel('Waveform renderer').selectOption('canvas2d');
+  await page.getByLabel('Waveform renderer').click();
+  await page.locator('.cdk-overlay-container').getByText('Renderer: 2D', { exact: true }).click();
   await expect(gpu).toHaveCSS('visibility', 'hidden');
   expect(await page.evaluate(() => localStorage.getItem('edvformal:shell:waveform-renderer'))).toBe(
     '"canvas2d"',
   );
-  await page.getByLabel('Waveform renderer').selectOption('webgl2');
+  await page.getByLabel('Waveform renderer').click();
+  await page.locator('.cdk-overlay-container').getByText('Renderer: GPU', { exact: true }).click();
   await expect(gpu).toHaveCSS('visibility', 'visible');
   const supported = await gpu.evaluate((canvas) => {
     const gl = (canvas as HTMLCanvasElement).getContext('webgl2');

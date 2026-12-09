@@ -7,3 +7,13 @@ test-results/
 playwright-report/
 out-tsc/
 generate-components*.sh
+
+# Local environment, generated public config, and editor caches
+.env
+.env.*
+!.env.example
+public/config.js
+.vscode/
+.idea/
+.DS_Store
+*.log

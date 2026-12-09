@@ -229,7 +229,7 @@ export class ProjectFilesScreenComponent {
       clipboard.isDirectory &&
       (targetDir === clipboard.path || targetDir.startsWith(clipboard.path + '/'))
     ) {
-      this.message.error("Can't move a folder into itself.");
+      this.message.error('Cannot paste a folder into itself.');
       return;
     }
     const generation = this.generation;
@@ -242,7 +242,7 @@ export class ProjectFilesScreenComponent {
           : await this.files.port.copyEntry(project.id, clipboard.path, newPath);
       if (generation !== this.generation || this.workspace.project()?.id !== project.id) return;
       if (!result.ok) {
-        const message = `Could not paste — '${name}' may already exist there.`;
+        const message = result.error.message || `Could not paste '${name}'.`;
         this.actionError.set(message);
         this.message.error(message);
         return;

@@ -39,9 +39,9 @@ test('keeps a long waveform canvas viewport-sized and aligned while scrolling', 
     .locator('input[type=file]')
     .first()
     .setInputFiles({ name: 'long.vcd', mimeType: 'text/plain', buffer: Buffer.from(vcd) });
-  const checkboxes = page.locator('app-hierarchy-panel input[type=checkbox]');
-  await expect(checkboxes).toHaveCount(80);
-  for (let i = 12; i < 80; i++) await checkboxes.nth(i).check();
+  const signals = page.locator('app-hierarchy-panel .hierarchy-row--signal');
+  await expect(signals).toHaveCount(80);
+  await page.locator('app-hierarchy-panel .hierarchy-row--scope').filter({ hasText: 'top' }).dblclick();
   await expect(page.locator('app-waveform-canvas canvas[aria-hidden=true]')).toHaveCSS(
     'visibility',
     'hidden',

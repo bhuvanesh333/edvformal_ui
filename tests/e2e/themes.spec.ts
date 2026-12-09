@@ -50,7 +50,9 @@ test('edits theme typography and shape, previews, persists, exports and imports 
   await card.getByRole('button', { name: /Edit/ }).click();
   await page.getByLabel('Name', { exact: true }).fill('Workbench edited');
   await page.getByLabel('Base font size', { exact: true }).fill('99');
-  await expect(page.getByRole('button', { name: /Save (theme|changes)/ })).toBeDisabled();
+  await page.getByLabel('Base font size', { exact: true }).press('Tab');
+  await expect(page.getByLabel('Base font size', { exact: true })).toHaveValue('20');
+  await expect(page.getByRole('button', { name: /Save (theme|changes)/ })).toBeEnabled();
   await page.getByLabel('Base font size', { exact: true }).fill('16');
   await page.getByRole('button', { name: /Save (theme|changes)/ }).click();
   const updated = page.getByRole('article', { name: 'Workbench edited', exact: true });

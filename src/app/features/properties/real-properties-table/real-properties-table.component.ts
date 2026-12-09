@@ -35,7 +35,7 @@ import { isGroupRow, type PropertyRow } from '../groupPropertyRows';
 import { PropertiesStateService } from '../properties-state.service';
 import { PropertyActionsService } from '../property-actions.service';
 import { PropertyDetailPaneComponent } from '../property-detail-pane/property-detail-pane.component';
-import { clampWidth, computeMaxWidth, defaultWidthFor } from '../propertyDetailSizing';
+import { clampWidth, computeMaxWidth, defaultWidthFor, MIN_WIDTH } from '../propertyDetailSizing';
 
 type ColumnKey =
   | 'status'
@@ -177,6 +177,7 @@ export class RealPropertiesTableComponent {
   );
 
   readonly chosenWidth = signal<number | null>(loadPropertyDetailWidth());
+  readonly minWidth = MIN_WIDTH;
   readonly maxWidth = signal(computeMaxWidth());
   readonly width = computed(() =>
     clampWidth(this.chosenWidth() ?? defaultWidthFor(this.actions.fcvMode()), this.maxWidth()),
@@ -229,6 +230,29 @@ export class RealPropertiesTableComponent {
 
   depthLabel(row: ParallelPropertyResult): string {
     return `${row.depth}${row.depthBounded ? ' (bounded)' : ''}`;
+  }
+
+  resizeKey(event: KeyboardEvent): void {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft':
+        next = this.width() + 20;
+        break;
+      case 'ArrowRight':
+        next = this.width() - 20;
+        break;
+      case 'Home':
+        next = MIN_WIDTH;
+        break;
+      case 'End':
+        next = this.maxWidth();
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    this.chosenWidth.set(clampWidth(next, this.maxWidth()));
+    savePropertyDetailWidth(this.width());
   }
 
   /** Pointer drag on the handle: wider to the left, saved once the drag ends. */

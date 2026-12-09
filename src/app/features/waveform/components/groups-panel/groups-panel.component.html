@@ -1,7 +1,7 @@
 <div class="waveform-panel">
   <div class="waveform-panel-toolbar">
     <button nz-button nzSize="small" nzType="primary" (click)="state.createGroup()">
-      <span nz-icon nzType="plus"></span>New group
+      <span aria-hidden="true" nz-icon nzType="plus"></span>New group
     </button>
     <button
       nz-button
@@ -44,7 +44,7 @@
           [attr.aria-label]="(group.expanded ? 'Collapse ' : 'Expand ') + group.name"
           (click)="state.toggleGroup(group.id)"
         >
-          <span nz-icon [nzType]="group.expanded ? 'down' : 'right'"></span>
+          <span aria-hidden="true" nz-icon [nzType]="group.expanded ? 'down' : 'right'"></span>
         </button>
         <nz-color-picker
           nzSize="small"
@@ -83,7 +83,7 @@
             [disabled]="state.highlightedIds().length === 0"
             (click)="state.addToGroup(group.id)"
           >
-            <span nz-icon nzType="plus"></span>
+            <span aria-hidden="true" nz-icon nzType="plus"></span>
           </button>
           <button
             nz-button
@@ -93,7 +93,7 @@
             [attr.aria-label]="(group.visible ? 'Hide ' : 'Show ') + group.name"
             (click)="state.toggleGroupVisible(group.id)"
           >
-            <span nz-icon [nzType]="group.visible ? 'eye' : 'eye-invisible'"></span>
+            <span aria-hidden="true" nz-icon [nzType]="group.visible ? 'eye' : 'eye-invisible'"></span>
           </button>
           <button
             nz-button
@@ -113,7 +113,7 @@
             [attr.aria-label]="'Ungroup ' + group.name"
             (click)="state.dissolveGroup(group.id)"
           >
-            <span nz-icon nzType="scissor"></span>
+            <span aria-hidden="true" nz-icon nzType="scissor"></span>
           </button>
           <button
             nz-button
@@ -124,7 +124,7 @@
             [attr.aria-label]="'Delete ' + group.name"
             (click)="state.deleteGroup(group.id)"
           >
-            <span nz-icon nzType="delete"></span>
+            <span aria-hidden="true" nz-icon nzType="delete"></span>
           </button>
         </span>
       </div>
@@ -141,7 +141,7 @@
               [attr.aria-label]="'Remove ' + signalName(id) + ' from ' + group.name"
               (click)="state.removeFromGroup(group.id, id)"
             >
-              <span nz-icon nzType="delete"></span>
+              <span aria-hidden="true" nz-icon nzType="delete"></span>
             </button>
           </div>
         }

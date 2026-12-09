@@ -21,12 +21,13 @@
           [flush]="true"
         >
           <app-workspace-file-tree
-            [selectedPath]="editor.active()?.path ?? null"
+            [selectedPath]="selectedNode()?.path ?? editor.active()?.path ?? null"
             (nodeSelected)="selectedNode.set($event)"
             (fileSelected)="open($event)"
             (directorySelected)="selectDirectory($event)"
-            [canPaste]="clipboard() !== null"
+            [canPaste]="clipboard() !== null && !actionBusy()"
             (action)="onAction($event)"
+            (moved)="moveNode($event.node, $event.destDir)"
           />
         </app-panel>
       </nz-splitter-panel>

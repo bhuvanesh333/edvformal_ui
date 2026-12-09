@@ -30,6 +30,8 @@ export class RtlSchematicStateService {
   readonly views = signal<ReadonlyMap<string, GateView>>(new Map());
   readonly loading = signal(false);
   readonly error = signal('');
+  /** Heading for `error`: elaboration failures and layout failures read differently. */
+  readonly errorTitle = signal('Could not elaborate this module');
   readonly selected = signal<SchematicSelection | null>(null);
   readonly highlights = signal<readonly string[]>([]);
   readonly property = signal('');
@@ -48,6 +50,7 @@ export class RtlSchematicStateService {
     this.selected.set(null);
     this.traces.set(new Map());
     this.error.set('');
+    this.errorTitle.set('Could not elaborate this module');
     this.loading.set(true);
     try {
       if (!projectId || !module) {
@@ -167,8 +170,10 @@ export class RtlSchematicStateService {
       if (focusPath && this.views().has(focusPath))
         this.focus.update((current) => ({ path: focusPath, nonce: (current?.nonce ?? 0) + 1 }));
     } catch (cause) {
-      if (generation === this.generation && version === this.layoutVersion)
+      if (generation === this.generation && version === this.layoutVersion) {
+        this.errorTitle.set('Could not lay out the diagram');
         this.error.set(cause instanceof Error ? cause.message : 'Could not lay out diagram.');
+      }
     }
   }
   private parent(path: string): string {

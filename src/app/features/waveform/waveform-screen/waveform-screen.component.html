@@ -91,7 +91,7 @@
 @if (snapshots.annotating(); as snapshot) {
   <app-waveform-annotator
     [snapshot]="snapshot"
-    (saved)="snapshots.saveAnnotation($event)"
+    (saved)="saveAnnotation($event)"
     (cancelled)="snapshots.annotating.set(null)"
   />
 }

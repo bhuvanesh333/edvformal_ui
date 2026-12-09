@@ -1,5 +1,5 @@
 <app-screen-container [padded]="false">
-  <div class="split-row">
+  <div class="split-row" style="gap: 10px">
     <div class="split-column" style="width: 460px; flex: 0 0 auto">
       <app-panel
         title="Search"
@@ -9,12 +9,17 @@
       >
         <div class="search-screen">
           <div class="search-screen-controls" style="display: flex; flex-direction: column; gap: 8px">
-            <form ngNoForm style="display: flex; gap: 8px; align-items: center" (ngSubmit)="submit()">
+            <form
+              ngNoForm
+              style="display: flex; gap: 8px; align-items: center"
+              (submit)="$event.preventDefault(); submit()"
+            >
               <nz-input-group [nzPrefix]="searchIcon" [nzSuffix]="clearIcon" style="flex: 1">
                 <input
                   nz-input
                   name="query"
                   aria-label="Search query"
+                  autofocus
                   placeholder="Find in every file — searches as you type…"
                   [(ngModel)]="query"
                   [disabled]="!workspace.project()"
@@ -73,6 +78,8 @@
                   nzSize="small"
                   nzType="text"
                   type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="allCollapsed() ? 'Expand all files' : 'Collapse all files'"
                   [attr.aria-pressed]="allCollapsed()"
                   (click)="toggleAll()"
                 >
@@ -91,7 +98,8 @@
               } @else if (search.summary(); as summary) {
                 <nz-tag>
                   {{ summary.totalMatches }} {{ summary.totalMatches === 1 ? 'match' : 'matches' }} in
-                  {{ summary.matchedFiles }} {{ summary.matchedFiles === 1 ? 'file' : 'files' }}
+                  {{ summary.matchedFiles }} {{ summary.matchedFiles === 1 ? 'file' : 'files' }} ·
+                  {{ summary.elapsedMs }} ms
                 </nz-tag>
               }
               @if (search.summary()?.truncated) {
@@ -172,7 +180,7 @@
         </div>
       </app-panel>
     </div>
-    <div class="split-column">
+    <div class="split-column" style="flex: 1">
       @if (workspace.project()) {
         <app-workspace-editor-pane />
       } @else {

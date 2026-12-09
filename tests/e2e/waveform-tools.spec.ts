@@ -14,12 +14,13 @@ test('organizes buses, compares a reference and exports an annotated snapshot', 
   );
   await page.goto('/');
   await page.getByRole('button', { name: /soc_top_fpv/ }).click();
+  await page.getByRole('button', { name: /Create a project/ }).click();
   await page.getByLabel('Project name', { exact: true }).fill('waveform_tools');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.getByRole('button', { name: /Formal property verification/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Create Project', exact: true }).click();
+  await page.getByRole('button', { name: /Continue in FPV/ }).click();
   await page.keyboard.press('ControlOrMeta+2');
   await page.getByRole('button', { name: 'Load sample trace', exact: true }).click();
   const wave = page.locator('canvas[aria-label="Waveform canvas"]');
@@ -67,7 +68,7 @@ test('organizes buses, compares a reference and exports an annotated snapshot', 
   await expect(preview).toHaveJSProperty('complete', true);
   const originalHeight = await preview.evaluate((image) => (image as HTMLImageElement).naturalHeight);
   await page.getByRole('button', { name: 'Annotate', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: /Annotate/ });
+  const dialog = page.getByRole('dialog').filter({ hasText: /Annotate/ });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Rectangle', exact: true }).click();
   const overlay = dialog.locator('svg[aria-label="Annotation drawing area"]');
@@ -122,12 +123,13 @@ test('builds, maps, validates and analyzes a protocol against exact waveform dat
   );
   await page.goto('/');
   await page.getByRole('button', { name: /soc_top_fpv/ }).click();
+  await page.getByRole('button', { name: /Create a project/ }).click();
   await page.getByLabel('Project name', { exact: true }).fill('protocol_tools');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.getByRole('button', { name: /Formal property verification/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Create Project', exact: true }).click();
+  await page.getByRole('button', { name: /Continue in FPV/ }).click();
   await page.keyboard.press('ControlOrMeta+2');
   await page.getByRole('button', { name: 'Load sample trace', exact: true }).click();
   await page
@@ -135,7 +137,7 @@ test('builds, maps, validates and analyzes a protocol against exact waveform dat
     .filter({ hasText: /^Protocol/ })
     .click();
   await page.getByRole('button', { name: 'Map a protocol', exact: true }).click();
-  const workspace = page.getByRole('dialog', { name: 'Protocol mapping', exact: true });
+  const workspace = page.getByRole('dialog').filter({ hasText: 'Protocol mapping' });
   await expect(workspace).toBeVisible();
   await workspace.getByRole('button', { name: /Build in app/ }).click();
   await workspace

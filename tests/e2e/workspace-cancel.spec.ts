@@ -12,10 +12,11 @@ test('validates workspace names and cancels the project wizard back to the picke
   await expect(page.getByRole('alert')).toContainText('path separators');
   await expect(page.getByRole('button', { name: 'Create workspace', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: /soc_top_fpv/ }).click();
+  await page.getByRole('button', { name: /Create a project/ }).click();
   await page.getByLabel('Project name').fill('draft_project');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: /Back to projects/ }).click();
   await expect(page.getByLabel('Project name')).toHaveCount(0);
-  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  await page.getByRole('button', { name: /Create a project/ }).click();
   await expect(page.getByLabel('Project name')).toHaveValue('');
 });

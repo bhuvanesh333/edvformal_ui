@@ -1,6 +1,6 @@
 <div style="display: flex; flex-direction: column; gap: 10px; width: 100%">
   @for (source of state.config().sources; track source.id) {
-    <div class="sby-file-tag" style="display: flex; flex-direction: column; gap: 4px">
+    <div class="tcl-source-entry" style="display: flex; flex-direction: column; gap: 4px">
       <div style="display: flex; gap: 6px; align-items: center">
         <nz-tag [nzColor]="typeColor[source.type]">{{ source.type }}</nz-tag>
         <nz-select
@@ -88,7 +88,7 @@
           </div>
         }
         <div>
-          <button nz-button nzSize="small" nzType="dashed" type="button" (click)="addRow(source)">
+          <button nz-button nzSize="small" nzType="dashed" nzBlock type="button" (click)="addRow(source)">
             <nz-icon nzType="plus" />Add
           </button>
         </div>

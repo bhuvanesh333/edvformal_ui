@@ -98,6 +98,20 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'config',
+        loadComponent: () =>
+          import('./features/sby-config/sby-config-screen/sby-config-screen.component').then(
+            (m) => m.SbyConfigScreenComponent,
+          ),
+      },
+      {
+        path: 'console',
+        loadComponent: () =>
+          import('./features/tcl-console/tcl-console-screen/tcl-console-screen.component').then(
+            (m) => m.TclConsoleScreenComponent,
+          ),
+      },
+      {
         path: 'fcv',
         loadComponent: () =>
           import('./features/fcv/connectivity-check-screen/connectivity-check-screen.component').then(
@@ -115,6 +129,55 @@ export const routes: Routes = [
         path: 'admin',
         loadComponent: () =>
           import('./features/admin/admin-screen/admin-screen.component').then((m) => m.AdminScreenComponent),
+      },
+      {
+        path: 'clock',
+        loadComponent: () =>
+          import('./features/clock-viewer/clock-viewer-screen/clock-viewer-screen.component').then(
+            (m) => m.ClockViewerScreenComponent,
+          ),
+      },
+      {
+        path: 'combo-loop',
+        loadComponent: () =>
+          import('./features/combo-loop/combo-loop-screen/combo-loop-screen.component').then(
+            (m) => m.ComboLoopScreenComponent,
+          ),
+      },
+      {
+        path: 'proof-grid',
+        loadComponent: () =>
+          import('./features/proof-grid/proof-grid-screen/proof-grid-screen.component').then(
+            (m) => m.ProofGridScreenComponent,
+          ),
+      },
+      {
+        path: 'proof-structure',
+        loadComponent: () =>
+          import('./features/proof-structure/proof-structure-screen/proof-structure-screen.component').then(
+            (m) => m.ProofStructureScreenComponent,
+          ),
+      },
+      {
+        path: 'profiler',
+        loadComponent: () =>
+          import('./features/profiler/profiler-screen/profiler-screen.component').then(
+            (m) => m.ProfilerScreenComponent,
+          ),
+      },
+      {
+        path: 'fta',
+        loadComponent: () =>
+          import('./features/fta/testbench-analyzer-screen/testbench-analyzer-screen.component').then(
+            (m) => m.TestbenchAnalyzerScreenComponent,
+          ),
+      },
+      {
+        path: 'fec',
+        loadComponent: () =>
+          import('./features/fec/equivalence-check-screen/equivalence-check-screen.component').then(
+            (m) => m.EquivalenceCheckScreenComponent,
+          ),
       },
       { path: '**', redirectTo: '' },
     ],

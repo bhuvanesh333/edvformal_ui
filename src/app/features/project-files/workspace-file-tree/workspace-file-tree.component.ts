@@ -1,3 +1,5 @@
+import { isTextEntryTarget } from '@shared/utils/keyboardShortcuts';
+import { fileIconFor, folderIconFor } from '../file-icons/file-icons.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzBadgeModule } from 'ng-zorro-antd/badge';
@@ -8,6 +10,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import type { WorkspaceFileNode } from '@core/domain/models';
+import { WorkspaceStateService } from '@features/workspace/workspace-state.service';
 import { ProjectFilesStateService } from '@features/project-files/project-files-state.service';
 import { ExplorerPreferencesService } from '@features/settings/explorer-preferences.service';
 export type TreeAction =
@@ -28,19 +31,7 @@ export type TreeAction =
  */
 export const isProtectedPath = (path: string): boolean => path === 'run/run.tcl' || path === 'run';
 
-const EXTENSION_ICONS: readonly (readonly [RegExp, string, string])[] = [
-  [/\.(sv|svh|sva)$/i, 'thunderbolt', '#4fc1ff'],
-  [/\.(v|vh)$/i, 'thunderbolt', '#8bc34a'],
-  [/\.sby$/i, 'experiment', '#c586c0'],
-  [/\.tcl$/i, 'setting', '#dcb67a'],
-  [/\.ys$/i, 'apartment', '#e8a33d'],
-  [/\.(vcd|yw|fst)$/i, 'fund-projection-screen', '#4ec9b0'],
-  [/\.smt2$/i, 'fund-projection-screen', '#569cd6'],
-  [/\.(md|markdown)$/i, 'file-markdown', '#519aba'],
-  [/\.(json|toml|ya?ml|ini|cfg)$/i, 'setting', '#cbcb41'],
-  [/\.(log|txt)$/i, 'file-text', '#a0a0a0'],
-  [/\.(zip|gz|tar)$/i, 'file-zip', '#d4a72c'],
-];
+const parentOf = (path: string): string => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
 
 @Component({
   selector: 'app-workspace-file-tree',
@@ -62,6 +53,7 @@ const EXTENSION_ICONS: readonly (readonly [RegExp, string, string])[] = [
 export class WorkspaceFileTreeComponent {
   readonly preferences = inject(ExplorerPreferencesService);
   readonly state = inject(ProjectFilesStateService);
+  readonly workspace = inject(WorkspaceStateService);
   readonly selectedPath = input<string | null>(null);
   /** Whether something is cut or copied, waiting for a "Paste". */
   readonly canPaste = input(false);
@@ -90,20 +82,59 @@ export class WorkspaceFileTreeComponent {
     return Array.from({ length: level }, (_, i) => i);
   }
   iconFor(node: WorkspaceFileNode): { type: string; color: string } {
-    if (node.isDirectory) {
-      return { type: this.expanded().has(node.path) ? 'folder-open' : 'folder', color: '#dcb67a' };
-    }
-    const match = EXTENSION_ICONS.find(([pattern]) => pattern.test(node.name));
-    return match ? { type: match[1], color: match[2] } : { type: 'file', color: '#a0a0a0' };
+    return node.isDirectory ? folderIconFor(this.expanded().has(node.path)) : fileIconFor(node.name);
   }
+
   openMenu(event: MouseEvent, node: WorkspaceFileNode, menu: NzDropdownMenuComponent): void {
     event.preventDefault();
     this.menuNode.set(node);
+    this.nodeSelected.emit(node);
     this.contextMenu.create(event, menu);
   }
   emit(action: TreeAction): void {
     this.contextMenu.close();
     this.action.emit({ action, node: this.menuNode() });
+  }
+  onKeydown(event: KeyboardEvent): void {
+    if (
+      event.defaultPrevented ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.altKey ||
+      event.shiftKey ||
+      isTextEntryTarget(event.target)
+    )
+      return;
+    const key = event.key.toLowerCase();
+    const action = key === 'c' ? 'copy' : key === 'x' ? 'cut' : key === 'v' ? 'paste' : null;
+    if (!action) return;
+    // Resolve the focused row directly: key events can arrive before selectedPath's next render.
+    const row = event.target instanceof Element ? event.target.closest('[data-tree-path]') : null;
+    const path = row?.getAttribute('data-tree-path') ?? this.selectedPath();
+    const node = this.rows().find((entry) => entry.node.path === path)?.node ?? null;
+    if (action !== 'paste' && !node) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (node) this.nodeSelected.emit(node);
+    this.action.emit({ action, node });
+  }
+  /** Drag-to-move: the node being dragged and the row currently hovered as a drop target. */
+  readonly dragged = signal<WorkspaceFileNode | null>(null);
+  readonly dropTarget = signal<string | null>(null);
+  /** A drop resolved to a destination folder (a folder row itself, or a file row's parent). */
+  readonly moved = output<{ node: WorkspaceFileNode; destDir: string }>();
+  dragOver(event: DragEvent, target: WorkspaceFileNode): void {
+    if (!this.dragged()) return;
+    event.preventDefault();
+    this.dropTarget.set(target.isDirectory ? target.path : null);
+  }
+  drop(event: DragEvent, target: WorkspaceFileNode): void {
+    event.preventDefault();
+    const node = this.dragged();
+    this.dragged.set(null);
+    this.dropTarget.set(null);
+    if (!node || node.path === target.path) return;
+    // On a folder files into it; on a file lands beside it, in its parent.
+    this.moved.emit({ node, destDir: target.isDirectory ? target.path : parentOf(target.path) });
   }
   readonly nodeSelected = output<WorkspaceFileNode>();
   readonly fileSelected = output<WorkspaceFileNode>();

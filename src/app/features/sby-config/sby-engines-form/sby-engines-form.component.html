@@ -1,1 +1,51 @@
-<p>sby-engines-form works!</p>
+<div class="sby-form-stack">
+  @for (engine of state.config().engines; track engine.id) {
+    <div class="sby-entry-row">
+      <nz-select
+        nzSize="small"
+        style="width: 120px; flex-shrink: 0"
+        aria-label="Engine tool"
+        [nzOptions]="tools"
+        [ngModel]="engine.tool"
+        (ngModelChange)="state.engineTool(engine.id, $event)"
+      />
+      <input
+        nz-input
+        nzSize="small"
+        aria-label="Engine flags"
+        placeholder="flags (e.g. --stept 5, --timeout 120)"
+        [ngModel]="engine.flags"
+        (ngModelChange)="state.engine(engine.id, { flags: $event })"
+      />
+      <nz-select
+        nzSize="small"
+        style="width: 130px; flex-shrink: 0"
+        aria-label="Engine solver"
+        [nzOptions]="solvers(engine.tool)"
+        [ngModel]="engine.solver"
+        (ngModelChange)="state.engine(engine.id, { solver: $event })"
+      />
+      <button
+        nz-button
+        nzSize="small"
+        nzType="text"
+        nzDanger
+        type="button"
+        aria-label="Remove engine"
+        [disabled]="state.config().engines.length === 1"
+        (click)="state.removeEngine(engine.id)"
+      >
+        <nz-icon nzType="delete" />
+      </button>
+    </div>
+  }
+  <button nz-button nzSize="small" nzType="dashed" type="button" (click)="state.addEngine()">
+    <nz-icon nzType="plus" />Add engine
+  </button>
+  <nz-alert nzType="info" nzShowIcon nzMessage="Engine selection" [nzDescription]="hint" />
+  <ng-template #hint
+    >For a <strong>Full Proof</strong> use <code>smtbmc --stept &lt;solver&gt;</code> or <code>abc pdr</code>.
+    For a <strong>Bounded Proof</strong> or <strong>Cover</strong>, plain
+    <code>smtbmc &lt;solver&gt;</code> works.</ng-template
+  >
+</div>

@@ -154,6 +154,11 @@ export class RealPropertiesTableComponent {
       { key: 'traces', label: 'Traces', width: 80, right: true },
     ];
   });
+  /** Minimum table width: fixed columns plus room for the flexible Name column,
+   * so a narrow panel scrolls sideways instead of squeezing Name to nothing. */
+  readonly scrollX = computed(() =>
+    this.visibleColumns().reduce((sum, column) => sum + (column.width ?? 240), 0),
+  );
   readonly hidden = signal<ReadonlySet<ColumnKey>>(new Set());
   readonly optionalColumns = computed(() =>
     this.columns().filter((column) => !ALWAYS_VISIBLE.has(column.key)),

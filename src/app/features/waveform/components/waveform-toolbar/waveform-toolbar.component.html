@@ -22,9 +22,9 @@
       nzSize="small"
       type="button"
       nz-tooltip
-      nzTooltipTitle="Zoom in"
+      nzTooltipTitle="Zoom in (ctrl/cmd+wheel)"
       aria-label="Zoom in"
-      (click)="state.zoom(0.5)"
+      (click)="state.zoom(0.7)"
     >
       <nz-icon nzType="plus" nzTheme="outline" />
     </button>
@@ -35,7 +35,7 @@
       nz-tooltip
       nzTooltipTitle="Zoom out"
       aria-label="Zoom out"
-      (click)="state.zoom(2)"
+      (click)="state.zoom(1.4)"
     >
       <nz-icon nzType="minus" nzTheme="outline" />
     </button>
@@ -55,7 +55,7 @@
       nzSize="small"
       type="button"
       nz-tooltip
-      nzTooltipTitle="Pan left"
+      nzTooltipTitle="Pan left (shift+wheel)"
       aria-label="Pan left"
       (click)="state.pan(-1)"
     >
@@ -102,15 +102,51 @@
 
   <nz-divider nzType="vertical" />
 
-  <div style="display: inline-flex; gap: 4px">
+  <div style="display: inline-flex; align-items: center; gap: 4px">
+    <nz-select
+      class="waveform-mode-select"
+      nzSize="small"
+      aria-label="Transition search mode"
+      [ngModel]="state.transitionSearchMode()"
+      (ngModelChange)="state.transitionSearchMode.set($event)"
+    >
+      <nz-option nzValue="transition" nzLabel="any transition" />
+      <nz-option nzValue="rising" nzLabel="rising edge" />
+      <nz-option nzValue="falling" nzLabel="falling edge" />
+      <nz-option nzValue="value" nzLabel="value" />
+    </nz-select>
+    <nz-select
+      class="waveform-signal-select"
+      nzSize="small"
+      nzAllowClear
+      nzPlaceHolder="all on wave"
+      aria-label="Signal to search"
+      [ngModel]="state.transitionSearchSignalId()"
+      (ngModelChange)="state.transitionSearchSignalId.set($event ?? null)"
+    >
+      @for (signal of state.selectedSignals(); track signal.id) {
+        <nz-option [nzValue]="signal.id" [nzLabel]="signal.name" />
+      }
+    </nz-select>
+    @if (state.transitionSearchMode() === 'value') {
+      <input
+        nz-input
+        nzSize="small"
+        class="waveform-value-input"
+        aria-label="Value to search for"
+        placeholder="0x1A / 1010 / 26"
+        [ngModel]="state.transitionSearchValue()"
+        (ngModelChange)="state.transitionSearchValue.set($event)"
+      />
+    }
     <button
       nz-button
       nzSize="small"
       type="button"
       nz-tooltip
-      nzTooltipTitle="Previous edge"
-      aria-label="Previous edge"
-      (click)="state.nextTransition(-1)"
+      nzTooltipTitle="Previous match"
+      aria-label="Previous match"
+      (click)="state.searchTransition(-1)"
     >
       <nz-icon nzType="step-backward" nzTheme="outline" />
     </button>
@@ -119,9 +155,9 @@
       nzSize="small"
       type="button"
       nz-tooltip
-      nzTooltipTitle="Next edge"
-      aria-label="Next edge"
-      (click)="state.nextTransition(1)"
+      nzTooltipTitle="Next match"
+      aria-label="Next match"
+      (click)="state.searchTransition(1)"
     >
       <nz-icon nzType="step-forward" nzTheme="outline" />
     </button>
@@ -129,18 +165,30 @@
 
   <nz-divider nzType="vertical" />
 
-  <nz-select
-    class="waveform-radix-select"
-    nzSize="small"
-    aria-label="Signal radix"
-    [ngModel]="state.radix()"
-    (ngModelChange)="state.radix.set($event)"
-  >
-    <nz-option nzValue="hex" nzLabel="hex" />
-    <nz-option nzValue="decimal" nzLabel="dec" />
-    <nz-option nzValue="binary" nzLabel="bin" />
-    <nz-option nzValue="ascii" nzLabel="ascii" />
-  </nz-select>
+  <div style="display: inline-flex; align-items: center; gap: 4px">
+    <nz-select
+      class="waveform-radix-select"
+      nzSize="small"
+      aria-label="Signal radix"
+      [ngModel]="state.radix()"
+      (ngModelChange)="state.radix.set($event)"
+    >
+      <nz-option nzValue="hex" nzLabel="hex" />
+      <nz-option nzValue="decimal" nzLabel="dec" />
+      <nz-option nzValue="binary" nzLabel="bin" />
+      <nz-option nzValue="ascii" nzLabel="ascii" />
+    </nz-select>
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Drop every per-signal radix override"
+      (click)="state.applyRadixToAll()"
+    >
+      Apply to all
+    </button>
+  </div>
 
   <div class="waveform-toolbar-spacer"></div>
 
@@ -156,6 +204,28 @@
       <nz-option nzValue="webgl2" nzLabel="Renderer: GPU" />
       <nz-option nzValue="canvas2d" nzLabel="Renderer: 2D" />
     </nz-select>
+    <button
+      nz-button
+      nzSize="small"
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Clear markers"
+      aria-label="Clear markers"
+      (click)="state.clearMarkers()"
+    >
+      <nz-icon nzType="clear" nzTheme="outline" />
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      nzDanger
+      type="button"
+      nz-tooltip
+      nzTooltipTitle="Remove every signal from the wave"
+      (click)="state.clearSignals()"
+    >
+      Clear wave
+    </button>
     <button nz-button nzSize="small" type="button" (click)="bookmark()" [disabled]="state.cursor() === null">
       Bookmark
     </button>
@@ -173,9 +243,9 @@
     </button>
   </div>
 
-  @if (timeError()) {
+  @if (state.navigationStatus()) {
     <span role="status" class="ant-typography ant-typography-secondary waveform-navigation-status">{{
-      timeError()
+      state.navigationStatus()
     }}</span>
   }
 </div>

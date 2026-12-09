@@ -141,4 +141,24 @@ describe('Angular editor state', () => {
     expect(state.active()?.content).toBe('local');
     expect(state.active()?.savedContent).toBe('external');
   });
+  it('closeMany closes the given documents and falls back to a neighbour', async () => {
+    const { state } = setup();
+    for (const path of ['a.sv', 'b.sv', 'c.sv']) await state.open('p', path);
+    expect(state.active()?.path).toBe('c.sv');
+    state.closeMany('p', ['b.sv', 'c.sv']);
+    expect(state.documents().map((d) => d.path)).toEqual(['a.sv']);
+    expect(state.active()?.path).toBe('a.sv');
+    state.closeMany('p', ['a.sv']);
+    expect(state.active()).toBeNull();
+  });
+  it('swapDocuments exchanges tab order without changing the active file', async () => {
+    const { state } = setup();
+    for (const path of ['a.sv', 'b.sv', 'c.sv']) await state.open('p', path);
+    state.swapDocuments('p', 'a.sv', 'c.sv');
+    expect(state.documents().map((d) => d.path)).toEqual(['c.sv', 'b.sv', 'a.sv']);
+    expect(state.active()?.path).toBe('c.sv');
+    state.swapDocuments('p', 'a.sv', 'missing.sv');
+    state.swapDocuments('p', 'a.sv', 'a.sv');
+    expect(state.documents().map((d) => d.path)).toEqual(['c.sv', 'b.sv', 'a.sv']);
+  });
 });

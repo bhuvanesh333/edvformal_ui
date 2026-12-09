@@ -13,6 +13,9 @@ import {
   Component,
   computed,
   ElementRef,
+  DestroyRef,
+  effect,
+  untracked,
   inject,
   signal,
   viewChild,
@@ -70,10 +73,27 @@ export class ProjectFilesScreenComponent {
   readonly actionBusy = signal(false);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
+  private generation = 0;
+  constructor() {
+    effect(() => {
+      this.workspace.project()?.id;
+      untracked(() => {
+        this.generation++;
+        this.clipboard.set(null);
+        this.selectedNode.set(null);
+        this.directory.set('');
+        this.prompt.set(null);
+        this.actionBusy.set(false);
+        this.actionError.set('');
+      });
+    });
+    inject(DestroyRef).onDestroy(() => this.generation++);
+  }
 
   onAction(event: { action: TreeAction; node: WorkspaceFileNode | null }): void {
     const { action, node } = event;
-    const dir = node ? (node.isDirectory ? node.path : parentOf(node.path)) : '';
+    const target = node ?? this.selectedNode();
+    const dir = target ? (target.isDirectory ? target.path : parentOf(target.path)) : '';
     switch (action) {
       case 'new-file':
       case 'new-folder':
@@ -168,26 +188,82 @@ export class ProjectFilesScreenComponent {
       this.actionBusy.set(false);
     }
   }
+  /** Drag-and-drop move of a tree node into `destDir`. */
+  async moveNode(node: WorkspaceFileNode, destDir: string): Promise<void> {
+    const project = this.workspace.project();
+    if (!project || this.actionBusy()) return;
+    if (destDir === node.path || destDir.startsWith(node.path + '/')) {
+      this.message.error("Can't move a folder into itself.");
+      return;
+    }
+    const newPath = joinPath(destDir, node.name);
+    if (newPath === node.path) return;
+    const generation = this.generation;
+    this.actionBusy.set(true);
+    try {
+      const result = await this.files.port.moveEntry(project.id, node.path, newPath);
+      if (generation !== this.generation || this.workspace.project()?.id !== project.id) return;
+      if (!result.ok) {
+        this.message.error(`Could not move '${node.name}' — it may already exist there.`);
+        return;
+      }
+      this.editor.relocate(project.id, node.path, newPath);
+      this.message.success(`Moved '${node.name}'`);
+      const paths = new Set([...this.files.directories().keys(), destDir, parentOf(node.path)]);
+      await Promise.all([...paths].map((path) => this.files.loadDirectory(path)));
+    } finally {
+      if (generation === this.generation) this.actionBusy.set(false);
+    }
+  }
   async paste(targetDir: string): Promise<void> {
     const project = this.workspace.project();
     const clipboard = this.clipboard();
-    if (!project || !clipboard) return;
+    if (!project || !clipboard || this.actionBusy()) return;
     const name = nameOf(clipboard.path);
     const newPath = joinPath(targetDir, name);
-    const result =
-      clipboard.mode === 'cut'
-        ? await this.files.port.moveEntry(project.id, clipboard.path, newPath)
-        : await this.files.port.copyEntry(project.id, clipboard.path, newPath);
-    if (!result.ok) {
-      this.message.error(`Could not paste — '${name}' may already exist there.`);
+    if (newPath === clipboard.path) {
+      this.message.error('Select a different folder to paste this entry.');
       return;
     }
-    if (clipboard.mode === 'cut') {
-      this.editor.relocate(project.id, clipboard.path, newPath);
-      this.clipboard.set(null);
+    if (
+      clipboard.isDirectory &&
+      (targetDir === clipboard.path || targetDir.startsWith(clipboard.path + '/'))
+    ) {
+      this.message.error("Can't move a folder into itself.");
+      return;
     }
-    this.message.success(clipboard.mode === 'cut' ? 'Moved' : 'Copied');
-    await this.reloadOpenDirectories();
+    const generation = this.generation;
+    this.actionBusy.set(true);
+    this.actionError.set('');
+    try {
+      const result =
+        clipboard.mode === 'cut'
+          ? await this.files.port.moveEntry(project.id, clipboard.path, newPath)
+          : await this.files.port.copyEntry(project.id, clipboard.path, newPath);
+      if (generation !== this.generation || this.workspace.project()?.id !== project.id) return;
+      if (!result.ok) {
+        const message = `Could not paste — '${name}' may already exist there.`;
+        this.actionError.set(message);
+        this.message.error(message);
+        return;
+      }
+      if (clipboard.mode === 'cut') {
+        this.editor.relocate(project.id, clipboard.path, newPath);
+        if (this.clipboard() === clipboard) this.clipboard.set(null);
+      }
+      this.message.success(clipboard.mode === 'cut' ? 'Moved' : 'Copied');
+      // Refresh both parents even when the destination folder was previously collapsed.
+      const paths = new Set([...this.files.directories().keys(), targetDir, parentOf(clipboard.path)]);
+      await Promise.all([...paths].map((path) => this.files.loadDirectory(path)));
+    } catch (cause) {
+      if (generation === this.generation) {
+        const message = cause instanceof Error ? cause.message : 'Could not paste the entry.';
+        this.actionError.set(message);
+        this.message.error(message);
+      }
+    } finally {
+      if (generation === this.generation) this.actionBusy.set(false);
+    }
   }
   confirmDelete(node: WorkspaceFileNode): void {
     if (isProtectedPath(node.path)) {

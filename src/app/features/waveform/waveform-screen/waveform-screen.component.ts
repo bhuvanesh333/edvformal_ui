@@ -13,6 +13,8 @@ import { NzProgressModule } from 'ng-zorro-antd/progress';
 import { NzSplitterModule } from 'ng-zorro-antd/splitter';
 import { WaveformAnnotatorComponent } from '../annotator/waveform-annotator/waveform-annotator.component';
 import { WaveformMinimapComponent } from '../components/waveform-minimap/waveform-minimap.component';
+import type { AnnotationExport } from '@core/domain/models/annotation';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { SnapshotStateService } from '../snapshot-state.service';
 import { ProtocolStateService } from '../protocol-state.service';
 import { ProtocolWorkspaceComponent } from '../protocol/protocol-workspace/protocol-workspace.component';
@@ -79,11 +81,17 @@ export class WaveformScreenComponent {
   readonly protocol = inject(ProtocolStateService);
   readonly rtl = inject(RtlNavigationService);
   readonly snapshots = inject(SnapshotStateService);
+  private readonly message = inject(NzMessageService);
   readonly canvas = viewChild(WaveformCanvasComponent);
   readonly canCapture = computed(() =>
     Boolean(this.canvas()?.ready() && this.state.tracks().length && Object.keys(this.state.changes()).length),
   );
   capture(): void {
     this.snapshots.capture(this.canvas()?.capture() ?? null);
+    if (!this.snapshots.error()) this.message.success('Captured the current view.');
+  }
+  saveAnnotation(result: AnnotationExport): void {
+    this.snapshots.saveAnnotation(result);
+    this.message.success('Saved the annotated capture.');
   }
 }

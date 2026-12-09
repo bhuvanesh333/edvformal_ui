@@ -1,1 +1,52 @@
-<p>sby-overrides-form works!</p>
+<div class="sby-form-stack">
+  @if (state.config().overrides.length === 0) {
+    <nz-empty
+      nzNotFoundImage="simple"
+      nzNotFoundContent="No overrides defined. Use these for parameterised CI runs: sby -f file.sby &lt;task&gt;"
+    />
+  }
+  @for (override of state.config().overrides; track override.id) {
+    <div class="sby-entry-row">
+      <input
+        nz-input
+        nzSize="small"
+        style="width: 150px"
+        aria-label="Override task"
+        placeholder="task-name"
+        [ngModel]="override.task"
+        (ngModelChange)="state.override(override.id, 'task', $event)"
+      />
+      <input
+        nz-input
+        nzSize="small"
+        style="width: 150px"
+        aria-label="Override key"
+        placeholder="key (e.g. depth)"
+        [ngModel]="override.key"
+        (ngModelChange)="state.override(override.id, 'key', $event)"
+      />
+      <input
+        nz-input
+        nzSize="small"
+        aria-label="Override value"
+        placeholder="value"
+        [ngModel]="override.value"
+        (ngModelChange)="state.override(override.id, 'value', $event)"
+      />
+      <button
+        nz-button
+        nzSize="small"
+        nzType="text"
+        nzDanger
+        type="button"
+        aria-label="Remove override"
+        (click)="state.removeOverride(override.id)"
+      >
+        <nz-icon nzType="delete" />
+      </button>
+    </div>
+  }
+  <button nz-button nzSize="small" nzType="dashed" type="button" (click)="state.addOverride()">
+    <nz-icon nzType="plus" />Add override
+  </button>
+</div>

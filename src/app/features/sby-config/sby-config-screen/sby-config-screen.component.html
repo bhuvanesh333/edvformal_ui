@@ -1,1 +1,126 @@
-<p>sby-config-screen works!</p>
+<app-screen-container class="tcl-generator sby-generator">
+  <div class="split-row tcl-generator-layout">
+    <div class="split-column tcl-generator-form-column">
+      <app-panel title="Config Generator" subtitle="edvFormal" [fill]="true">
+        <div panelExtra class="sby-entry-row">
+          <button nz-button nzSize="small" type="button" [disabled]="state.busy()" (click)="state.reset()">
+            <nz-icon nzType="reload" />Reset
+          </button>
+          <button
+            nz-button
+            nzSize="small"
+            nzType="primary"
+            type="button"
+            [disabled]="state.busy() || !state.validation().isValid"
+            [nzLoading]="state.operation() === 'save'"
+            (click)="generate()"
+          >
+            Generate Configuration file
+          </button>
+        </div>
+        <div class="sby-toolbar sby-entry-row">
+          <nz-input-wrapper class="sby-filename-input"
+            ><span nzInputPrefix>📄</span
+            ><input
+              nz-input
+              nzSize="small"
+              spellcheck="false"
+              aria-label="Configuration filename"
+              [ngModel]="state.config().filename"
+              (ngModelChange)="state.field('filename', $event)"
+          /></nz-input-wrapper>
+          <span class="ant-typography ant-typography-secondary"
+            ><strong>{{ state.validation().requiredComplete }}/{{ state.validation().requiredTotal }}</strong>
+            required fields complete</span
+          >
+        </div>
+        @if (state.error()) {
+          <nz-alert nzType="error" nzShowIcon [nzMessage]="state.error()" />
+        }
+        @if (state.status()) {
+          <span class="ant-typography ant-typography-secondary" role="status">{{ state.status() }}</span>
+        }
+        <nz-collapse nzSize="small">
+          @for (group of groups; track group.key) {
+            <nz-collapse-panel
+              [nzHeader]="header"
+              [nzActive]="!state.collapsed().includes(group.key)"
+              (nzActiveChange)="state.toggle(group.key, $event)"
+            >
+              <ng-template #header
+                ><span class="sby-entry-row"
+                  ><nz-tag>{{ group.key }}</nz-tag
+                  ><span>[{{ group.key }}]</span
+                  ><nz-badge
+                    [nzStatus]="group.required ? 'error' : 'default'"
+                    [nzText]="group.required || 'optional'" /></span
+              ></ng-template>
+              @switch (group.key) {
+                @case ('options') {
+                  <app-sby-options-form />
+                }
+                @case ('engines') {
+                  <app-sby-engines-form />
+                }
+                @case ('script') {
+                  <app-sby-script-form />
+                }
+                @case ('files') {
+                  <app-sby-files-form />
+                }
+                @case ('overrides') {
+                  <app-sby-overrides-form />
+                }
+              }
+            </nz-collapse-panel>
+          }
+        </nz-collapse>
+      </app-panel>
+    </div>
+    <div class="split-column tcl-generator-preview-column">
+      <app-panel
+        title="Live Preview"
+        [subtitle]="
+          state.validation().errorCount + ' errors, ' + state.validation().warningCount + ' warnings'
+        "
+        [fill]="true"
+        [flush]="true"
+      >
+        <nz-badge panelIcon [nzStatus]="state.validation().isValid ? 'success' : 'error'" />
+        <div panelExtra class="sby-entry-row">
+          <button nz-button nzSize="small" type="button" (click)="copy()">
+            <nz-icon nzType="copy" />Copy
+          </button>
+          <button nz-button nzSize="small" type="button" (click)="download()">
+            <nz-icon nzType="download" />Download
+          </button>
+          <button
+            nz-button
+            nzSize="small"
+            nzType="primary"
+            type="button"
+            [disabled]="state.busy() || !state.validation().isValid"
+            [nzLoading]="state.operation() === 'run'"
+            (click)="generate(true)"
+          >
+            <nz-icon nzType="caret-right" nzTheme="fill" />Run sby
+          </button>
+        </div>
+        <div class="sby-preview-editor">
+          <app-code-editor
+            [document]="previewDocument()"
+            [readOnly]="true"
+            [minimap]="false"
+            (cursorChanged)="cursor.set($event)"
+          />
+        </div>
+        <div class="tcl-preview-status" aria-label="Preview editor status">
+          <span>Ln {{ cursor().line }}, Col {{ cursor().column }}</span
+          ><span>Spaces: {{ preferences.values()['tabSize'] }}</span
+          ><span>SBY</span><span class="tcl-preview-readonly">Read-only</span>
+        </div>
+        <app-sby-validation-list />
+      </app-panel>
+    </div>
+  </div>
+</app-screen-container>

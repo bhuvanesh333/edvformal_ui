@@ -11,6 +11,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NzDropDownModule, NzContextMenuService, type NzDropdownMenuComponent } from 'ng-zorro-antd/dropdown';
+import { NzMenuModule } from 'ng-zorro-antd/menu';
+import { runEditorCommand, type EditorCommandId } from '../editorCommands';
 import { PreferencesStateService } from '@features/settings/preferences-state.service';
 import { toCodeThemeId } from '@shared/constants/codeThemePresentation';
 import type { EditorDocument } from '@features/editor/editor-state.service';
@@ -20,10 +23,32 @@ import { EditorStateService } from '../editor-state.service';
 import { LanguageServerService } from '../language-server.service';
 import { languageForPath } from '../monaco/languageForPath';
 import { registerActiveEditor } from '../activeEditorRegistry';
+/** Same items and keys as the React editor's right-click menu. */
+export const CONTEXT_MENU_ITEMS: readonly (
+  | { readonly type: 'divider' }
+  | { readonly key: EditorCommandId; readonly label: string; readonly writes: boolean }
+)[] = [
+  { key: 'undo', label: 'Undo', writes: true },
+  { key: 'redo', label: 'Redo', writes: true },
+  { type: 'divider' },
+  { key: 'cut', label: 'Cut', writes: true },
+  { key: 'copy', label: 'Copy', writes: false },
+  { key: 'paste', label: 'Paste', writes: true },
+  { type: 'divider' },
+  { key: 'goToLine', label: 'Go to Line/Column...', writes: false },
+  { key: 'find', label: 'Find', writes: false },
+  { key: 'replace', label: 'Replace', writes: true },
+  { type: 'divider' },
+  { key: 'toggleLineComment', label: 'Toggle Line Comment', writes: true },
+  { key: 'toggleBlockComment', label: 'Toggle Block Comment', writes: true },
+  { type: 'divider' },
+  { key: 'resetZoom', label: 'Reset Zoom', writes: false },
+];
+
 @Component({
   selector: 'app-code-editor',
   standalone: true,
-  imports: [],
+  imports: [NzDropDownModule, NzMenuModule],
   templateUrl: './code-editor.component.html',
   styleUrl: './code-editor.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,9 +58,18 @@ export class CodeEditorComponent {
   private readonly language = inject(LanguageServerService);
   private readonly workspace = inject(WorkspaceStateService);
   private readonly state = inject(EditorStateService);
+  private readonly contextMenus = inject(NzContextMenuService);
+  readonly contextMenuItems = CONTEXT_MENU_ITEMS;
+  readonly menu = viewChild<NzDropdownMenuComponent>('menu');
   readonly document = input.required<EditorDocument>();
+  readonly readOnly = input(false);
+  readonly ignoreSourceLock = input(false);
   readonly contentChanged = output<string>();
   readonly saveRequested = output<void>();
+  /** Show the context menu's "Go to RTL" item (React `onGoToRtl` being supplied). */
+  readonly goToRtlEnabled = input(false);
+  /** The identifier under the caret and its 1-based line, from the "Go to RTL" item. */
+  readonly goToRtl = output<{ word: string; line: number }>();
   /**
    * Force the minimap on or off, ignoring the editor setting — the Explorer's
    * IDE-style preview always shows it (React `CodeEditor.minimap`).
@@ -52,6 +86,26 @@ export class CodeEditorComponent {
   private destroyed = false;
   private unregisterActive: (() => void) | null = null;
   private updating = false;
+  isReadOnly(): boolean {
+    return this.readOnly() || (!!this.preferences.values()['sourceLock'] && !this.ignoreSourceLock());
+  }
+  openContextMenu(event: MouseEvent): void {
+    event.preventDefault();
+    const menu = this.menu();
+    if (menu) this.contextMenus.create(event, menu);
+  }
+  runCommand(command: EditorCommandId): void {
+    this.contextMenus.close();
+    if (this.editor) runEditorCommand(this.editor, command);
+  }
+  requestGoToRtl(): void {
+    this.contextMenus.close();
+    // Monaco moves the caret to the right-clicked spot on mousedown even with
+    // its own menu disabled, so the caret already reflects the click.
+    const position = this.editor?.getPosition();
+    const word = position ? this.editor?.getModel()?.getWordAtPosition(position)?.word : undefined;
+    if (word && position) this.goToRtl.emit({ word, line: position.lineNumber });
+  }
   constructor() {
     const destroy = inject(DestroyRef);
     let observer: ResizeObserver | null = null;
@@ -71,12 +125,12 @@ export class CodeEditorComponent {
             automaticLayout: false,
             minimap: { enabled: false },
             fontSize: 13,
-            fontFamily: 'JetBrains Mono, monospace',
+            fontFamily: "'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace",
             scrollBeyondLastLine: false,
             contextmenu: false,
             mouseWheelZoom: true,
           });
-          this.unregisterActive = registerActiveEditor(this.editor);
+          if (!this.readOnly()) this.unregisterActive = registerActiveEditor(this.editor);
           this.editor.onDidChangeCursorPosition((event) =>
             this.cursorChanged.emit({ line: event.position.lineNumber, column: event.position.column }),
           );
@@ -96,8 +150,10 @@ export class CodeEditorComponent {
     });
     effect(() => {
       const values = this.preferences.values();
+      const readOnly = this.readOnly() || (!!values['sourceLock'] && !this.ignoreSourceLock());
       if (!this.ready() || !this.editor || !this.monaco) return;
       this.editor.updateOptions({
+        readOnly,
         fontSize: Number(values['fontSize']),
         tabSize: Number(values['tabSize']),
         wordWrap: values['wordWrap'] ? 'on' : 'off',
@@ -126,7 +182,7 @@ export class CodeEditorComponent {
         model.updateOptions({ tabSize: Number(this.preferences.values()['tabSize']) });
         this.models.set(key, model);
       }
-      this.language.connect(this.monaco, project);
+      if (!this.readOnly()) this.language.connect(this.monaco, project);
       this.updating = true;
       try {
         if (model.getValue() !== doc.content) model.setValue(doc.content);

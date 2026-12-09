@@ -1,1 +1,77 @@
-<p>profiler-screen works!</p>
+<app-screen-container [padded]="false" class="migrated-analysis"
+  ><app-readout-header
+    eyebrow="FPV · Effort"
+    title="Complexity & Profiler"
+    [context]="slowest() ? 'slowest ' + slowest() : undefined"
+    [metrics]="metrics()" />
+  <div class="split-row">
+    <div class="split-column analysis-main">
+      <app-panel title="Proof effort hotspots" [fill]="true" [flush]="true"
+        ><app-async-boundary
+          [isLoading]="entries.loading()"
+          [error]="entries.error()"
+          context="Loading analysis"
+          (retry)="entries.reload()"
+          ><nz-table
+            nzSize="small"
+            [nzData]="entries.data()"
+            [nzShowPagination]="false"
+            [nzFrontPagination]="false"
+            #table
+            ><thead>
+              <tr>
+                <th [nzSortFn]="byName">Property</th>
+                <th [nzSortFn]="byTime" nzSortOrder="descend" nzWidth="90px" nzAlign="right">Time</th>
+                <th nzWidth="100px">Type</th>
+                <th nzWidth="110px" nzAlign="right">Engine depth</th>
+                <th nzWidth="110px">Complexity</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.data; track row.property) {
+                <tr>
+                  <td class="mono">{{ row.property }}</td>
+                  <td class="mono">{{ row.seconds.toFixed(1) }}s</td>
+                  <td>{{ row.propertyType }}</td>
+                  <td>{{ row.engineDepth }}</td>
+                  <td>
+                    <nz-tag
+                      [nzColor]="
+                        row.complexity === 'High' ? 'error' : row.complexity === 'Med' ? 'warning' : 'success'
+                      "
+                      >{{ row.complexity }}</nz-tag
+                    >
+                  </td>
+                </tr>
+              }
+            </tbody></nz-table
+          ></app-async-boundary
+        ></app-panel
+      >
+    </div>
+    <div class="split-column" style="width: 340px">
+      <app-panel title="Complexity Manager" [fill]="true"
+        ><app-async-boundary
+          [isLoading]="buckets.loading()"
+          [error]="buckets.error()"
+          context="Loading analysis"
+          (retry)="buckets.reload()"
+          ><div class="metric-tile-grid metric-tile-grid--compact">
+            <app-metric-tile label="High" [value]="buckets.data().high" tone="error" /><app-metric-tile
+              label="Medium"
+              [value]="buckets.data().medium"
+              tone="warning"
+            /><app-metric-tile
+              label="Low / trivial"
+              [value]="buckets.data().low"
+              tone="success"
+            /></div></app-async-boundary
+        ><nz-alert
+          class="profiler-hint"
+          nzType="info"
+          nzShowIcon
+          nzMessage="Where to spend effort"
+          nzDescription="Properties are classified by structure — FSM, datapath, counter, arithmetic. Tackle high-complexity targets with abstraction or assume-guarantee in Proof Structure rather than raising the time limit."
+      /></app-panel>
+    </div></div
+></app-screen-container>

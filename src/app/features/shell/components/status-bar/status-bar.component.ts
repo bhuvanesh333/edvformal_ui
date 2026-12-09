@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { RunStateService } from '@features/run-log/run-state.service';
-import { ShellStateService } from '../../shell-state.service';
-import { env } from '@config/env';
-import { EditorStateService } from '@features/editor/editor-state.service';
-import { WorkspaceStateService } from '@features/workspace/workspace-state.service';
 @Component({
   selector: 'app-status-bar',
   standalone: true,
@@ -14,11 +10,11 @@ import { WorkspaceStateService } from '@features/workspace/workspace-state.servi
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusBarComponent {
-  readonly state = inject(WorkspaceStateService);
-  readonly editor = inject(EditorStateService);
-  readonly source = env.dataSource;
   readonly run = inject(RunStateService);
-  readonly shell = inject(ShellStateService);
+  readonly startedAt = computed(() => {
+    const value = this.run.status()?.startedAt;
+    return value ? new Date(value).toLocaleTimeString() : null;
+  });
   private readonly presentation = {
     idle: { badge: 'default', label: 'NOT RUNNING' },
     running: { badge: 'processing', label: 'RUNNING' },

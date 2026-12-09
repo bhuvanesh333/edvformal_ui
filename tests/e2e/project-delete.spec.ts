@@ -54,18 +54,22 @@ test('confirms project archive, reports failure, and removes the card on success
   await page.goto('/');
   await page.locator('.launcher-workspace-card').click();
   await page.getByRole('button', { name: 'Delete demo', exact: true }).click();
-  let dialog = page.getByRole('dialog', { name: 'Delete demo?' });
+  let dialog = page.getByRole('dialog').filter({ hasText: "Delete 'demo'?" });
   await expect(dialog).toContainText('files remain on disk');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   expect(deletes).toBe(0);
-  await expect(page.getByRole('button', { name: /demo top/ })).toBeVisible();
+  await expect(page.locator('.project-picker-card').filter({ hasText: 'demo' })).toBeVisible();
   await page.getByRole('button', { name: 'Delete demo' }).click();
-  dialog = page.getByRole('dialog', { name: 'Delete demo?' });
+  dialog = page.getByRole('dialog').filter({ hasText: "Delete 'demo'?" });
   await dialog.getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('alert')).toContainText('Archive failed');
   await expect(page.getByRole('button', { name: 'Delete demo' })).toBeVisible();
   await page.getByRole('button', { name: 'Delete demo' }).click();
-  await page.getByRole('dialog', { name: 'Delete demo?' }).getByRole('button', { name: 'Delete' }).click();
+  await page
+    .getByRole('dialog')
+    .filter({ hasText: "Delete 'demo'?" })
+    .getByRole('button', { name: 'Delete' })
+    .click();
   await expect(page.getByRole('button', { name: 'Delete demo' })).toHaveCount(0);
   expect(deletes).toBe(2);
 });

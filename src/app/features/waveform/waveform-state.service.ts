@@ -7,6 +7,7 @@ import type {
   SignalGroupNode,
   SignalRadix,
   StoredMarkerPair,
+  TransitionSearchMode,
   WaveformBookmark,
   WaveformTrack,
 } from '@core/domain/models/waveform';
@@ -18,6 +19,7 @@ import {
   selectSignalIdsByName,
   trackLabel,
 } from '@core/services/waveform/waveformHierarchy';
+import { formatSimulationTime } from '@core/services/waveform/waveformTime';
 import { bitTransitions, formatSignalValue, vectorBitValue } from '@core/services/waveform/signalValues';
 import * as groupOperations from '@core/services/waveform/signalGroups';
 import type { VcdSource } from '@core/ports/VcdEnginePort';
@@ -30,6 +32,9 @@ export interface TraceSourceContext {
   readonly projectId: string;
   readonly topModule: string;
 }
+
+/** Smallest viewport, in ticks. */
+const MIN_SPAN = 2n;
 
 @Injectable({ providedIn: 'root' })
 export class WaveformStateService {
@@ -61,6 +66,11 @@ export class WaveformStateService {
   readonly values = signal<Readonly<Record<string, string>>>({});
   readonly query = signal('');
   readonly radix = signal<SignalRadix>('hex');
+  readonly transitionSearchMode = signal<TransitionSearchMode>('transition');
+  /** null searches every signal on the wave. */
+  readonly transitionSearchSignalId = signal<number | null>(null);
+  readonly transitionSearchValue = signal('');
+  readonly navigationStatus = signal('');
   readonly rendererPreference = signal<'auto' | 'webgl2' | 'canvas2d'>(this.loadRendererPreference());
   private loadRendererPreference(): 'auto' | 'webgl2' | 'canvas2d' {
     const value = shellStorage.read<unknown>('waveform-renderer', 'auto');
@@ -151,6 +161,8 @@ export class WaveformStateService {
     this.expandedBusIds.set(new Set());
     this.radixById.set({});
     this.markerPairs.set([]);
+    this.transitionSearchSignalId.set(null);
+    this.navigationStatus.set('');
     this.error.set('');
     this.loading.set(true);
     this.progress.set(0);
@@ -367,16 +379,22 @@ export class WaveformStateService {
       );
     }
   }
-  zoom(factor: number) {
-    const session = this.session();
-    if (!session) return;
-    const span = this.end() - this.start();
-    const newSpan = (span * BigInt(Math.round(factor * 1000))) / 1000n;
-    const center = this.cursor() ?? (this.start() + this.end()) / 2n;
-    this.setWindow(center - newSpan / 2n, center + newSpan / 2n);
+  /** Scales the span by `factor` (<1 zooms in), keeping the time at `anchorRatio` of the window fixed (0.5 = centre). */
+  zoom(factor: number, anchorRatio = 0.5) {
+    if (!this.session()) return;
+    const start = this.start();
+    const span = this.end() - start > MIN_SPAN ? this.end() - start : MIN_SPAN;
+    const permille = (value: number) => BigInt(Math.round(value * 1000));
+    const scaled = (span * permille(factor)) / 1000n;
+    const newSpan = scaled > MIN_SPAN ? scaled : MIN_SPAN;
+    const anchorTime = start + (span * permille(anchorRatio)) / 1000n;
+    const newStart = anchorTime - (newSpan * permille(anchorRatio)) / 1000n;
+    this.setWindow(newStart, newStart + newSpan);
   }
-  pan(direction: -1 | 1) {
-    const delta = ((this.end() - this.start()) / 4n) * BigInt(direction);
+  /** Shifts the window by `fraction` of its span in `direction` (default a quarter span). */
+  pan(direction: -1 | 1, fraction = 0.25) {
+    const delta =
+      ((this.end() - this.start()) * BigInt(Math.round(fraction * 1000)) * BigInt(direction)) / 1000n;
     this.setWindow(this.start() + delta, this.end() + delta);
   }
   setWindow(start: bigint, end: bigint) {
@@ -441,6 +459,52 @@ export class WaveformStateService {
       mode: 'transition',
     });
     if (result.ok && result.value) await this.selectTime(BigInt(result.value.time));
+  }
+  /** Previous/next match for the toolbar's transition search (mirrors the React toolbar). */
+  async searchTransition(direction: -1 | 1) {
+    const session = this.session();
+    if (!session) return;
+    const searchId = this.transitionSearchSignalId();
+    const signalIds = searchId !== null ? [searchId] : [...this.selectedIds()];
+    if (signalIds.length === 0) {
+      this.navigationStatus.set('Add a signal to the wave first.');
+      return;
+    }
+    const mode = this.transitionSearchMode();
+    const result = await this.engine.findTransition({
+      sessionId: session.sessionId,
+      signalIds,
+      from: (this.cursor() ?? BigInt(session.minTime)).toString(),
+      direction,
+      mode,
+      ...(mode === 'value' ? { value: this.transitionSearchValue() } : {}),
+    });
+    if (this.session()?.sessionId !== session.sessionId) return;
+    if (!result.ok) {
+      this.navigationStatus.set('Transition search failed.');
+      return;
+    }
+    if (!result.value) {
+      this.navigationStatus.set(`No ${mode} found ${direction === 1 ? 'after' : 'before'} the cursor.`);
+      return;
+    }
+    const time = BigInt(result.value.time);
+    this.goToTime(time);
+    this.navigationStatus.set(
+      `${formatSimulationTime(time, session.timescale)} · value ${result.value.value}`,
+    );
+  }
+  /** Drops every per-signal radix override so the common radix applies everywhere. */
+  applyRadixToAll() {
+    this.radixById.set({});
+  }
+  clearMarkers() {
+    this.markerPairs.set([]);
+  }
+  clearSignals() {
+    this.selectedIds.set([]);
+    this.highlightedIds.set([]);
+    this.expandedBusIds.set(new Set());
   }
   bookmark(label: string) {
     const time = this.cursor();

@@ -23,7 +23,7 @@ describe('Angular theme authoring', () => {
     state.edit(original);
     state.patch({
       name: 'Preview',
-      typography: { fontSize: 18 },
+      typography: { fontSize: 18, fontFamily: 'Georgia, serif', monoFamily: 'Consolas, monospace' },
       shape: { radius: 12, controlHeight: 40, lineWidth: 2 },
     });
     expect(state.active()).toEqual(original);
@@ -31,12 +31,21 @@ describe('Angular theme authoring', () => {
     TestBed.tick();
     expect(state.active().name).toBe('Preview');
     expect(document.documentElement.style.getPropertyValue('--edv-control-height')).toBe('40px');
+    expect(document.documentElement.style.getPropertyValue('--edv-font-size')).toBe('18px');
+    expect(document.documentElement.style.getPropertyValue('--edv-sans')).toBe('Georgia, serif');
+    expect(document.documentElement.style.getPropertyValue('--edv-mono')).toBe('Consolas, monospace');
     expect(loadActiveThemeId(DEFAULT_THEME_ID)).toBe(original.id);
     expect(loadCustomThemes()).toEqual([]);
     state.revert();
     TestBed.tick();
     expect(state.active()).toEqual(original);
     expect(state.draft()?.typography.fontSize).toBe(original.typography.fontSize);
+    expect(document.documentElement.style.getPropertyValue('--edv-sans')).toBe(
+      original.typography.fontFamily,
+    );
+    expect(document.documentElement.style.getPropertyValue('--edv-mono')).toBe(
+      original.typography.monoFamily,
+    );
   });
   it('saves a new theme under a collision-free name and edits it without changing identity', () => {
     const state = harness();
@@ -88,4 +97,23 @@ describe('Angular theme authoring', () => {
     expect(state.draft()).toBeNull();
     expect(state.preview()).toBeNull();
   });
+});
+
+it('applies compact and spacious sizing consistently to controls, tables and panels', () => {
+  const state = harness();
+  const base = state.active().shape.controlHeight;
+  state.edit(state.active());
+  state.patch({ density: 'compact' });
+  state.previewDraft();
+  TestBed.tick();
+  const css = document.documentElement.style;
+  expect(css.getPropertyValue('--edv-control-height')).toBe(base - 2 + 'px');
+  expect(css.getPropertyValue('--edv-table-cell-block')).toBe('2px');
+  expect(css.getPropertyValue('--edv-card-header-height')).toBe('30px');
+  state.patch({ density: 'spacious' });
+  state.previewDraft();
+  TestBed.tick();
+  expect(css.getPropertyValue('--edv-control-height')).toBe(base + 4 + 'px');
+  expect(css.getPropertyValue('--edv-table-cell-block')).toBe('8px');
+  expect(css.getPropertyValue('--edv-card-header-height')).toBe('40px');
 });

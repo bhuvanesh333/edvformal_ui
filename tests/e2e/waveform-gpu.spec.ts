@@ -10,10 +10,11 @@ test('falls back when the GPU context is lost and resumes when restored', async 
   );
   await page.goto('/');
   await page.getByRole('button', { name: /soc_top_fpv/ }).click();
+  await page.getByRole('button', { name: /Create a project/ }).click();
   await page.getByLabel('Project name', { exact: true }).fill('gpu_context');
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.getByRole('button', { name: /Formal property verification/ }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Create Project', exact: true }).click();
+  await page.getByRole('button', { name: /Continue in FPV/ }).click();
   await page.keyboard.press('ControlOrMeta+2');
   await page.getByRole('button', { name: 'Load sample trace', exact: true }).click();
   const gpu = page.locator('app-waveform-canvas canvas[aria-hidden=true]');

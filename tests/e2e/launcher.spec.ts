@@ -19,5 +19,5 @@ test('searches recent workspaces and opens one by path', async ({ page }) => {
   await expect(cards).toHaveCount(0);
   await search.fill('');
   await cards.first().click();
-  await expect(page.getByText('Choose a project to open.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a project', exact: true })).toBeVisible();
 });

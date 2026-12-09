@@ -4,6 +4,80 @@
 @if (shell.showModeChoice()) {
   <app-app-mode-choice-overlay />
 }
+@if (shell.openModal() === 'find-in-files') {
+  <app-find-in-files-modal (closed)="close()" />
+}
+@if (shell.openModal() === 'open-file') {
+  <nz-modal
+    [nzVisible]="true"
+    nzTitle="Open File in Editor"
+    [nzWidth]="640"
+    [nzFooter]="null"
+    (nzOnCancel)="close()"
+  >
+    <ng-container *nzModalContent>
+      @if (dialogError()) {
+        <nz-alert nzType="error" nzShowIcon [nzMessage]="dialogError()" />
+      }
+      <nz-table
+        nzSize="small"
+        [nzData]="sourceChoices()"
+        [nzLoading]="dialogBusy()"
+        [nzShowPagination]="false"
+        [nzFrontPagination]="false"
+      >
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Path</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (path of sourceChoices(); track path) {
+            <tr>
+              <td>
+                <button class="text-button mono" type="button" (click)="openFile(path)">
+                  {{ path.split('/').pop() }}
+                </button>
+              </td>
+              <td class="mono">{{ path }}</td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </ng-container>
+  </nz-modal>
+}
+@if (shell.openModal() === 'add-files' || shell.openModal() === 'add-directory') {
+  <nz-modal
+    [nzVisible]="true"
+    [nzTitle]="shell.openModal() === 'add-directory' ? 'Add Directory' : 'Add Source Files'"
+    [nzOkText]="shell.openModal() === 'add-directory' ? 'Scan & Add' : 'Add'"
+    [nzOkLoading]="dialogBusy()"
+    (nzOnOk)="addSources()"
+    (nzOnCancel)="close()"
+  >
+    <ng-container *nzModalContent>
+      @if (dialogError()) {
+        <nz-alert nzType="error" nzShowIcon [nzMessage]="dialogError()" />
+      }
+      <p class="ant-typography ant-typography-secondary">
+        {{
+          shell.openModal() === 'add-directory'
+            ? 'Recursively add all .v/.sv files under a directory.'
+            : 'Add Verilog or SystemVerilog files (.v, .sv, .svh, .sva). Globs are supported; separate multiple entries with spaces.'
+        }}
+      </p>
+      <input
+        nz-input
+        aria-label="Source paths"
+        [(ngModel)]="filePattern"
+        [placeholder]="shell.openModal() === 'add-directory' ? '/home/eda/rtl' : 'rtl/**/*.sv fv/props/*.sva'"
+        (keydown.enter)="addSources()"
+      />
+    </ng-container>
+  </nz-modal>
+}
 
 <nz-modal
   [nzVisible]="shell.openModal() === 'about'"
@@ -56,6 +130,7 @@
 <nz-modal
   [nzVisible]="shell.openModal() === 'shortcuts'"
   nzTitle="Keyboard Shortcuts"
+  nzClassName="keyboard-shortcuts-modal"
   [nzWidth]="560"
   nzOkText="OK"
   (nzOnOk)="close()"
@@ -73,7 +148,9 @@
         @for (row of table.data; track row.keys) {
           <tr>
             <td>
-              <code class="ant-typography">{{ row.keys }}</code>
+              <span class="ant-typography"
+                ><code>{{ row.keys }}</code></span
+              >
             </td>
             <td>{{ row.action }}</td>
           </tr>

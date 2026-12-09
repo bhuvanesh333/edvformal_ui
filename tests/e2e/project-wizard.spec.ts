@@ -147,13 +147,14 @@ test('scans ZIP modules, retries multipart upload without recreating the project
   });
   await page.goto('/');
   await page.getByRole('button', { name: /upload_workspace/ }).click();
+  await page.getByRole('button', { name: /Create a project/ }).click();
   await page.getByLabel('Project name', { exact: true }).fill('bad-name');
   await page.getByRole('button', { name: /Next/ }).click();
   await expect(page.getByRole('alert')).toContainText('Hyphens');
   await page.getByLabel('Project name', { exact: true }).fill('zip project');
   await page.getByRole('button', { name: /Next/ }).click();
   await page
-    .getByLabel('Source files', { exact: true })
+    .locator('.wizard-sources-card input[type=file]')
     .setInputFiles(fileURLToPath(new URL('../fixtures/project-sources.zip', import.meta.url)));
   await page.getByRole('button', { name: /Next/ }).click();
   await page.getByLabel('Top module', { exact: true }).click();
@@ -167,7 +168,8 @@ test('scans ZIP modules, retries multipart upload without recreating the project
   await expect(page.getByRole('alert')).toContainText('source upload failed');
   await expect(page.getByRole('button', { name: 'Continue without sources', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Retry source upload', exact: true }).click();
-  await page.getByRole('button', { name: /Formal connectivity verification/ }).click();
+  await page.locator('.app-mode-card').filter({ hasText: 'FCV' }).click();
+  await page.getByRole('button', { name: /Continue in FCV/ }).click();
   await expect(page).toHaveURL(/\/files$/);
   await expect(page.getByRole('tab', { name: 'chip.sv', exact: true })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'run.tcl', exact: true })).toBeVisible();
@@ -177,7 +179,7 @@ test('scans ZIP modules, retries multipart upload without recreating the project
     .getByRole('button', { name: /Browse/ })
     .first()
     .click();
-  let picker = page.getByRole('dialog', { name: /Select design files/ });
+  let picker = page.getByRole('dialog').filter({ hasText: /Select design files/ });
   await picker.getByRole('row', { name: '../design/rtl/chip.sv' }).click();
   await expect(picker.getByRole('row', { name: '../run/rules.csv' })).toHaveCount(0);
   await picker.getByRole('button', { name: 'OK', exact: true }).click();
@@ -186,13 +188,13 @@ test('scans ZIP modules, retries multipart upload without recreating the project
     .getByRole('button', { name: /Browse/ })
     .nth(1)
     .click();
-  picker = page.getByRole('dialog', { name: /Select file list files/ });
+  picker = page.getByRole('dialog').filter({ hasText: /Select file list files/ });
   await picker.getByRole('row', { name: '../design/rtl/sources.f' }).click();
   await expect(picker.getByRole('row', { name: '../design/rtl/chip.sv' })).toHaveCount(0);
   await picker.getByRole('button', { name: 'OK', exact: true }).click();
   await expect(page.getByLabel('File list').first()).toHaveValue('../design/rtl/sources.f');
   await page.getByRole('button', { name: /Browse/ }).click();
-  picker = page.getByRole('dialog', { name: /Select connectivity files/ });
+  picker = page.getByRole('dialog').filter({ hasText: /Select connectivity files/ });
   await picker.getByRole('row', { name: '../run/rules.csv' }).click();
   await picker.getByRole('button', { name: 'OK', exact: true }).click();
   await expect(page.getByLabel('Connectivity file')).toHaveValue('../run/rules.csv');

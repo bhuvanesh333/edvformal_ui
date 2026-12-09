@@ -1,1 +1,86 @@
-<p>clock-viewer-screen works!</p>
+<app-screen-container [padded]="false" class="migrated-analysis"
+  ><app-readout-header
+    eyebrow="Setup · Clocks"
+    title="Clock Viewer"
+    [context]="clocks.data().length + ' domains'"
+    [metrics]="metrics()"
+  />
+  <div class="split-row">
+    <div class="split-column analysis-main">
+      <app-panel title="Clock Checks" [fill]="true" [flush]="true"
+        ><app-async-boundary
+          [isLoading]="clocks.loading()"
+          [error]="clocks.error()"
+          context="Loading clocks"
+          (retry)="clocks.reload()"
+          ><nz-table
+            nzSize="small"
+            [nzData]="clocks.data()"
+            [nzShowPagination]="false"
+            [nzFrontPagination]="false"
+            #table
+            ><thead>
+              <tr>
+                <th nzWidth="130px">Clock</th>
+                <th nzWidth="100px">Type</th>
+                <th nzWidth="80px" nzAlign="right">Factor</th>
+                <th nzWidth="140px">Status</th>
+                <th>Derived from</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.data; track row.id) {
+                <tr>
+                  <td class="mono">{{ row.name }}</td>
+                  <td>{{ row.clockType }}</td>
+                  <td class="mono">{{ row.factor ?? '—' }}</td>
+                  <td>
+                    <nz-tag [nzColor]="row.isDefined ? 'success' : 'warning'">{{
+                      row.isDefined ? 'defined' : row.issue || 'undefined'
+                    }}</nz-tag>
+                  </td>
+                  <td class="mono">{{ row.derivedFrom || '—' }}</td>
+                </tr>
+              }
+            </tbody></nz-table
+          ></app-async-boundary
+        ></app-panel
+      ><app-panel title="Clock Waveform" [height]="190" [flush]="true" [scroll]="false"
+        ><div class="canvas-host"><canvas #canvas aria-label="Clock waveforms"></canvas></div
+      ></app-panel>
+    </div>
+    <div class="split-column" style="width: 280px">
+      <app-panel title="Debugging Tools" [fill]="true"
+        ><span class="section-title">Declare clock</span
+        ><app-key-value-list
+          [entries]="[
+            { key: 'signal', label: 'signal', value: 'clk' },
+            { key: 'factor', label: 'factor', value: 1 },
+          ]"
+        /><button
+          nz-button
+          nzSize="small"
+          nzType="primary"
+          class="panel-actions"
+          (click)="message.success('clock clk -factor 1')"
+        >
+          Declare Clock</button
+        ><nz-divider class="panel-divider" />
+        @for (clock of problems(); track clock.id) {
+          <nz-alert
+            nzType="warning"
+            nzShowIcon
+            class="clock-problem"
+            [nzMessage]="clock.name + ': ' + (clock.issue || 'undefined')"
+            nzDescription="No clock defined in the driving logic. Locate the source, then declare or constrain it."
+            [nzAction]="driver"
+          /><ng-template #driver
+            ><button nz-button nzSize="small" (click)="router.navigateByUrl('/source')">
+              Show Driver
+            </button></ng-template
+          >
+        }
+      </app-panel>
+    </div>
+  </div></app-screen-container
+>

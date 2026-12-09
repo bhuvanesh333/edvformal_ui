@@ -121,10 +121,13 @@ export function registerLspProviders(monaco: typeof monacoNs, context: LspContex
   const disposables: monacoNs.IDisposable[] = [];
 
   /** Shared preamble: both providers need a live client and a synced buffer. */
-  const prepare = (model: monacoNs.editor.ITextModel) => {
+  const prepare = async (model: monacoNs.editor.ITextModel) => {
     const client = context.client();
     const projectRoot = context.projectRoot();
     if (!client || !projectRoot) return null;
+
+    await client.start();
+    if (context.client() !== client || context.projectRoot() !== projectRoot) return null;
 
     const uri = toFileUri(projectRoot, modelPath(model));
     // Sync on every query rather than on change: the server must answer
@@ -138,9 +141,9 @@ export function registerLspProviders(monaco: typeof monacoNs, context: LspContex
     disposables.push(
       monaco.languages.registerDefinitionProvider(language, {
         async provideDefinition(model, position) {
-          const ready = prepare(model);
-          if (!ready) return null;
           try {
+            const ready = await prepare(model);
+            if (!ready) return null;
             const locations = await ready.client.definition(ready.uri, {
               line: position.lineNumber - 1,
               character: position.column - 1,
@@ -161,9 +164,9 @@ export function registerLspProviders(monaco: typeof monacoNs, context: LspContex
     disposables.push(
       monaco.languages.registerReferenceProvider(language, {
         async provideReferences(model, position, referenceContext) {
-          const ready = prepare(model);
-          if (!ready) return null;
           try {
+            const ready = await prepare(model);
+            if (!ready) return null;
             const locations = await ready.client.references(
               ready.uri,
               { line: position.lineNumber - 1, character: position.column - 1 },

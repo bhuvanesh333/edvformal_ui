@@ -1,5 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { injectService, TOKENS } from '@core/di/providers';
+import { injectService, TOKENS, SERVICE_CONTAINER } from '@core/di/providers';
+import { inject } from '@angular/core';
 import { domainError, err, ok, type DomainError, type Result } from '@core/result/Result';
 
 export interface EditorDocument {
@@ -21,6 +22,7 @@ export class EditorStateService {
     column: number;
   } | null>(null);
   private readonly files = injectService(TOKENS.WorkspaceFiles);
+  private readonly container = inject(SERVICE_CONTAINER);
   private readonly documentsState = signal<ReadonlyMap<string, EditorDocument>>(new Map());
   private readonly activeKey = signal<string | null>(null);
   private readonly errorState = signal<DomainError | null>(null);
@@ -98,6 +100,38 @@ export class EditorStateService {
     return ok(undefined);
   }
 
+  /** Closes many documents at once (Close Others / Close All); callers confirm dirty ones first. */
+  closeMany(projectId: string, paths: readonly string[]): void {
+    const closed = new Set(paths.map((path) => keyFor(projectId, path)));
+    if (closed.size === 0) return;
+    const keys = [...this.documentsState().keys()];
+    const active = this.activeKey();
+    const index = keys.findIndex((key) => closed.has(key));
+    this.documentsState.update((items) => {
+      const next = new Map(items);
+      for (const key of closed) next.delete(key);
+      return next;
+    });
+    if (active !== null && closed.has(active)) {
+      this.selectionVersion++;
+      const remaining = [...this.documentsState().keys()];
+      this.activeKey.set(remaining[Math.min(index, remaining.length - 1)] ?? null);
+    }
+  }
+
+  /** Exchanges two open documents' tab positions (React `explorerTabsSwapped`); no-op if either is not open. */
+  swapDocuments(projectId: string, a: string, b: string): void {
+    const keyA = keyFor(projectId, a);
+    const keyB = keyFor(projectId, b);
+    if (keyA === keyB) return;
+    const entries = [...this.documentsState().entries()];
+    const i = entries.findIndex(([key]) => key === keyA);
+    const j = entries.findIndex(([key]) => key === keyB);
+    if (i === -1 || j === -1) return;
+    [entries[i], entries[j]] = [entries[j], entries[i]];
+    this.documentsState.set(new Map(entries));
+  }
+
   relocate(projectId: string, from: string, to: string): void {
     const prefix = from + '/';
     const active = this.activeKey();
@@ -130,7 +164,7 @@ export class EditorStateService {
     const key = keyFor(projectId, path);
     const document = this.documentsState().get(key);
     if (!document || document.content !== document.savedContent || this.saving.has(key)) return;
-    const result = await this.files.readFile(projectId, path);
+    const result = await this.readText(projectId, path);
     const current = this.documentsState().get(key);
     if (
       !current ||
@@ -149,7 +183,7 @@ export class EditorStateService {
   }
 
   private async readDocument(projectId: string, path: string): Promise<Result<EditorDocument>> {
-    const result = await this.files.readFile(projectId, path);
+    const result = await this.readText(projectId, path);
     if (!result.ok) {
       this.errorState.set(result.error);
       return result;
@@ -168,7 +202,11 @@ export class EditorStateService {
 
   private async writeDocument(key: string, document: EditorDocument): Promise<Result<string>> {
     this.errorState.set(null);
-    const result = await this.files.writeFile(document.projectId, document.path, document.content);
+    const legacy = document.projectId === 'legacy';
+    const written = legacy
+      ? await this.container.resolve(TOKENS.ProjectRepository).writeFile(document.path, document.content)
+      : await this.files.writeFile(document.projectId, document.path, document.content);
+    const result = written.ok ? ok(legacy ? document.content : (written.value as string)) : written;
     if (!result.ok) {
       this.errorState.set(result.error);
       return result;
@@ -185,5 +223,10 @@ export class EditorStateService {
 
   private store(key: string, document: EditorDocument): void {
     this.documentsState.update((items) => new Map(items).set(key, document));
+  }
+  private readText(projectId: string, path: string): Promise<Result<string>> {
+    return projectId === 'legacy'
+      ? this.container.resolve(TOKENS.ProjectRepository).readFile(path)
+      : this.files.readFile(projectId, path);
   }
 }

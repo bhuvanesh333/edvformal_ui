@@ -1,1 +1,69 @@
-<p>equivalence-check-screen works!</p>
+<app-screen-container [padded]="false" class="migrated-analysis"
+  ><app-readout-header
+    eyebrow="Equivalence · Miter"
+    title="Equivalence Check"
+    context="alu_v1 ↔ alu_v2"
+    [metrics]="metrics()"
+    ><div readoutActions class="analysis-actions">
+      <button nz-button nzSize="small" nzType="primary" (click)="points.reload()">Re-run</button
+      ><button nz-button nzSize="small" (click)="message.success('Exported fec_report.html')">Export</button>
+    </div></app-readout-header
+  >
+  <div class="split-row">
+    <div class="split-column analysis-main">
+      <app-panel title="Equivalence Points" [fill]="true" [flush]="true"
+        ><app-async-boundary
+          [isLoading]="points.loading()"
+          [error]="points.error()"
+          context="Loading analysis"
+          (retry)="points.reload()"
+          ><nz-table
+            nzSize="small"
+            [nzData]="points.data()"
+            [nzShowPagination]="false"
+            [nzFrontPagination]="false"
+            #table
+            ><thead>
+              <tr>
+                <th nzWidth="118px">Status</th>
+                <th nzWidth="140px">Output</th>
+                <th nzWidth="140px">Ref (v1)</th>
+                <th nzWidth="140px">Impl (v2)</th>
+                <th>Ops covered</th>
+                <th nzWidth="70px" nzAlign="right">Depth</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.data; track row.id) {
+                <tr>
+                  <td><app-status-tag [status]="row.status" /></td>
+                  <td class="mono">{{ row.output }}</td>
+                  <td class="mono">{{ row.referenceSignal }}</td>
+                  <td class="mono">{{ row.implementationSignal }}</td>
+                  <td>{{ row.operationsCovered }}</td>
+                  <td>{{ row.depth }}</td>
+                </tr>
+              }
+            </tbody></nz-table
+          ></app-async-boundary
+        ></app-panel
+      ><app-panel title="Counterexample" [subtitle]="cex.data()?.output" [height]="230"
+        ><div panelExtra class="analysis-actions">
+          <button nz-button nzSize="small" (click)="router.navigateByUrl('/waveform')">
+            View in Waveform</button
+          ><button nz-button nzSize="small" (click)="router.navigateByUrl('/source')">Show Difference</button>
+        </div>
+        <app-async-boundary
+          [isLoading]="cex.loading()"
+          [error]="cex.error()"
+          context="Loading analysis"
+          (retry)="cex.reload()"
+          ><app-key-value-list [entries]="details()" /></app-async-boundary
+      ></app-panel>
+    </div>
+    <div class="split-column" style="width: 280px">
+      <app-panel title="Miter Circuit" [fill]="true" [flush]="true" [scroll]="false"
+        ><div class="canvas-host"><canvas #canvas aria-label="Equivalence miter circuit"></canvas></div
+      ></app-panel>
+    </div></div
+></app-screen-container>

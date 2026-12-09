@@ -1,1 +1,103 @@
-<p>proof-grid-screen works!</p>
+<app-screen-container [padded]="false" class="migrated-analysis"
+  ><app-readout-header
+    eyebrow="FPV · Orchestration"
+    title="ProofGrid Manager"
+    [context]="'thread ' + active()"
+    [metrics]="metrics()"
+  />
+  <div class="split-row">
+    <div class="split-column analysis-main">
+      <app-panel title="Proof Threads" [fill]="true" [flush]="true"
+        ><div panelExtra class="analysis-actions">
+          <button nz-button nzSize="small" (click)="message.info('Added an engine to the selected thread')">
+            + Engine</button
+          ><button
+            nz-button
+            nzSize="small"
+            (click)="message.info('Removed an engine from the selected thread')"
+          >
+            − Engine
+          </button>
+        </div>
+        <app-async-boundary
+          [isLoading]="threads.loading()"
+          [error]="threads.error()"
+          context="Loading analysis"
+          (retry)="threads.reload()"
+          ><nz-table
+            nzSize="small"
+            [nzData]="threads.data()"
+            [nzShowPagination]="false"
+            [nzFrontPagination]="false"
+            ><thead>
+              <tr>
+                <th nzWidth="80px">Thread</th>
+                <th>Target</th>
+                <th nzWidth="118px">Status</th>
+                <th nzWidth="180px">Engine mode</th>
+                <th nzWidth="160px">Progress</th>
+                <th nzWidth="96px" nzAlign="right">Elapsed</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of threads.data(); track row.id) {
+                <tr
+                  tabindex="0"
+                  class="property-row"
+                  [class.property-row--selected]="row.id === active()"
+                  (click)="selected.set(row.id)"
+                  (keydown.enter)="selected.set(row.id)"
+                >
+                  <td class="mono">{{ row.id }}</td>
+                  <td class="mono">{{ row.target }}</td>
+                  <td><app-status-tag [status]="row.status" /></td>
+                  <td class="mono">{{ row.engineMode }}</td>
+                  <td>
+                    <nz-progress nzSize="small" [nzPercent]="percent(row)" [nzFormat]="formatProgress(row)" />
+                  </td>
+                  <td class="mono">{{ formatElapsed(row.elapsedSeconds) }}</td>
+                </tr>
+              }
+            </tbody></nz-table
+          ></app-async-boundary
+        ></app-panel
+      ><app-panel title="Engine List" [subtitle]="active()" [height]="260" [flush]="true"
+        ><app-async-boundary
+          [isLoading]="jobs.loading()"
+          [error]="jobs.error()"
+          context="Loading analysis"
+          (retry)="jobs.reload()"
+          ><nz-table
+            nzSize="small"
+            [nzData]="jobs.data()"
+            [nzShowPagination]="false"
+            [nzFrontPagination]="false"
+            #table
+            ><thead>
+              <tr>
+                <th nzWidth="60px">Job</th>
+                <th nzWidth="90px">Engine</th>
+                <th nzWidth="120px">Mode</th>
+                <th nzWidth="90px">PID</th>
+                <th nzWidth="118px">Status</th>
+                <th nzWidth="80px" nzAlign="right">Depth</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.data; track row.id) {
+                <tr>
+                  <td class="mono">{{ row.id }}</td>
+                  <td class="mono">{{ row.engine }}</td>
+                  <td>{{ row.mode }}</td>
+                  <td class="mono">{{ row.pid || '—' }}</td>
+                  <td><app-status-tag [status]="row.status" /></td>
+                  <td class="mono">{{ row.depth ?? '—' }}</td>
+                </tr>
+              }
+            </tbody></nz-table
+          ></app-async-boundary
+        ></app-panel
+      >
+    </div>
+  </div></app-screen-container
+>

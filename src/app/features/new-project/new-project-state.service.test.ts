@@ -52,6 +52,13 @@ function source(name: string, text: string): File {
   return { name, size: text.length, lastModified: 1, text: async () => text } as File;
 }
 describe('new project wizard', () => {
+  it('reports a missing workspace instead of silently doing nothing', async () => {
+    const { state, workspace, createProject } = harness();
+    workspace.set(null);
+    expect(await state.create()).toBeNull();
+    expect(createProject).not.toHaveBeenCalled();
+    expect(state.error()).toBe('No workspace is open — cannot create a project.');
+  });
   it('scans HDL and ZIP sources, ignores comments and resolves the first declaration path', async () => {
     const { state } = harness();
     state.addFiles([

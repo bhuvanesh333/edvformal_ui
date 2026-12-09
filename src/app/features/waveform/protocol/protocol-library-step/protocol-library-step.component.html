@@ -22,17 +22,28 @@
     </div>
 
     @if (editing()) {
-      <nz-card nzSize="small" class="protocol-editor" nzTitle="Update protocol schema">
+      <nz-card nzSize="small" class="protocol-editor" [nzTitle]="editTitle()">
+        @if (editorErrors().length) {
+          <nz-alert nzType="error" nzShowIcon nzMessage="Schema errors" [nzDescription]="editorErrorList" />
+          <ng-template #editorErrorList>
+            <ul class="protocol-error-list">
+              @for (error of editorErrors(); track error) {
+                <li>{{ error }}</li>
+              }
+            </ul>
+          </ng-template>
+        }
         <textarea
           nz-input
           class="mono protocol-editor-text"
           aria-label="Protocol schema JSON"
           spellcheck="false"
           [nzAutosize]="{ minRows: 12, maxRows: 24 }"
-          [(ngModel)]="json"
+          [ngModel]="json"
+          (ngModelChange)="json = $event; editorErrors.set([])"
         ></textarea>
         <div style="display: flex; gap: 8px">
-          <button nz-button nzSize="small" type="button" (click)="editing.set(false)">Cancel</button>
+          <button nz-button nzSize="small" type="button" (click)="cancelEdit()">Cancel</button>
           <button nz-button nzSize="small" nzType="primary" type="button" (click)="saveJSON()">
             Save protocol update
           </button>
@@ -92,13 +103,19 @@
                 nzDanger
                 type="button"
                 nz-popconfirm
-                nzPopconfirmTitle="Delete this protocol?"
+                [nzPopconfirmTitle]="deleteTitle"
                 nzOkText="Delete"
                 [nzOkDanger]="true"
                 (nzOnConfirm)="state.removeSchema(choice.schema)"
               >
                 <nz-icon nzType="delete" nzTheme="outline" /><span>Delete</span>
               </button>
+              <ng-template #deleteTitle>
+                <div>Delete this protocol?</div>
+                <div class="ant-typography ant-typography-secondary">
+                  Existing VCD mappings keep their embedded copy.
+                </div>
+              </ng-template>
             }
           </div>
         </nz-card>

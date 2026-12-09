@@ -38,6 +38,7 @@
   --edv-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
   --edv-on-accent: #14161c;
   --edv-radius: 6px;
+  --edv-dialog-radius: max(8px, calc(var(--edv-radius) + 2px));
   --edv-line-width: 1px;
   --edv-shadow: 0 4px 14px rgb(0 0 0 / 45%);
   --edv-shadow-sm: 0 1px 4px rgb(0 0 0 / 35%);
@@ -289,14 +290,20 @@ body {
 
 .title-bar-project {
   flex: 1;
-  min-width: 0;
+  min-width: 96px;
+  overflow: hidden;
   text-align: center;
   pointer-events: none;
 }
 
+/* One line, truncated with an ellipsis when the window is narrow. */
 .title-bar-project-name {
+  display: block;
+  overflow: hidden;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .title-bar-project-module {
@@ -306,11 +313,15 @@ body {
 }
 
 .title-bar-trailing {
+  flex: 0 1 auto;
+  min-width: 0;
   margin-left: auto;
 }
 
 .title-bar-search {
   width: 230px;
+  min-width: 0;
+  flex-shrink: 1;
   font-family: var(--edv-mono);
   font-size: 11.5px;
 }
@@ -943,7 +954,7 @@ body {
   bottom: 0;
   width: 300px;
   border-bottom: none;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--edv-dialog-radius) var(--edv-dialog-radius) 0 0;
 }
 
 .cex-panel--fullscreen {
@@ -1025,6 +1036,48 @@ body {
   border-top: 1px solid var(--edv-line-soft);
   font-family: var(--edv-mono);
   font-size: 11px;
+}
+
+/* NG-ZORRO renders an empty badge label; React omits it entirely. */
+.status-bar .ant-badge-status-text:empty {
+  display: none;
+}
+.status-bar .ant-badge {
+  font-family: var(--edv-sans);
+  font-size: var(--edv-font-size, 13px);
+}
+.status-bar .ant-badge-status-dot {
+  width: calc(var(--edv-font-size-sm, 10px) / 2);
+  height: calc(var(--edv-font-size-sm, 10px) / 2);
+}
+
+/* Ant Design's dark semantic dots use the palette tone at 85% over #141414. */
+.status-bar {
+  --status-error: var(--edv-error);
+  --status-success: var(--edv-success);
+  --status-warning: var(--edv-warning);
+  --status-info: var(--edv-info);
+}
+[data-theme-mode='dark'] .status-bar {
+  --status-error: color-mix(in srgb, var(--edv-error) 85%, #141414);
+  --status-success: color-mix(in srgb, var(--edv-success) 85%, #141414);
+  --status-warning: color-mix(in srgb, var(--edv-warning) 85%, #141414);
+  --status-info: color-mix(in srgb, var(--edv-info) 85%, #141414);
+}
+.status-bar .ant-badge-status-error {
+  background-color: var(--status-error);
+}
+.status-bar .ant-badge-status-success {
+  background-color: var(--status-success);
+}
+.status-bar .ant-badge-status-warning {
+  background-color: var(--status-warning);
+}
+.status-bar .ant-badge-status-processing {
+  background-color: var(--status-info);
+}
+.status-bar .ant-badge-status-processing::after {
+  border-color: var(--status-info);
 }
 
 .status-bar--empty {
@@ -1176,6 +1229,26 @@ body {
 .run-log-tabs {
   flex: 1;
   min-height: 0;
+}
+
+body .run-log-header .ant-btn.ant-btn-sm {
+  height: 24px;
+  min-height: 0;
+  padding-block: 0;
+}
+body .run-log-tabs.ant-tabs-small > .ant-tabs-nav .ant-tabs-tab {
+  padding: var(--edv-log-tab-padding, 8px) 0;
+  font-size: var(--edv-font-size, 13px);
+  line-height: var(--edv-font-line-height, 1.6153846154);
+}
+:root[data-theme-density='compact'] .run-log-tabs {
+  --edv-log-tab-padding: 4px;
+}
+body .run-log-tabs .ant-tabs-nav::before {
+  border-bottom-color: var(--edv-line-soft);
+}
+body .run-log-header .ant-badge-status-error {
+  background-color: var(--edv-error);
 }
 
 .run-log-empty {
@@ -1465,6 +1538,47 @@ body {
   flex: 1 1 140px;
 }
 
+/* Keep the Properties header's small search, filters and Columns button
+   on the same control height, including the search's inner input. */
+body .filter-bar {
+  --edv-filter-height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+}
+body .filter-bar .filter-bar-search.ant-input-affix-wrapper,
+body .filter-bar .filter-bar-select,
+body .filter-bar > .ant-btn.ant-btn-sm {
+  height: var(--edv-filter-height);
+  min-height: 0;
+}
+body .filter-bar .filter-bar-search.ant-input-affix-wrapper {
+  padding-block: 0;
+}
+body .filter-bar .filter-bar-search > input.ant-input {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  font-family: var(--edv-mono);
+}
+body .filter-bar .filter-bar-select.ant-select .ant-select-selector {
+  height: var(--edv-filter-height);
+  min-height: 0;
+  padding-block: 0;
+  align-items: center;
+}
+body .filter-bar .filter-bar-select .ant-select-selection-search-input {
+  height: calc(var(--edv-filter-height) - 2 * var(--edv-line-width, 1px));
+}
+
+/* The Properties filters share the card's title row. Avoid adding the
+   card extra slot's padding around an already padded toolbar. */
+body .properties-results-panel .panel > .ant-card-head > .ant-card-head-wrapper > .ant-card-head-title,
+body .properties-results-panel .panel > .ant-card-head > .ant-card-head-wrapper > .ant-card-extra {
+  padding-block: 0;
+}
+body .properties-results-panel .filter-bar {
+  padding-inline: 0;
+  border-bottom: 0;
+}
+
 .properties-column-menu.ant-checkbox-group {
   display: flex;
   flex-direction: column;
@@ -1473,6 +1587,8 @@ body {
 }
 
 .property-row td {
+  white-space: nowrap;
+  word-break: normal;
   height: 28px;
   padding-block: 4px !important;
 }
@@ -1938,6 +2054,106 @@ body {
   overflow: hidden;
 }
 
+/* TCL Generator: independently scrolling form and full-height live editor. */
+.tcl-generator-layout {
+  gap: 10px;
+}
+.tcl-generator-form-column {
+  flex: 1 1 0;
+}
+.tcl-generator-preview-column {
+  flex: 0 0 46%;
+  width: 46%;
+}
+body .tcl-generator .panel > .ant-card-head > .ant-card-head-wrapper > .ant-card-head-title,
+body .tcl-generator .panel > .ant-card-head > .ant-card-head-wrapper > .ant-card-extra {
+  padding-block: 6px;
+}
+body .tcl-generator .ant-btn.ant-btn-sm,
+body .tcl-generator .ant-select-single.ant-select-sm .ant-select-selector,
+body .tcl-generator .sby-filename-input.ant-input-affix-wrapper {
+  height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+  min-height: 0;
+}
+body .tcl-generator .sby-filename-input > input.ant-input {
+  height: 100%;
+  padding: 0;
+  font-family: var(--edv-mono);
+}
+body .tcl-generator .ant-form-item-control-input {
+  min-height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+}
+body .tcl-generator .ant-form-item-label > label {
+  height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+}
+body .tcl-generator .ant-collapse {
+  color: var(--edv-ink);
+  background: var(--edv-fill-soft);
+  border-color: var(--edv-line);
+  border-radius: var(--edv-radius);
+  font-size: var(--edv-font-size, 13px);
+}
+body .tcl-generator .ant-collapse > .ant-collapse-item {
+  border-color: var(--edv-line);
+}
+body .tcl-generator .ant-collapse > .ant-collapse-item > .ant-collapse-header {
+  color: var(--edv-ink);
+  padding: 8px 12px;
+}
+body .tcl-generator .ant-collapse-content,
+body .tcl-generator .ant-collapse-panel {
+  color: var(--edv-ink);
+  background: var(--edv-surface);
+  border-color: var(--edv-line);
+}
+body .tcl-generator .ant-collapse-content > .ant-collapse-content-box,
+body .tcl-generator .ant-collapse-small > .ant-collapse-item > .ant-collapse-panel > .ant-collapse-body {
+  padding: 12px;
+}
+body .tcl-generator textarea.ant-input {
+  resize: none;
+}
+body .tcl-generator .tcl-source-entry .ant-input:not(:disabled):hover {
+  border-color: var(--edv-accent);
+}
+body .tcl-generator .tcl-source-entry .ant-input:not(:disabled):focus {
+  border-color: var(--edv-accent);
+  box-shadow: 0 0 0 2px var(--edv-accent-soft);
+}
+body .tcl-generator .ant-alert {
+  border-radius: var(--edv-radius);
+}
+body .tcl-generator .ant-alert-info {
+  background: color-mix(in srgb, var(--edv-info) 7%, var(--edv-surface));
+  border-color: color-mix(in srgb, var(--edv-info) 35%, var(--edv-line-soft));
+}
+body .tcl-generator .ant-badge-status-text {
+  color: var(--edv-ink);
+  font-size: var(--edv-font-size, 13px);
+}
+.tcl-generator .sby-preview-editor app-code-editor {
+  min-height: 0;
+}
+.tcl-preview-status {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 14px;
+  min-height: var(--edv-editor-status-bar-height);
+  padding: 0 12px;
+  border-top: 1px solid var(--edv-line-soft);
+  color: var(--edv-ink-dim);
+  font-family: var(--edv-mono);
+  font-size: 10px;
+}
+.tcl-preview-readonly {
+  color: var(--edv-accent);
+}
+.tcl-generator app-tcl-validation-list {
+  flex-shrink: 0;
+}
+
 .editor-status {
   flex-shrink: 0;
   height: 24px;
@@ -2086,6 +2302,33 @@ body {
   font-family: var(--edv-mono);
   font-size: 9.5px;
   text-align: center;
+}
+
+.sby-form-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+.sby-form-stack > .ant-btn {
+  align-self: flex-start;
+}
+.sby-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.sby-entry-row > input {
+  min-width: 0;
+  flex: 1;
+}
+.sby-entry-row > .ant-btn {
+  flex-shrink: 0;
+}
+.sby-generator app-sby-validation-list {
+  flex-shrink: 0;
 }
 
 .sby-validation {
@@ -2341,6 +2584,80 @@ body {
   font-size: 10px;
 }
 
+.tcl-console-layout {
+  gap: 10px;
+}
+.tcl-console-sessions {
+  flex: 0 0 230px;
+  width: 230px;
+}
+.tcl-console-main {
+  flex: 1;
+}
+.tcl-session-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+body .tcl-console .panel > .ant-card-head > .ant-card-head-wrapper > .ant-card-head-title,
+body .tcl-console .panel > .ant-card-head > .ant-card-head-wrapper > .ant-card-extra {
+  padding-block: 6px;
+}
+body .tcl-console .ant-btn.ant-btn-sm {
+  height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+  min-height: 0;
+}
+body .tcl-console .console-tabs.ant-tabs-small > .ant-tabs-nav .ant-tabs-tab {
+  padding: 8px 0;
+  font-size: var(--edv-font-size, 13px);
+}
+body .tcl-console .console-tabs .ant-tabs-nav::before {
+  border-bottom-color: var(--edv-line-soft);
+}
+body .tcl-console .console-output {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+body .tcl-console .console-prompt input.ant-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--edv-mono);
+  font-size: 12px;
+}
+body .tcl-console .console-prompt input.ant-input:focus-visible {
+  outline: none;
+}
+body .tcl-console .session-row.ant-list-item {
+  padding: 8px 0;
+  color: var(--edv-ink);
+  border-bottom-color: var(--edv-line-soft);
+}
+body .tcl-console .ant-badge-status-success {
+  background-color: var(--edv-success);
+}
+body .tcl-console .ant-badge-status-processing {
+  background-color: var(--edv-accent);
+}
+body .tcl-console .ant-badge-status-processing::after {
+  border-color: var(--edv-accent);
+}
+body .tcl-console .ant-badge-status-default {
+  background-color: var(--edv-ink-faint);
+}
+body .tcl-console .console-line .console-link.ant-btn {
+  height: auto;
+  padding: 0;
+  font-family: var(--edv-mono);
+  font-size: 11.5px;
+}
+
 /* ===== Command palette =================================================== */
 
 .command-palette .ant-modal-content {
@@ -2468,6 +2785,57 @@ body {
 
 .connectivity-rule-grid-toolbar {
   flex-shrink: 0;
+}
+
+/* Match the React theme's small-table density and typography instead of
+   NG-ZORRO's compiled 14px type and 8px vertical cell padding. */
+.connectivity-rule-grid-table {
+  --edv-rule-cell-block: 4px;
+  --edv-rule-cell-inline: 10px;
+}
+:root[data-theme-density='compact'] .connectivity-rule-grid-table {
+  --edv-rule-cell-block: 2px;
+  --edv-rule-cell-inline: 8px;
+}
+:root[data-theme-density='spacious'] .connectivity-rule-grid-table {
+  --edv-rule-cell-block: 8px;
+  --edv-rule-cell-inline: 14px;
+}
+body .connectivity-rule-grid-table .ant-table.ant-table-small {
+  font-family: var(--edv-sans);
+  font-size: var(--edv-font-size, 13px);
+  line-height: var(--edv-font-line-height, 1.6153846154);
+}
+body .connectivity-rule-grid-table .ant-table.ant-table-small .ant-table-thead > tr > th,
+body .connectivity-rule-grid-table .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  padding: var(--edv-rule-cell-block) var(--edv-rule-cell-inline);
+  border-bottom-color: var(--edv-line-soft);
+}
+body .connectivity-rule-grid-table .ant-table.ant-table-small .ant-table-thead > tr > th {
+  background: var(--edv-fill-subtle);
+  color: var(--edv-ink);
+  font-weight: 600;
+}
+body .connectivity-rule-grid-table .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  background: var(--edv-surface);
+  color: var(--edv-ink);
+}
+body .connectivity-rule-grid-table .ant-table.ant-table-small .ant-table-tbody > tr:hover > td {
+  background: var(--edv-fill-soft);
+}
+body .connectivity-rule-grid-table .connectivity-rule-grid-action.ant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+  height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+.connectivity-rule-grid-table .ant-table-body,
+.connectivity-rule-grid-table .ant-table-header {
+  scrollbar-color: var(--edv-ink-faint) var(--edv-fill-soft);
 }
 
 .connectivity-rule-grid-file-input {
@@ -4677,7 +5045,7 @@ strong {
 .dialog {
   background: var(--edv-elevated);
   border: 1px solid var(--edv-line);
-  border-radius: 8px;
+  border-radius: var(--edv-dialog-radius);
   padding: 24px;
   width: min(90vw, 500px);
   max-height: 85vh;
@@ -4696,11 +5064,17 @@ strong {
 /* Theme shape and type scale for Angular controls. */
 body {
   font-size: var(--edv-font-size, 13px);
+  line-height: var(--edv-font-line-height, 1.6153846154);
 }
 button:not(.text-button):not(.ant-btn-sm):not(.ant-btn-lg):not(.ant-switch),
 input:not([type='checkbox']):not([type='radio']):not(.ant-input-sm):not(.ant-input-number-input),
 select {
   min-height: var(--edv-control-height, 30px);
+}
+/* Result rows are list rows, not controls: keep them compact. */
+button.search-result-row,
+button.search-result-file {
+  min-height: 0;
 }
 button,
 input:not([type='checkbox']):not([type='radio']),
@@ -4716,6 +5090,95 @@ body .ant-select-item,
 body .ant-select-selection-search-input {
   font-family: var(--edv-sans);
   font-size: var(--edv-font-size, 13px);
+}
+/* NG-ZORRO's compiled theme sheets carry fixed font defaults. Publish the
+   React theme's type scale on component roots, including overlay controls.
+   Keep explicit app typography (small descriptions, previews and code) intact. */
+body
+  :is(
+    .ant-menu,
+    .ant-menu-item,
+    .ant-menu-submenu-title,
+    .ant-menu-item-group-title,
+    .ant-input-number,
+    .ant-input-number-input,
+    .ant-input-affix-wrapper,
+    .ant-select-dropdown,
+    .ant-dropdown-menu,
+    .ant-dropdown-menu-item,
+    .ant-table,
+    .ant-card,
+    .ant-card-head,
+    .ant-card-extra,
+    .ant-descriptions,
+    .ant-descriptions-item-label,
+    .ant-descriptions-item-content,
+    .ant-tabs,
+    .ant-tabs-tab,
+    .ant-form,
+    .ant-form-item,
+    .ant-form-item-label > label,
+    .ant-modal-content,
+    .ant-popover-inner,
+    .ant-tooltip-inner,
+    .ant-alert,
+    .ant-empty,
+    .ant-checkbox-wrapper,
+    .ant-radio-wrapper,
+    .ant-tree,
+    .ant-list,
+    .ant-pagination
+  ) {
+  font-family: var(--edv-sans);
+  font-size: var(--edv-font-size, 13px);
+}
+body .ant-card-head {
+  font-size: var(--edv-font-size-lg, 14px);
+}
+body .ant-card-small > .ant-card-head {
+  font-size: var(--edv-font-size, 13px);
+}
+body .ant-select-single.ant-select-sm,
+body .ant-select-multiple.ant-select-sm,
+body .ant-tabs-small > .ant-tabs-nav .ant-tabs-tab {
+  font-size: var(--edv-font-size, 13px);
+}
+body .ant-btn-lg,
+body .ant-input-lg,
+body .ant-input-number-lg,
+body .ant-select-lg {
+  font-family: var(--edv-sans);
+  font-size: var(--edv-font-size-lg, 14px);
+}
+body .ant-tag {
+  font-family: var(--edv-sans);
+  font-size: var(--edv-font-size-sm, 10px);
+}
+body h1.ant-typography {
+  font-size: var(--edv-font-heading-1, 34px);
+  line-height: var(--edv-font-heading-1-line-height);
+}
+body h2.ant-typography {
+  font-size: var(--edv-font-heading-2, 28px);
+  line-height: var(--edv-font-heading-2-line-height);
+}
+body h3.ant-typography {
+  font-size: var(--edv-font-heading-3, 22px);
+  line-height: var(--edv-font-heading-3-line-height);
+}
+body h4.ant-typography {
+  font-size: var(--edv-font-heading-4, 18px);
+  line-height: var(--edv-font-heading-4-line-height);
+}
+body h5.ant-typography {
+  font-size: var(--edv-font-heading-5, 14px);
+  line-height: var(--edv-font-heading-5-line-height);
+}
+/* Code-styled fields retain the selected monospace family. */
+body .mono,
+body .mono input,
+body input.mono {
+  font-family: var(--edv-mono);
 }
 body .ant-btn,
 body .ant-input,
@@ -5040,6 +5503,11 @@ body .ant-btn-dangerous.ant-btn-primary:not(:disabled) {
 
 /* Modals: antd v5 draws header, body and footer on one elevated surface with
    no rules between them, and the close button gets only a soft focus ring. */
+body .ant-modal-content,
+body .cex-panel:not(.cex-panel--minimized) {
+  border-radius: var(--edv-dialog-radius);
+  overflow: hidden;
+}
 body .ant-modal-header {
   background: transparent;
   border-bottom: none;
@@ -5057,6 +5525,82 @@ body .ant-modal-close {
 body .ant-modal-close:focus-visible {
   outline: 2px solid var(--edv-accent-soft);
   outline-offset: -8px;
+}
+
+/* Match the React Keyboard Shortcuts modal's Ant Design v5 layout. This
+   modal is rendered in the overlay container, outside component CSS scopes. */
+body .keyboard-shortcuts-modal .ant-modal-content {
+  padding: 20px 24px;
+  border-radius: var(--edv-dialog-radius);
+  font-family: var(--edv-sans);
+}
+body .keyboard-shortcuts-modal .ant-modal-header {
+  padding: 0;
+  margin-bottom: 8px;
+}
+body .keyboard-shortcuts-modal .ant-modal-title {
+  font-size: var(--edv-font-size-lg, 14px);
+  font-weight: 600;
+  line-height: 1.5714285714;
+}
+body .keyboard-shortcuts-modal .ant-modal-body {
+  padding: 0;
+  font-size: var(--edv-font-size, 13px);
+  line-height: var(--edv-font-line-height, 1.6153846154);
+}
+body .keyboard-shortcuts-modal .ant-modal-footer {
+  padding: 0;
+  margin-top: 12px;
+}
+body .keyboard-shortcuts-modal .ant-modal-close {
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  color: var(--edv-ink-dim);
+  background: transparent;
+}
+body .keyboard-shortcuts-modal .ant-modal-close-x {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+}
+body .keyboard-shortcuts-modal .ant-table.ant-table-small {
+  font-family: var(--edv-sans);
+  font-size: var(--edv-font-size, 13px);
+  line-height: var(--edv-font-line-height, 1.6153846154);
+}
+body .keyboard-shortcuts-modal .ant-table.ant-table-small .ant-table-thead > tr > th,
+body .keyboard-shortcuts-modal .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  padding: var(--edv-shortcut-cell-block, 4px) var(--edv-shortcut-cell-inline, 10px);
+  border-bottom-color: var(--edv-line-soft);
+}
+body .keyboard-shortcuts-modal .ant-table.ant-table-small .ant-table-thead > tr > th {
+  background: var(--edv-fill-subtle);
+  font-weight: 600;
+}
+body .keyboard-shortcuts-modal .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  background: var(--edv-surface);
+}
+body .keyboard-shortcuts-modal .ant-table.ant-table-small .ant-table-tbody > tr:hover > td {
+  background: var(--edv-fill-soft);
+}
+:root[data-theme-density='compact'] {
+  --edv-shortcut-cell-block: 2px;
+  --edv-shortcut-cell-inline: 8px;
+}
+:root[data-theme-density='spacious'] {
+  --edv-shortcut-cell-block: 8px;
+  --edv-shortcut-cell-inline: 14px;
+}
+body .keyboard-shortcuts-modal .ant-typography code {
+  margin: 0 0.2em;
+  padding: 0.2em 0.4em 0.1em;
+  font-family: var(--edv-mono);
+  font-size: 85%;
+  background: var(--edv-fill-soft);
+  border: var(--edv-line-width) solid var(--edv-line-soft);
+  border-radius: 3px;
 }
 
 /* Affixed input number (e.g. "Depth 19"): only the outer wrapper draws the
@@ -5215,4 +5759,143 @@ body .ant-input-number input.ant-input-number-input {
 }
 body .ant-input-number .ant-input-number-input-wrap {
   height: 100%;
+}
+
+/* Shared layout for migrated analysis screens. */
+.migrated-analysis .split-row {
+  gap: 10px;
+}
+.migrated-analysis .split-column {
+  gap: 10px;
+  flex-shrink: 0;
+}
+.migrated-analysis .analysis-main {
+  flex: 1;
+  min-width: 0;
+}
+.analysis-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+body .migrated-analysis .ant-table.ant-table-small {
+  font-size: var(--edv-font-size, 13px);
+}
+body .migrated-analysis .ant-table.ant-table-small .ant-table-thead > tr > th,
+body .migrated-analysis .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  padding: 4px 10px;
+}
+.migrated-analysis .canvas-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  overflow: hidden;
+}
+.migrated-analysis .canvas-host canvas {
+  display: block;
+}
+body .migrated-analysis .ant-btn.ant-btn-sm {
+  height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+  min-height: 0;
+}
+
+/* Density tokens mirror React's theme algorithms and small control scale. */
+body .ant-btn.ant-btn-sm,
+body .ant-input-number.ant-input-number-sm,
+body .ant-select-single.ant-select-sm,
+body .ant-select-single.ant-select-sm .ant-select-selector,
+body .ant-select-multiple.ant-select-sm .ant-select-selector {
+  min-height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+  height: max(20px, calc(var(--edv-control-height, 30px) - 6px));
+}
+body .ant-table.ant-table-small,
+body .ant-menu,
+body .ant-collapse {
+  font-size: var(--edv-font-size, 13px);
+}
+body .ant-table.ant-table-small .ant-table-thead > tr > th,
+body .ant-table.ant-table-small .ant-table-tbody > tr > td,
+body .migrated-analysis .ant-table.ant-table-small .ant-table-thead > tr > th,
+body .migrated-analysis .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  padding: var(--edv-table-cell-block, 4px) var(--edv-table-cell-inline, 10px);
+}
+body .panel > .ant-card-head {
+  min-height: var(--edv-card-header-height, 34px);
+}
+.find-in-files-modal .ant-modal-body {
+  display: flex;
+  flex-direction: column;
+  height: 70vh;
+  overflow: hidden;
+}
+.source-browser-editor {
+  height: 100%;
+}
+@media (max-width: 850px) {
+  .migrated-analysis .split-row {
+    overflow: auto;
+    flex-wrap: wrap;
+  }
+  .migrated-analysis .split-column {
+    min-width: 240px;
+  }
+  .tcl-generator-layout {
+    overflow: auto;
+  }
+  .tcl-generator-form-column {
+    min-width: 430px;
+  }
+  .tcl-generator-preview-column {
+    min-width: 380px;
+  }
+}
+
+/* Fragment-style wrappers and small-card spacing match the React primitives. */
+.panel-icon:empty {
+  display: none;
+}
+body .migrated-analysis .ant-card-head-title,
+body .migrated-analysis .ant-card-extra {
+  padding-block: max(4px, calc((var(--edv-card-header-height, 34px) - 22px) / 2));
+}
+body .migrated-analysis .ant-table-thead > tr > th {
+  font-weight: 600;
+}
+body .migrated-analysis .ant-alert {
+  border-radius: var(--edv-radius, 8px);
+  font-size: var(--edv-font-size, 13px);
+}
+body .migrated-analysis .ant-alert-message,
+body .migrated-analysis .ant-alert-description {
+  font-size: var(--edv-font-size, 13px);
+  line-height: 1.6;
+}
+body .migrated-analysis .ant-alert-with-description {
+  padding: 16px 12px;
+}
+.heatmap-row > nz-progress {
+  flex: 1;
+  min-width: 0;
+}
+body .migrated-analysis nz-tag {
+  border-radius: 4px;
+  font-size: var(--edv-font-xs, 11px);
+}
+body .migrated-analysis .ant-table-tbody > tr > td:last-child:has(.ant-progress) {
+  min-width: 150px;
+}
+body .migrated-analysis .ant-table .ant-progress-text {
+  font-size: var(--edv-font-xs, 11px);
+}
+body .migrated-analysis .ant-table .ant-progress {
+  font-size: var(--edv-font-xs, 11px);
+}
+body .migrated-analysis .ant-table-tbody .ant-progress-success-bg {
+  background: var(--edv-success);
+}
+.migrated-analysis .fta-issue {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--edv-line-soft);
+  color: var(--edv-ink-dim);
 }

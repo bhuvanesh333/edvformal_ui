@@ -1,6 +1,6 @@
-<app-screen-container>
-  <div class="split-row">
-    <div class="split-column">
+<app-screen-container class="tcl-generator">
+  <div class="split-row tcl-generator-layout">
+    <div class="split-column tcl-generator-form-column">
       <app-panel title="TCL Generator" subtitle="edvFormal" [fill]="true">
         <ng-container panelExtra>
           <span style="display: inline-flex; gap: 4px">
@@ -18,28 +18,21 @@
             >
               Create / Update Script
             </button>
-            <button
-              nz-button
-              nzSize="small"
-              type="button"
-              [disabled]="state.busy() || run.busy() || !state.validation().isValid"
-              (click)="runNow()"
-            >
-              Save and run
-            </button>
           </span>
         </ng-container>
 
         <div class="sby-toolbar" style="display: flex; align-items: center; gap: 10px">
-          <nz-input-group nzSize="small" nzPrefix="📄" class="sby-filename-input">
+          <nz-input-wrapper class="sby-filename-input">
+            <span nzInputPrefix>📄</span>
             <input
               nz-input
+              nzSize="small"
               spellcheck="false"
               aria-label="Script filename"
               [ngModel]="state.config().filename"
               (ngModelChange)="state.field('filename', $event)"
             />
-          </nz-input-group>
+          </nz-input-wrapper>
           <span class="ant-typography ant-typography-secondary">
             <strong class="ant-typography"
               >{{ state.validation().requiredComplete }}/{{ state.validation().requiredTotal }}</strong
@@ -51,6 +44,18 @@
           }
         </div>
 
+        @if (state.externalChangePending()) {
+          <nz-alert
+            nzType="warning"
+            nzShowIcon
+            nzMessage="The script changed on disk. Your draft has been preserved."
+            [nzAction]="reloadExternal"
+          /><ng-template #reloadExternal
+            ><button nz-button nzSize="small" (click)="state.synchronize(true)">
+              Reload from disk (discard draft)
+            </button></ng-template
+          >
+        }
         @if (state.error()) {
           <nz-alert nzType="error" nzShowIcon [nzMessage]="state.error()" />
         }
@@ -102,7 +107,7 @@
       </app-panel>
     </div>
 
-    <div class="split-column" style="width: 46%">
+    <div class="split-column tcl-generator-preview-column">
       <app-panel
         title="Live Preview"
         [subtitle]="
@@ -126,7 +131,18 @@
           </span>
         </ng-container>
         <div class="sby-preview-editor">
-          <app-code-block [code]="state.text()" />
+          <app-code-editor
+            [document]="previewDocument()"
+            [readOnly]="true"
+            [minimap]="false"
+            (cursorChanged)="cursor.set($event)"
+          />
+        </div>
+        <div class="tcl-preview-status" aria-label="Preview editor status">
+          <span>Ln {{ cursor().line }}, Col {{ cursor().column }}</span>
+          <span>Spaces: {{ preferences.values()['tabSize'] }}</span>
+          <span>TCL</span>
+          <span class="tcl-preview-readonly">Read-only</span>
         </div>
         <app-tcl-validation-list />
       </app-panel>

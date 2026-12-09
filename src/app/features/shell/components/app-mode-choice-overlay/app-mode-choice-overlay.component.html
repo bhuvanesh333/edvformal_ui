@@ -41,7 +41,7 @@
     </div>
 
     <div class="app-mode-choice-actions" style="display: flex; align-items: center; gap: 12px">
-      <button nz-button nzType="primary" nzSize="large" type="button" (click)="shell.selectApp(selected())">
+      <button nz-button nzType="primary" nzSize="large" type="button" (click)="confirm()">
         Continue in {{ presentation[selected()].label }}
       </button>
       <span class="ant-typography ant-typography-secondary">Saved as the default mode for this project.</span>

@@ -1,16 +1,27 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCollapseModule } from 'ng-zorro-antd/collapse';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { CodeBlockComponent } from '@shared/components/code-block/code-block.component';
+import { CodeEditorComponent } from '@features/editor/code-editor/code-editor.component';
+import type { EditorDocument } from '@features/editor/editor-state.service';
+import { PreferencesStateService } from '@features/settings/preferences-state.service';
+import { ShellStateService } from '@features/shell/shell-state.service';
 import { PanelComponent } from '@shared/components/panel/panel.component';
 import { ScreenContainerComponent } from '@shared/components/screen-container/screen-container.component';
-import { RunStateService } from '@features/run-log/run-state.service';
 import { WorkspaceStateService } from '@features/workspace/workspace-state.service';
 import { TclElaborationFormComponent } from '../tcl-elaboration-form/tcl-elaboration-form.component';
 import { TclFcvFormComponent } from '../tcl-fcv-form/tcl-fcv-form.component';
@@ -33,7 +44,7 @@ import { TclValidationListComponent } from '../tcl-validation-list/tcl-validatio
     NzIconModule,
     NzInputModule,
     NzTagModule,
-    CodeBlockComponent,
+    CodeEditorComponent,
     PanelComponent,
     ScreenContainerComponent,
     TclSetupFormComponent,
@@ -52,7 +63,18 @@ import { TclValidationListComponent } from '../tcl-validation-list/tcl-validatio
 export class TclGeneratorScreenComponent {
   readonly state = inject(TclStateService);
   readonly workspace = inject(WorkspaceStateService);
-  readonly run = inject(RunStateService);
+  readonly preferences = inject(PreferencesStateService);
+  readonly shell = inject(ShellStateService);
+  private readonly message = inject(NzMessageService);
+  readonly cursor = signal({ line: 1, column: 1 });
+  readonly previewDocument = computed<EditorDocument>(() => ({
+    instanceId: 0,
+    projectId: 'tcl-preview',
+    path: this.state.config().filename,
+    content: this.state.text(),
+    savedContent: this.state.text(),
+    revision: 0,
+  }));
   readonly collapsed = signal<readonly string[]>(['tasks', 'scheduling']);
   readonly groups = () => {
     const mode = this.state.config().appMode;
@@ -76,19 +98,19 @@ export class TclGeneratorScreenComponent {
   async copy() {
     try {
       await navigator.clipboard.writeText(this.state.text());
+      this.message.success('Copied .tcl to clipboard');
     } catch {
-      /* clipboard unavailable */
+      this.message.error('Clipboard unavailable — use Download instead');
     }
   }
   constructor() {
     effect(() => {
       const project = this.workspace.project();
+      const appMode = this.shell.app() === 'FCV' ? 'FCV' : 'FPV';
       if (project)
-        untracked(() => void this.state.connect(project.id, project.name, project.topModule ?? ''));
+        untracked(() => void this.state.connect(project.id, project.name, project.topModule ?? '', appMode));
+      else untracked(() => this.state.disconnect());
     });
-  }
-  async runNow() {
-    if (await this.state.save()) await this.run.execute('startTcl');
   }
   download() {
     const url = URL.createObjectURL(new Blob([this.state.text()], { type: 'text/plain' }));
@@ -97,5 +119,6 @@ export class TclGeneratorScreenComponent {
     link.download = this.state.config().filename.split('/').pop() ?? 'run.tcl';
     link.click();
     URL.revokeObjectURL(url);
+    this.message.success(`Downloaded ${link.download}`);
   }
 }

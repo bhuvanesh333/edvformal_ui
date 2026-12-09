@@ -1,1 +1,73 @@
-<p>combo-loop-screen works!</p>
+<app-screen-container [padded]="false" class="migrated-analysis"
+  ><app-readout-header
+    eyebrow="Setup · Structure"
+    title="Combo Loop Viewer"
+    [context]="loops.data().length + ' enumerated'"
+    [metrics]="metrics()" />
+  <div class="split-row">
+    <div class="split-column analysis-main">
+      <app-panel title="Enumerated Loops" [fill]="true" [flush]="true"
+        ><app-async-boundary
+          [isLoading]="loops.loading()"
+          [error]="loops.error()"
+          context="Loading analysis"
+          (retry)="loops.reload()"
+          ><nz-table
+            nzSize="small"
+            [nzData]="loops.data()"
+            [nzShowPagination]="false"
+            [nzFrontPagination]="false"
+            #table
+            ><thead>
+              <tr>
+                <th nzWidth="80px">Loop</th>
+                <th nzWidth="70px" nzAlign="right">Len</th>
+                <th>Path</th>
+                <th nzWidth="100px">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.data; track row.id) {
+                <tr>
+                  <td class="mono">{{ row.id }}</td>
+                  <td>{{ row.length }}</td>
+                  <td class="mono">{{ row.path.join(' → ') }}</td>
+                  <td>
+                    <nz-tag [nzColor]="row.isCut ? 'success' : 'error'">{{
+                      row.isCut ? 'cut' : 'live'
+                    }}</nz-tag>
+                  </td>
+                </tr>
+              }
+            </tbody></nz-table
+          ></app-async-boundary
+        ></app-panel
+      >
+    </div>
+    <div class="split-column analysis-main">
+      <app-panel title="Signal Heatmap" subtitle="loop involvement" [fill]="true"
+        ><app-async-boundary
+          [isLoading]="heatmap.loading()"
+          [error]="heatmap.error()"
+          context="Loading analysis"
+          (retry)="heatmap.reload()"
+        >
+          @for (entry of heatmap.data(); track entry.signal) {
+            <div class="heatmap-row">
+              <span class="mono heatmap-signal">{{ entry.signal }}</span
+              ><nz-progress
+                [nzPercent]="entry.intensity * 100"
+                [nzShowInfo]="false"
+                [nzStrokeWidth]="12"
+                nzStrokeColor="var(--edv-error)"
+              /><span class="mono heatmap-value">{{ Math.round(entry.intensity * 100) }}%</span>
+            </div>
+          }
+          <nz-alert
+            class="heatmap-legend"
+            nzType="info"
+            nzShowIcon
+            nzMessage="Intensity is proportional to involvement in enumerated combinational loops. Cut the hottest signal first — it usually breaks several loops at once." /></app-async-boundary
+      ></app-panel>
+    </div></div
+></app-screen-container>

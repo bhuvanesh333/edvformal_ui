@@ -22,6 +22,14 @@ const draft = {
   rightOffset: 0,
 };
 describe('Angular comparison workspace', () => {
+  it('says so when the two dumps share no matching signal pairs', async () => {
+    const { comparison } = createWaveformHarness({
+      hierarchy: vi.fn(async () => ok([{ ...SIGNALS[0]!, id: 900, name: 'unrelated', path: ['other'] }])),
+    });
+    await comparison.openReference({ kind: 'text', name: 'reference.vcd', text: '' });
+    comparison.autoMap({ operation: 'equal', unknownPolicy: 'strict', rightOffset: 0 });
+    expect(comparison.error()).toBe('No matching signal pairs found between the two dumps.');
+  });
   it('resolves reference signals by path, compares the visible window, and preserves the selected policy and offset', async () => {
     const references = SIGNALS.map((signal) => ({ ...signal, id: signal.id + 200 }));
     const { waveform, comparison, engine } = createWaveformHarness({

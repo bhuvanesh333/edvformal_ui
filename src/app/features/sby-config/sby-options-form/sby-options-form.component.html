@@ -1,1 +1,81 @@
-<p>sby-options-form works!</p>
+<form ngNoForm nz-form nzLayout="horizontal">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="8" nzRequired nzNoColon>Mode</nz-form-label>
+    <nz-form-control [nzSpan]="16">
+      <nz-select
+        nzSize="small"
+        aria-label="Mode"
+        [ngModel]="state.config().mode"
+        (ngModelChange)="state.field('mode', $event)"
+      >
+        @for (mode of modes; track mode.value) {
+          <nz-option [nzValue]="mode.value" [nzLabel]="mode.label" nzCustomContent>
+            <span class="sby-mode-option"
+              >{{ mode.label }}
+              <span class="ant-typography ant-typography-secondary">mode {{ mode.value }}</span></span
+            >
+          </nz-option>
+        }
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  @for (field of fields; track field.key) {
+    @if (field.key !== 'proveDepth' || state.config().mode === prove) {
+      <nz-form-item>
+        <nz-form-label
+          [nzSpan]="8"
+          [nzRequired]="field.key === 'depth'"
+          nzNoColon
+          [nzTooltipTitle]="field.hint"
+          >{{ field.label }}</nz-form-label
+        >
+        <nz-form-control [nzSpan]="16">
+          @switch (field.kind) {
+            @case ('number') {
+              <nz-input-number
+                nzSize="small"
+                [nzMin]="field.key === 'depth' || field.key === 'proveDepth' ? 1 : 0"
+                [nzMax]="100000"
+                [nzPlaceHolder]="field.key === 'proveDepth' ? '(= depth)' : '(none)'"
+                [attr.aria-label]="field.label"
+                [ngModel]="state.config()[field.key]"
+                (ngModelChange)="state.field(field.key, field.key === 'depth' ? ($event ?? 1) : $event)"
+              />
+            }
+            @case ('switch') {
+              <nz-switch
+                nzSize="small"
+                [attr.aria-label]="field.label"
+                [ngModel]="state.config()[field.key]"
+                (ngModelChange)="state.field(field.key, $event)"
+              />
+            }
+            @case ('expect') {
+              <nz-select
+                nzSize="small"
+                aria-label="Expected outcome"
+                [nzOptions]="expectOptions"
+                [ngModel]="state.config().expect"
+                (ngModelChange)="state.field('expect', $event)"
+              />
+            }
+            @default {
+              <input
+                nz-input
+                nzSize="small"
+                [attr.aria-label]="field.label"
+                placeholder="(none)"
+                [ngModel]="state.config()[field.key]"
+                (ngModelChange)="state.field(field.key, $event)"
+              />
+            }
+          }
+        </nz-form-control>
+      </nz-form-item>
+    }
+  }
+  <span class="ant-typography ant-typography-secondary sby-form-note"
+    >Keys left at their defaults are omitted from the generated file, matching how SymbiYosys treats absent
+    options.</span
+  >
+</form>

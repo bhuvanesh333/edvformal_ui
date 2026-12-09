@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { WorkspaceStateService } from '@features/workspace/workspace-state.service';
+import { injectService, TOKENS } from '@core/di/providers';
 import { formatLogTimestamp } from '@shared/utils/format';
 import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -53,8 +54,13 @@ export class RunLogPanelComponent {
   readonly run = inject(RunStateService);
   readonly shell = inject(ShellStateService);
   private readonly workspace = inject(WorkspaceStateService);
+  private readonly reportPort = injectService(TOKENS.Run);
+  private readonly files = injectService(TOKENS.WorkspaceFiles);
 
   readonly projectId = computed(() => this.workspace.project()?.id ?? null);
+  private readonly runState = computed(() => this.run.status()?.state ?? null);
+  readonly reportLines = signal<readonly Line[]>([]);
+  private reportRequest = 0;
   readonly collapsed = signal(false);
   readonly fullscreen = signal(false);
   private readonly clearedCount = signal(0);
@@ -81,6 +87,30 @@ export class RunLogPanelComponent {
   );
 
   constructor() {
+    effect((onCleanup) => {
+      const projectId = this.projectId();
+      this.reportRequest++;
+      this.reportLines.set([]);
+      if (!projectId) return;
+      const stop = this.files.watch(projectId, '', (event) => {
+        if (
+          event.type === 'changes' &&
+          event.changes.some((change) => /(^|\/)edvformal_report\.log$/.test(change.path))
+        )
+          void this.refreshReport(projectId);
+      });
+      onCleanup(stop);
+    });
+    effect((onCleanup) => {
+      const projectId = this.projectId();
+      const state = this.runState();
+      if (!projectId) return;
+      void this.refreshReport(projectId);
+      if (state === 'running') {
+        const timer = setInterval(() => void this.refreshReport(projectId), 2000);
+        onCleanup(() => clearInterval(timer));
+      }
+    });
     const onResize = () => this.maxHeight.set(computeMaxHeight());
     window.addEventListener('resize', onResize);
     inject(DestroyRef).onDestroy(() => window.removeEventListener('resize', onResize));
@@ -106,12 +136,30 @@ export class RunLogPanelComponent {
     // Keep the newest output in view.
     effect(() => {
       this.lines().length;
+      this.reportLines().length;
       queueMicrotask(() =>
         document.querySelectorAll<HTMLElement>('.run-log-panel .console-output').forEach((node) => {
           node.scrollTop = node.scrollHeight;
         }),
       );
     });
+  }
+
+  private async refreshReport(projectId: string): Promise<void> {
+    const request = ++this.reportRequest;
+    const result = await this.reportPort.getTclReport(projectId);
+    if (request !== this.reportRequest || projectId !== this.projectId()) return;
+    if (!result.ok) return;
+    const previous = this.reportLines();
+    const timestamp = formatLogTimestamp(new Date());
+    this.reportLines.set(
+      (result.value.available ? result.value.lines : []).map((text, index) => ({
+        index,
+        text,
+        level: classifyRunLogLine(text),
+        timestamp: previous[index]?.text === text ? previous[index]!.timestamp : timestamp,
+      })),
+    );
   }
 
   clear(): void {

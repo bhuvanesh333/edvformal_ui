@@ -3,7 +3,15 @@ import { SCREENS, type ScreenId } from '@config/screens';
 import { runEditorCommand, type EditorCommandId } from '@features/editor/editorCommands';
 import { getActiveEditor } from '@features/editor/activeEditorRegistry';
 
-export type ModalId = 'about' | 'shortcuts' | 'save-as' | 'new-window';
+export type ModalId =
+  | 'about'
+  | 'shortcuts'
+  | 'save-as'
+  | 'new-window'
+  | 'add-files'
+  | 'add-directory'
+  | 'open-file'
+  | 'find-in-files';
 
 /** Everything a command may act upon — passed in so commands stay plain data. */
 export interface CommandContext {
@@ -15,6 +23,7 @@ export interface CommandContext {
   readonly saveAll: () => void;
   readonly findInFiles: () => void;
   readonly clearSelection: () => void;
+  readonly resetSbyConfig: () => void;
   readonly selectApp: (app: VerificationApp) => void;
   readonly notify: {
     info(message: string): void;
@@ -198,16 +207,14 @@ const fileCommands: readonly Command[] = [
     title: 'File: Add Source Files…',
     category: 'file',
     // The backend has no add-by-pattern endpoint yet; add files from the Explorer.
-    disabled: true,
-    execute: ({ notify }) => notify.info('Add files from the Explorer'),
+    execute: ({ openModal }) => openModal('add-files'),
   }),
   define({
     id: 'file.add-directory',
     title: 'File: Add Directory…',
     category: 'file',
     // The backend has no add-by-pattern endpoint yet; add files from the Explorer.
-    disabled: true,
-    execute: ({ notify }) => notify.info('Add files from the Explorer'),
+    execute: ({ openModal }) => openModal('add-directory'),
   }),
   define({
     id: 'file.export-signoff',
@@ -232,6 +239,15 @@ const toolCommands: readonly Command[] = [
     accelerator: '⌘K',
     hiddenFromPalette: true,
     execute: ({ openPalette }) => openPalette(),
+  }),
+  define({
+    id: 'tools.reset-sby',
+    title: 'Tools: Reset SBY Config',
+    category: 'tools',
+    execute: ({ resetSbyConfig, notify }) => {
+      resetSbyConfig();
+      notify.success('SBY config reset to defaults');
+    },
   }),
   define({
     id: 'tools.diagnostics',

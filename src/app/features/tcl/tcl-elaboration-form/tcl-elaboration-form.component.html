@@ -11,11 +11,13 @@
       <input
         nz-input
         nzSize="small"
+        [nzAutocomplete]="moduleNames"
         aria-label="Top module"
         placeholder="Search or type a module name"
         [ngModel]="state.config().topModule"
         (ngModelChange)="state.field('topModule', $event)"
       />
+      <nz-autocomplete #moduleNames [nzDataSource]="suggestions()" />
     </nz-form-control>
   </nz-form-item>
   <nz-divider style="margin: 4px 0" />

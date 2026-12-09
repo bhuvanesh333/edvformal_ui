@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, effect, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { NzAlertModule } from 'ng-zorro-antd/alert';
+import { injectService, TOKENS } from '@core/di/providers';
+import { EditorStateService } from '@features/editor/editor-state.service';
+import { projectSourcePaths } from '@features/workspace/project-sources';
+import { FindInFilesModalComponent } from '@features/project-files/find-in-files-modal/find-in-files-modal.component';
 import { FormsModule } from '@angular/forms';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzFormModule } from 'ng-zorro-antd/form';
@@ -16,7 +22,8 @@ import { CommandPaletteComponent } from '../command-palette/command-palette.comp
 const SHORTCUTS: readonly { keys: string; action: string }[] = [
   { keys: '⌘K / ⌘P', action: 'Open command palette' },
   { keys: '⌘1 … ⌘5', action: 'Switch to screens 1–5' },
-  { keys: '⌘S', action: 'Save all files' },
+  { keys: '⌘/', action: 'Open Tcl console' },
+  { keys: '⌘S', action: 'Save current file' },
   { keys: '⌘N', action: 'New project' },
   { keys: '⌘O', action: 'Open project (.sby)' },
   { keys: '⇧⌘O', action: 'Open workspace launcher' },
@@ -39,17 +46,105 @@ const SHORTCUTS: readonly { keys: string; action: string }[] = [
     BrandMarkComponent,
     CommandPaletteComponent,
     AppModeChoiceOverlayComponent,
+    NzAlertModule,
+    FindInFilesModalComponent,
   ],
   templateUrl: './shell-modals.component.html',
   styleUrl: './shell-modals.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShellModalsComponent {
+  private readonly projectRepo = injectService(TOKENS.ProjectRepository);
+  private readonly files = injectService(TOKENS.WorkspaceFiles);
+  private readonly editor = inject(EditorStateService);
+  private readonly router = inject(Router);
+  readonly dialogError = signal('');
+  readonly dialogBusy = signal(false);
+  readonly sourceChoices = signal<readonly string[]>([]);
+  filePattern = '';
+  private fileRequest = 0;
   readonly shell = inject(ShellStateService);
   readonly workspace = inject(WorkspaceStateService);
   private readonly message = inject(NzMessageService);
   readonly config = APP_CONFIG;
   readonly shortcuts = SHORTCUTS;
+  constructor() {
+    effect((cleanup) => {
+      const modal = this.shell.openModal();
+      this.dialogError.set('');
+      if (modal === 'open-file') void this.loadFiles();
+      else this.dialogBusy.set(false);
+      cleanup(() => {
+        this.fileRequest++;
+      });
+    });
+  }
+  async loadFiles(): Promise<void> {
+    const request = ++this.fileRequest;
+    const project = this.workspace.project();
+    this.dialogBusy.set(true);
+    try {
+      let paths: readonly string[];
+      if (project) paths = await projectSourcePaths(this.files, project.id);
+      else {
+        const result = await this.projectRepo.listSourceFiles();
+        if (!result.ok) throw new Error(result.error.message);
+        paths = result.value.map((file) => file.path);
+      }
+      if (request === this.fileRequest) this.sourceChoices.set(paths);
+    } catch (cause) {
+      if (request === this.fileRequest)
+        this.dialogError.set(cause instanceof Error ? cause.message : 'Could not load source files.');
+    } finally {
+      if (request === this.fileRequest) this.dialogBusy.set(false);
+    }
+  }
+  async openFile(path: string): Promise<void> {
+    const request = this.fileRequest;
+    const result = await this.editor.open(this.workspace.project()?.id ?? 'legacy', path);
+    if (request !== this.fileRequest) return;
+    if (!result.ok) {
+      this.dialogError.set(result.error.message);
+      return;
+    }
+    this.close();
+    await this.router.navigateByUrl('/editor');
+  }
+  async addSources(): Promise<void> {
+    const text = this.filePattern.trim();
+    if (!text) {
+      this.dialogError.set(
+        this.shell.openModal() === 'add-directory'
+          ? 'Enter a directory to scan.'
+          : 'Enter at least one path or glob.',
+      );
+      return;
+    }
+    if (this.dialogBusy()) return;
+    const request = ++this.fileRequest;
+    const directory = this.shell.openModal() === 'add-directory';
+    this.dialogBusy.set(true);
+    this.dialogError.set('');
+    try {
+      const result = directory
+        ? await this.projectRepo.addDirectory(text)
+        : await this.projectRepo.addFiles(text.split(/\s+/));
+      if (request !== this.fileRequest) return;
+      if (!result.ok) {
+        this.dialogError.set(result.error.message);
+        return;
+      }
+      this.filePattern = '';
+      this.message.success(directory ? 'Directory added' : 'Source files added');
+      this.close();
+      await this.router.navigateByUrl('/files');
+    } catch (cause) {
+      if (request === this.fileRequest)
+        this.dialogError.set(cause instanceof Error ? cause.message : 'Could not add source files.');
+    } finally {
+      if (request === this.fileRequest) this.dialogBusy.set(false);
+    }
+  }
   close(): void {
     this.shell.openModal.set(null);
   }

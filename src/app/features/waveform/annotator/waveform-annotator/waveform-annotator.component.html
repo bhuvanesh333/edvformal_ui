@@ -132,7 +132,7 @@
           (pointermove)="move($event)"
           (pointerup)="up($event)"
           (pointercancel)="up($event, true)"
-          aria-label="Annotation drawing area"
+          aria-label="Annotation surface"
         >
           @for (item of annotations(); track item.id) {
             <g [attr.stroke]="item.color" [attr.stroke-width]="item.strokeWidth" fill="none">

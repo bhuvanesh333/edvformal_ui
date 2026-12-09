@@ -35,9 +35,12 @@ export class SchematicViewPageComponent {
   readonly property = signal('');
   readonly loading = signal(false);
   readonly showProperty = signal(false);
-  readonly errorTitle = computed(() =>
-    this.property() ? 'Could not fetch the netlist' : 'Missing parameters',
-  );
+  /** Set when the netlist arrived but drawing it failed, as opposed to fetching it. */
+  readonly renderFailed = signal(false);
+  readonly errorTitle = computed(() => {
+    if (!this.property()) return 'Missing parameters';
+    return this.renderFailed() ? 'Could not render the schematic' : 'Could not fetch the netlist';
+  });
   readonly seedClasses = computed(() => {
     const netlist = this.netlist();
     return netlist ? netClassesForSignals(netlist, netlist.seedSignals) : [];
@@ -78,6 +81,7 @@ export class SchematicViewPageComponent {
     const version = ++this.version;
     this.loading.set(true);
     this.error.set('');
+    this.renderFailed.set(false);
     try {
       const [result, response] = await Promise.all([
         this.port.getPropertyNetlist(projectId, property),
@@ -93,8 +97,10 @@ export class SchematicViewPageComponent {
       this.netlist.set(result.value);
       this.svg.set(svg);
     } catch (error) {
-      if (version === this.version)
+      if (version === this.version) {
+        this.renderFailed.set(true);
         this.error.set(error instanceof Error ? error.message : 'Could not render netlist.');
+      }
     } finally {
       if (version === this.version) this.loading.set(false);
     }

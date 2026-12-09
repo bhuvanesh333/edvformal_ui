@@ -1,3 +1,7 @@
 :host {
   display: contents;
 }
+
+.status-cell-label {
+  font-family: var(--edv-sans);
+}

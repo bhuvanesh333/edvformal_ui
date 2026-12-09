@@ -11,30 +11,18 @@
     </div>
   }
 
-  <div class="status-cell">
-    <span class="ant-typography ant-typography-secondary status-cell-label">Project</span>
-    <span class="status-cell-value">{{ state.project()?.path || 'No project selected' }}</span>
-  </div>
-
   <div class="status-bar-spacer"></div>
 
-  <div class="status-cell">
-    <span class="ant-typography ant-typography-secondary status-cell-label">Unsaved</span>
-    <span class="status-cell-value">{{ editor.dirtyDocuments().length }}</span>
-  </div>
-  <div class="status-cell">
-    <span class="ant-typography ant-typography-secondary status-cell-label">Mode</span>
-    <span class="status-cell-value">{{ source === 'mock' ? 'Demo workspace' : 'Server mode' }}</span>
-  </div>
-  <div
-    class="status-cell status-cell--clickable"
-    role="button"
-    tabindex="0"
-    (click)="shell.logVisible.set(!shell.logVisible())"
-    (keydown.enter)="shell.logVisible.set(!shell.logVisible())"
-    (keydown.space)="shell.logVisible.set(!shell.logVisible()); $event.preventDefault()"
-  >
-    <span class="ant-typography ant-typography-secondary status-cell-label">Console</span>
-    <span class="status-cell-value">{{ shell.logVisible() ? 'Hide' : 'Show' }}</span>
-  </div>
+  @if (run.status()?.exitCode !== undefined) {
+    <div class="status-cell">
+      <span class="ant-typography ant-typography-secondary status-cell-label">Exit code</span>
+      <span class="status-cell-value">{{ run.status()?.exitCode }}</span>
+    </div>
+  }
+  @if (startedAt(); as started) {
+    <div class="status-cell">
+      <span class="ant-typography ant-typography-secondary status-cell-label">Started</span>
+      <span class="status-cell-value">{{ started }}</span>
+    </div>
+  }
 </div>

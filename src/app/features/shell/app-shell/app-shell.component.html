@@ -10,7 +10,17 @@
     <div class="app-content">
       <div class="app-workspace">
         <main class="screen-host">
-          <router-outlet />
+          @if (screenError.error(); as error) {
+            <nz-result nzStatus="error" nzTitle="This screen failed to render" [nzExtra]="recovery">
+              <pre class="code-block">{{ error }}</pre>
+            </nz-result>
+            <ng-template #recovery
+              ><button nz-button nzType="primary" (click)="screenError.reset()">Try again</button
+              ><button nz-button (click)="reloadApplication()">Reload application</button></ng-template
+            >
+          } @else {
+            <router-outlet />
+          }
         </main>
 
         @if (shell.assistantVisible()) {

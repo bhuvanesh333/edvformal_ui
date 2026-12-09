@@ -95,6 +95,19 @@
             />
           </ng-template>
         </nz-tab>
+        <nz-tab nzTitle="Report">
+          <ng-template nz-tab>
+            <ng-container
+              *ngTemplateOutlet="
+                output;
+                context: {
+                  lines: reportLines(),
+                  empty: 'No report yet — only the edvformal (TCL-based) run flow writes one.',
+                }
+              "
+            />
+          </ng-template>
+        </nz-tab>
       </nz-tabs>
     }
   </div>

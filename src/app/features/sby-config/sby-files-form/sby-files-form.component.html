@@ -1,1 +1,50 @@
-<p>sby-files-form works!</p>
+<div class="sby-form-stack">
+  @for (file of state.config().files; track file.id) {
+    <div class="sby-entry-row">
+      <nz-tag class="sby-file-tag" [nzColor]="file.isTop ? 'cyan' : undefined">{{
+        file.isTop ? 'TOP' : 'sv'
+      }}</nz-tag>
+      <input
+        nz-input
+        nzSize="small"
+        class="mono"
+        aria-label="File path"
+        placeholder="rtl/module.sv"
+        [ngModel]="file.path"
+        (ngModelChange)="state.filePath(file.id, $event)"
+      />
+      <button
+        nz-button
+        nzSize="small"
+        nzType="text"
+        nzDanger
+        type="button"
+        aria-label="Remove file"
+        (click)="state.removeFile(file.id)"
+      >
+        <nz-icon nzType="delete" />
+      </button>
+    </div>
+  }
+  <div class="sby-entry-row">
+    <button nz-button nzSize="small" nzType="dashed" type="button" (click)="state.addFile()">
+      <nz-icon nzType="plus" />Add file
+    </button>
+    <button
+      nz-button
+      nzSize="small"
+      nzType="dashed"
+      type="button"
+      [disabled]="state.busy()"
+      [nzLoading]="state.operation() === 'import'"
+      (click)="state.importProject()"
+    >
+      <nz-icon nzType="download" />Import from project
+    </button>
+  </div>
+  <nz-alert
+    nzType="info"
+    nzShowIcon
+    nzMessage="Every file read by read_slang, and every `include target, must appear here — sby copies only what is listed into the work directory, flat and by file name. Two entries sharing a file name would overwrite each other."
+  />
+</div>

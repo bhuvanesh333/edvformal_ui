@@ -200,9 +200,17 @@ export class WaveformCanvasComponent {
     else void this.state.selectTime(time);
   }
   wheel(event: WheelEvent) {
+    // Shift+wheel pans, Ctrl/Cmd+wheel zooms about the pointer, as in React.
+    if (event.shiftKey) {
+      event.preventDefault();
+      this.state.pan(event.deltaY > 0 ? 1 : -1, 0.15);
+      return;
+    }
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
-      this.state.zoom(event.deltaY > 0 ? 1.25 : 0.8);
+      const rect = this.canvas().nativeElement.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
+      this.state.zoom(event.deltaY > 0 ? 1.25 : 0.8, ratio);
     }
   }
   capture(): WaveformCapture | null {

@@ -1,5 +1,6 @@
 {
   "status": "in_progress",
+  "checklist": "migration.md",
   "goal": "Migrate the React edvformal_ui to Angular while preserving existing behavior",
   "reactSource": "/data/home/bhuvanesh/Bhuvanesh/Formal_Workspace/semicon_2026/edvformal_ui",
   "angularTarget": "/data/home/bhuvanesh/Bhuvanesh/Formal_Workspace/semicon_2026_v2/edvformal_ui",
@@ -13,6 +14,8 @@
     "Streaming project search and source reveal, language-server definition/reference registration",
     "Property results with instance grouping, status/kind/text filters, column visibility, live refresh, assumption details, FCV mode columns/timing, resizable persistent details and source/trace/schematic actions",
     "TCL setup, sources, elaboration, FPV, FCV, scheduling, tasks, defines, parameters, validation, script preview, download, save and run",
+    "SBY Config Generator at /config: options, dependent engine/solver selection, script, project-file import, overrides, read-only Monaco preview, validation, copy/download, Generate and Run via the existing SbyRepository. Navigation remains off the rail as in React; HTTP-mode SBY persistence/execution still uses the existing mock adapter.",
+    "TCL Console & Sessions at /console: themed session badges and reference session actions, Console/Proof/Lint tabs, severity-colored output and navigation links, Enter-to-execute commands, Up/Down history, view-only Clear, automatic scrolling, loading/error/retry states, and late-response protection. ProofRepository remains mocked in HTTP mode; session management actions remain notification-only, matching React.",
     "VCD worker loading, vector-aware hierarchy, bus expansion, per-signal radix, signal reordering, nested groups, zoom/pan, exact cursor values, bookmarks and time markers",
     "Connectivity-rule grid with CSV/XLSX import/export and debounced autosave",
     "Built-in themes, persistent selection, palette customization and explorer admin preferences",
@@ -26,18 +29,15 @@
     "Four-step new-project wizard with identifier validation, retained draft/files, HDL and compressed-ZIP module scanning, source/path review, multipart import into design/, upload retry without duplicate creation, and application-mode initialization that patches run/run.tcl and opens the selected source",
     "Theme authoring with isolated retained drafts, editing stable custom identities, collision-safe duplicate/import, wrapped JSON export, deletion confirmation, contrast/validation feedback, preview/revert, and typography/shape/palette application to native and NG-ZORRO controls",
     "Legacy setup component displays proof repository flow and engine settings; navigation remains disabled as in React. Script actions mirror the React notification-only behavior.",
-    "TCL project-file browser supports run-relative design/property paths, single file-list and FCV connectivity selection, with HTTP-fixture browser coverage"
+    "TCL project-file browser supports run-relative design/property paths, single file-list and FCV connectivity selection, with HTTP-fixture browser coverage",
+    "Seven migrated analysis review routes: Clock Viewer, Combo Loops, ProofGrid, Proof Structure, Profiler, FTA and FEC. Reference visualizations, repository data, loading/retry states and available React interactions are implemented; legacy repository data remains mock-backed in HTTP mode.",
+    "Dedicated Source Browser and Source Editor, source-lock integration, Open File/Add Source Files/Add Directory dialogs and Find in Files modal",
+    "TCL top-module autocomplete, project-source prefill and guarded file-watch synchronization; FCV external CSV refresh with explicit conflict resolution and autosave protection",
+    "Theme density sizing, text-entry shortcut guards, shell-preserving screen error recovery and shared file-icon mapping"
   ],
   "remainingParityWork": [
-    "Waveform visual/performance parity, including WebGL rendering and viewport virtualization for large traces",
-    "Further schematic visual comparison and interaction review, including property-netlist cross-probe/context-menu parity and large-design performance",
-    "Property table visual fidelity, file-watch refresh parity and remaining detail/source interaction review",
-    "Workspace/project launcher and picker visual/cancellation parity; legacy setup screen implemented but remains disabled, matching React navigation",
-    "Settings categories and draft controls are implemented; remaining preference integration and settings browser coverage",
-    "Shared reusable component implementations and refactoring inline UI to use them",
-    "SBY and other currently disabled screens remain generated shells and must remain disabled until ported",
-    "Visual comparison against the React UI and further responsive/accessibility review",
-    "Live backend and native tool integration verification; browser tests use mock adapters or intercepted HTTP/WebSocket fixtures"
+    "Checklist 21: complete active-screen/theme/zoom visual comparison, responsive/focus acceptance and measured large-project/trace performance. Seven new analysis views have scoped paired React/Angular review and browser checks, not pixel-identical full-application acceptance.",
+    "Checklist 22: controlled live project save/run/report/file-watch/WebSocket/native-tool verification and server adapters for unsupported legacy repository contracts. Health/readiness/schema/recent workspace read-only checks passed; mock or intercepted browser results do not establish live integration."
   ],
   "verificationCommands": ["npm run verify", "npm run build", "npm run test:e2e"],
   "runCommand": "npm start",
@@ -45,25 +45,67 @@
   "backendDefaults": {
     "dataSource": "http",
     "apiBaseUrl": "/api/v1",
-    "proxyTarget": "http://192.168.10.25:8027"
+    "proxyTarget": "http://192.168.10.25:8010"
   },
   "lastVerification": {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "typecheck": "passed",
     "productionBuild": "passed",
-    "unitTestFiles": 71,
-    "unitTestsPassed": 793,
-    "browserTestsPassed": 10,
-    "browserDataSource": "Mock adapters for workspace/waveform/protocol workflows; real HTTP adapters with contract-shaped HTTP/WebSocket fixtures for property grouping/filtering/assumptions/resizing, floating trace and RTL editor reveal; HTTP-adapter schematic fixture verifies nested parent-module requests, pin tracing, collapse, live highlight messages and mouse/keyboard viewport controls; HTTP-adapter wizard fixture verifies real compressed ZIP scanning, multipart upload failure/retry, one project creation, FCV scaffold patch and uploaded source editor tabs; theme browser workflow verifies draft preview/revert, CSS typography/shape, editing stable identity, export/import collisions, deletion and persistence after reload",
+    "unitTestFiles": 88,
+    "unitTestsPassed": 871,
+    "browserTestsPassed": 15,
+    "browserDataSource": "15 scoped Chrome checks passed: 12 migration-completion checks and 3 run-status HTTP/WebSocket regressions. A separate live browser inspection confirmed the existing failed run and backend launch error without starting/stopping a run or writing project files. The last complete browser run still has 15 passed/11 failed (26); it has not been rerun in full.",
     "reactDependencies": "none",
     "componentFilesGeneratedByUser": 109,
-    "implementedTemplates": 79,
-    "remainingGeneratedTemplates": 30,
-    "formatCheck": "passed"
+    "implementedTemplates": 109,
+    "remainingGeneratedTemplates": 0,
+    "formatCheck": "passed",
+    "liveBackendReadOnly": {
+      "target": "http://192.168.10.25:8010",
+      "health": "HTTP 200",
+      "readiness": "HTTP 200; database OK",
+      "recentWorkspaces": "HTTP 200",
+      "openApi": "HTTP 200; legacy analysis contracts unavailable",
+      "nativeJobsExecuted": false
+    },
+    "fullBrowserRegression": {
+      "passed": 15,
+      "failed": 11,
+      "total": 26,
+      "scope": "Mock adapters and intercepted HTTP/WebSocket fixtures; before final search/replace and test-selector updates."
+    },
+    "statusBarComparison": {
+      "date": "2026-12-09",
+      "reference": "React RealRunStatusBar",
+      "dataSource": "Identical intercepted HTTP/WebSocket fixtures in both full applications",
+      "viewports": "1000x800",
+      "verified": [
+        "Failed status, command and right-aligned start time",
+        "Same 28px bar height, 11px value typography and cell geometry",
+        "No Project, Unsaved, Mode or Console fields",
+        "Completed run displays exit code 0"
+      ],
+      "browserErrors": 0
+    },
+    "runStateRegression": {
+      "date": "2026-12-09",
+      "unitTestsPassed": 9,
+      "browserTestsPassed": 3,
+      "cases": [
+        "REST refresh recovers missed terminal failure/log",
+        "A new run reopens a cleanly closed log socket",
+        "Immediate launch failure opens log and clears running UI",
+        "Stale running frames cannot revive terminal runs",
+        "Late responses and old-project callbacks ignored",
+        "Active polling stops at terminal state/destruction"
+      ],
+      "liveInspection": "Existing project footer and log show Failed and the same backend launch error; no Run/Stop or project-file writes."
+    }
   },
   "nextImplementationPriority": [
-    "Remaining application settings categories and explicit apply/discard/reset behavior",
-    "Shared components and remaining inactive feature shells",
-    "Visual/performance comparison and remaining schematic/property-netlist interaction parity"
-  ]
+    "Checklist 21: full visual, responsive, keyboard/focus and large-data acceptance",
+    "Checklist 22: supported live-backend workflows and missing legacy server contracts"
+  ],
+  "completedChecklistItems": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+  "pendingChecklistItems": [21, 22]
 }

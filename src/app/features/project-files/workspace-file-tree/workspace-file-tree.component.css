@@ -1,3 +1,6 @@
 :host {
   display: contents;
 }
+.drop-target {
+  outline: 1px dashed var(--ant-color-primary, #1677ff);
+}

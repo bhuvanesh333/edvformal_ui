@@ -4,6 +4,7 @@
       <th>Name</th>
       <th>Type</th>
       <th>Bytes</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
@@ -16,10 +17,38 @@
         </td>
         <td>{{ entry.isDirectory ? 'Directory' : 'File' }}</td>
         <td>{{ entry.sizeBytes ?? '—' }}</td>
+        <td class="row-actions">
+          @if (!entry.isDirectory) {
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              type="button"
+              nz-tooltip
+              nzTooltipTitle="Open in editor"
+              aria-label="Open in editor"
+              (click)="$event.stopPropagation(); openInEditor.emit(entry)"
+            >
+              <nz-icon nzType="edit" />
+            </button>
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              type="button"
+              nz-tooltip
+              nzTooltipTitle="Reveal in source browser"
+              aria-label="Reveal in source browser"
+              (click)="$event.stopPropagation(); revealInSource.emit(entry)"
+            >
+              <nz-icon nzType="search" />
+            </button>
+          }
+        </td>
       </tr>
     } @empty {
       <tr>
-        <td colspan="3" class="muted">This directory is empty.</td>
+        <td colspan="4" class="muted">This directory is empty.</td>
       </tr>
     }
   </tbody>

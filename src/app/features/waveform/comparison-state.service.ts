@@ -128,7 +128,7 @@ export class ComparisonStateService {
     }
     const pairs = autoMapSignals(this.waveform.selectedSignals(), this.referenceSignals());
     if (!pairs.length) {
-      this.error.set('No unambiguous, equal-width signal pairs were found.');
+      this.error.set('No matching signal pairs found between the two dumps.');
       return;
     }
     const additions = pairs.map(({ left, right }): WaveformComparisonRule => {

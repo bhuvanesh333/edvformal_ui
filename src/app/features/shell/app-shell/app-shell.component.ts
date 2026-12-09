@@ -28,6 +28,10 @@ import { StatusBarComponent } from '../components/status-bar/status-bar.componen
 import { TitleBarComponent } from '../components/title-bar/title-bar.component';
 import { ToolbarComponent } from '../components/toolbar/toolbar.component';
 import { ShellStateService } from '../shell-state.service';
+import { isTextEntryTarget } from '@shared/utils/keyboardShortcuts';
+import { ScreenErrorService } from '../screen-error.service';
+import { NzResultModule } from 'ng-zorro-antd/result';
+import { NzButtonModule } from 'ng-zorro-antd/button';
 
 @Component({
   selector: 'app-app-shell',
@@ -37,6 +41,8 @@ import { ShellStateService } from '../shell-state.service';
     CexPanelComponent,
     ShellModalsComponent,
     RouterOutlet,
+    NzResultModule,
+    NzButtonModule,
     WorkspaceLauncherComponent,
     ProjectPickerComponent,
     TitleBarComponent,
@@ -50,6 +56,10 @@ import { ShellStateService } from '../shell-state.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppShellComponent {
+  readonly screenError = inject(ScreenErrorService);
+  reloadApplication(): void {
+    window.location.reload();
+  }
   readonly workspace = inject(WorkspaceStateService);
   readonly shell = inject(ShellStateService);
   readonly editor = inject(EditorStateService);
@@ -61,9 +71,10 @@ export class AppShellComponent {
   private readonly commands = inject(CommandRunnerService);
   readonly isAdmin = signal(false);
   constructor() {
-    const navigation = this.router.events.subscribe(() =>
-      this.isAdmin.set(this.router.url.split('?')[0] === '/admin'),
-    );
+    const navigation = this.router.events.subscribe(() => {
+      this.isAdmin.set(this.router.url.split('?')[0] === '/admin');
+      this.screenError.reset();
+    });
     inject(DestroyRef).onDestroy(() => navigation.unsubscribe());
     this.isAdmin.set(this.router.url.split('?')[0] === '/admin');
     effect(() => {
@@ -117,33 +128,41 @@ export class AppShellComponent {
     }
   }
   @HostListener('window:keydown', ['$event']) keydown(event: KeyboardEvent) {
+    if (event.defaultPrevented) return;
     if (event.key === 'Escape') {
       if (this.shell.openModal()) this.shell.openModal.set(null);
+      else if (this.shell.commandsVisible()) this.shell.commandsVisible.set(false);
       return;
     }
-    if (!(event.ctrlKey || event.metaKey)) return;
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
     const key = event.key.toLowerCase();
     const run = (id: string) => {
       event.preventDefault();
       this.commands.run(id);
     };
-    if (key === 'k' || key === 'p') {
+    if ((key === 'k' || key === 'p') && !event.shiftKey) {
       event.preventDefault();
       this.shell.commandsVisible.update((open) => !open);
       return;
     }
+    if (isTextEntryTarget(event.target)) return;
     const screen = NUMERIC_ACCELERATOR_SCREENS[Number(event.key) - 1];
-    if (screen) {
+    if (screen && !event.shiftKey) {
       event.preventDefault();
       void this.router.navigateByUrl(screenPath(screen));
       return;
     }
-    if (key === 's' && !event.shiftKey) run('file.save-all');
-    else if (key === 'n') run('file.new-project');
+    if (key === 's' && !event.shiftKey) {
+      const active = this.editor.active();
+      if (active) {
+        event.preventDefault();
+        void this.editor.save(active.projectId, active.path);
+      }
+    } else if (key === 'n' && !event.shiftKey) run('file.new-project');
     else if (key === 'o') run(event.shiftKey ? 'file.open-workspace' : 'file.open-project');
-    else if (key === ',') run('nav.settings');
+    else if (key === ',' && !event.shiftKey) run('nav.settings');
     else if (key === '?' || (key === '/' && event.shiftKey)) run('help.shortcuts');
-    else if (key === 'r') run('run.prove-all');
+    else if (key === 'r' && !event.shiftKey) run('run.prove-all');
     else if (key === 'f' && event.shiftKey) run('edit.find-in-files');
   }
 }

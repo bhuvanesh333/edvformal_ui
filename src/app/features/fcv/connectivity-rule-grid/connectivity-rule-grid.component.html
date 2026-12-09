@@ -46,6 +46,16 @@
     }
   </div>
 
+  @if (state.externalChangePending()) {
+    <div role="status" class="analysis-actions">
+      <span>Connectivity rules changed externally. Your draft is preserved.</span
+      ><button nz-button nzSize="small" [disabled]="state.saving()" (click)="state.refresh(true)">
+        Reload (discard draft)</button
+      ><button nz-button nzSize="small" [disabled]="state.saving()" (click)="state.save(true)">
+        Save draft over external file
+      </button>
+    </div>
+  }
   <nz-table
     #table
     nzSize="small"
@@ -85,7 +95,7 @@
       @for (row of table.data; track row.id) {
         <tr cdkDrag [cdkDragData]="row">
           <td nzLeft>
-            <span cdkDragHandle style="cursor: grab" aria-label="Drag to reorder"
+            <span cdkDragHandle class="connectivity-rule-grid-drag-handle" aria-label="Drag to reorder"
               ><nz-icon nzType="holder"
             /></span>
           </td>
@@ -94,6 +104,7 @@
               <button
                 nz-button
                 nzType="text"
+                class="connectivity-rule-grid-action"
                 nzSize="small"
                 type="button"
                 aria-label="Edit rule"
@@ -104,6 +115,7 @@
               <button
                 nz-button
                 nzType="text"
+                class="connectivity-rule-grid-action"
                 nzSize="small"
                 nzDanger
                 type="button"

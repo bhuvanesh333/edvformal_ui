@@ -8,11 +8,13 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzProgressModule } from 'ng-zorro-antd/progress';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import {
+  CONNECTIVITY_RULES_RUN_PATH,
   CONNECTIVITY_RULE_COLUMNS,
   defaultConnectivityRuleRow,
   type ConnectivityRuleColumn,
@@ -56,6 +58,7 @@ const yieldToEventLoop = (): Promise<void> => new Promise((resolve) => setTimeou
 })
 export class ConnectivityRuleGridComponent {
   readonly state = inject(ConnectivityStateService);
+  private readonly message = inject(NzMessageService);
   readonly columns = CONNECTIVITY_RULE_COLUMNS;
   readonly Math = Math;
   readonly editor = signal<EditorState | null>(null);
@@ -105,6 +108,7 @@ export class ConnectivityRuleGridComponent {
   }
   exportRules(format: 'csv' | 'xlsx'): void {
     exportConnectivityRules(this.state.rows(), format);
+    this.message.success(`Exported connectivity_rules.${format}`);
   }
   async importFile(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
@@ -125,6 +129,9 @@ export class ConnectivityRuleGridComponent {
         this.progress.set({ label: 'Importing', done: next, total: imported.length });
         await yieldToEventLoop();
       }
+      this.message.success(
+        `Imported ${imported.length} ${imported.length === 1 ? 'row' : 'rows'} from '${file.name}' — saved as ${CONNECTIVITY_RULES_RUN_PATH}.`,
+      );
     } catch (error) {
       this.state.error.set(
         error instanceof Error ? error.message : `Could not read '${file.name}' as a CSV or Excel file.`,

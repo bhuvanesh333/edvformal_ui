@@ -12,6 +12,7 @@ import {
   type ThemePatch,
 } from '@core/services/theme/themeDefinition';
 import { contrastRatio, mixHex } from '@core/services/theme/colorMath';
+import { themeTypographyVariables } from './theme-typography';
 import {
   loadActiveThemeId,
   loadCustomThemes,
@@ -61,9 +62,18 @@ export class ThemeStateService {
         sans: theme.typography.fontFamily,
         mono: theme.typography.monoFamily,
         radius: theme.shape.radius + 'px',
-        'control-height': theme.shape.controlHeight + 'px',
+        'control-height':
+          theme.shape.controlHeight +
+          (theme.density === 'compact' ? -2 : theme.density === 'spacious' ? 4 : 0) +
+          'px',
+        'table-cell-block': (theme.density === 'compact' ? 2 : theme.density === 'spacious' ? 8 : 4) + 'px',
+        'table-cell-inline':
+          (theme.density === 'compact' ? 8 : theme.density === 'spacious' ? 14 : 10) + 'px',
+        'card-padding': (theme.density === 'compact' ? 10 : theme.density === 'spacious' ? 16 : 12) + 'px',
+        'card-header-height':
+          (theme.density === 'compact' ? 30 : theme.density === 'spacious' ? 40 : 34) + 'px',
         'line-width': theme.shape.lineWidth + 'px',
-        'font-size': theme.typography.fontSize + 'px',
+        ...themeTypographyVariables(theme),
       }))
         root.style.setProperty('--edv-' + key, value);
       root.dataset['themeDensity'] = theme.density;

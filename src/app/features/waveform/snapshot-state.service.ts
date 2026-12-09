@@ -12,7 +12,7 @@ export class SnapshotStateService {
   readonly error = signal('');
   capture(image: WaveformCapture | null): void {
     if (!image) {
-      this.error.set('The waveform has not been drawn yet.');
+      this.error.set('Nothing to capture yet — the waveform has not been drawn.');
       return;
     }
     this.error.set('');

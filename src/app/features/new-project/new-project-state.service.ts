@@ -126,7 +126,12 @@ export class NewProjectStateService {
       );
   }
   async create(): Promise<ProjectSummary | null> {
-    if (this.busy() || !this.validation().valid || !this.workspace.workspace()) return null;
+    if (this.busy() || !this.validation().valid) return null;
+    if (!this.workspace.workspace()) {
+      // Entered from a just-created or just-opened workspace; reaching here without one is a navigation bug.
+      this.error.set('No workspace is open — cannot create a project.');
+      return null;
+    }
     this.busy.set(true);
     this.error.set('');
     const workspaceId = this.workspace.workspace()!.id;

@@ -81,6 +81,11 @@
             <nz-card
               nzSize="small"
               class="launcher-workspace-card"
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="workspace.name"
+              (keydown.enter)="openRecent(workspace.path)"
+              (keydown.space)="$event.preventDefault(); openRecent(workspace.path)"
               [nzHoverable]="openingPath() !== workspace.path"
               (click)="openRecent(workspace.path)"
             >

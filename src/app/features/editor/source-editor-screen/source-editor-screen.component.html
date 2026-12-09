@@ -1,3 +1,8 @@
-<app-screen-container [padded]="false">
-  <app-workspace-editor-pane />
-</app-screen-container>
+<app-screen-container
+  ><app-panel title="Source Editor" [subtitle]="editor.active()?.path" [fill]="true" [flush]="true"
+    ><div panelExtra class="analysis-actions">
+      <button nz-button nzSize="small" (click)="shell.openModal.set('open-file')">Open file</button
+      ><button nz-button nzSize="small" nzType="primary" (click)="elaborate()">Elaborate</button>
+    </div>
+    <app-workspace-editor-pane [sourceEditor]="true" /></app-panel
+></app-screen-container>

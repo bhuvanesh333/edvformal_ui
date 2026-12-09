@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WaveformStateService } from '@features/waveform/waveform-state.service';
-import { parseSimulationTime } from '@core/services/waveform/waveformTime';
+import { formatSimulationTime, parseSimulationTime } from '@core/services/waveform/waveformTime';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -28,15 +28,17 @@ import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 export class WaveformToolbarComponent {
   readonly state = inject(WaveformStateService);
   time = '';
-  readonly timeError = signal('');
   go(): void {
-    const parsed = parseSimulationTime(this.time, this.state.session()?.timescale ?? '1ns');
+    const session = this.state.session();
+    if (!session || !this.time.trim()) return;
+    const parsed = parseSimulationTime(this.time, session.timescale);
     if (!parsed) {
-      this.timeError.set('Enter a simulation time, such as 100 or 100ns.');
+      this.state.navigationStatus.set(`Could not read "${this.time}" as a time.`);
       return;
     }
-    this.timeError.set(parsed.rounded ? 'Time rounded to the nearest trace tick.' : '');
     this.state.goToTime(parsed.ticks);
+    const label = formatSimulationTime(parsed.ticks, session.timescale);
+    this.state.navigationStatus.set(parsed.rounded ? `Rounded to ${label}.` : `Moved to ${label}.`);
   }
   open(event: Event) {
     const input = event.target as HTMLInputElement;

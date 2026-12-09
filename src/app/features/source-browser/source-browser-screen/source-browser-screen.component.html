@@ -1,3 +1,26 @@
-<app-screen-container [padded]="false">
-  <app-workspace-editor-pane />
-</app-screen-container>
+<app-screen-container class="migrated-analysis"
+  ><div class="split-row">
+    <div class="split-column" style="width: 260px">
+      <app-panel title="Design Hierarchy" subtitle="elaborated" [fill]="true"
+        ><app-async-boundary
+          [isLoading]="hierarchy.loading()"
+          [error]="hierarchy.error()"
+          context="Loading hierarchy"
+          (retry)="hierarchy.reload()"
+          ><nz-tree class="hierarchy-tree" [nzData]="tree()" nzExpandAll /></app-async-boundary
+      ></app-panel>
+    </div>
+    <div class="split-column analysis-main">
+      <app-panel [title]="editor.active()?.path || 'Source Browser'" [fill]="true" [flush]="true"
+        ><span panelExtra class="ant-typography ant-typography-secondary">read-only</span
+        ><app-async-boundary
+          [isLoading]="source.loading()"
+          [error]="source.error() || editor.error() || undefined"
+          (retry)="source.reload()"
+        >
+          @if (editor.active(); as doc) {
+            <div class="source-browser-editor"><app-code-editor [document]="doc" [readOnly]="true" /></div>
+          }</app-async-boundary
+      ></app-panel>
+    </div></div
+></app-screen-container>

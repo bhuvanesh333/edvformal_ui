@@ -3,7 +3,8 @@
     <nz-tabs
       nzSize="small"
       nzType="editable-card"
-      nzHideAdd
+      [nzHideAdd]="!sourceEditor()"
+      (nzAdd)="shell.openModal.set('open-file')"
       class="explorer-tabs"
       [nzSelectedIndex]="activeIndex()"
       [nzTabBarExtraContent]="extra"
@@ -12,7 +13,16 @@
       @for (doc of documents(); track doc.path) {
         <nz-tab nzClosable [nzTitle]="title" (nzClose)="close(doc)">
           <ng-template #title>
-            <span class="explorer-tab-label">
+            <span
+              draggable="true"
+              class="explorer-tab-label"
+              [class.explorer-tab-label--dragging]="draggedPath() === doc.path"
+              (contextmenu)="openTabMenu($event, doc, tabMenu)"
+              (dragstart)="draggedPath.set(doc.path)"
+              (dragend)="draggedPath.set(null)"
+              (dragover)="$event.preventDefault()"
+              (drop)="dropOn($event, doc)"
+            >
               {{ name(doc.path) }}
               @if (doc.content !== doc.savedContent) {
                 <span class="explorer-tab-dirty" aria-label="unsaved"></span>
@@ -56,10 +66,13 @@
       <div class="explorer-editor-host">
         <app-code-editor
           [document]="doc"
+          [ignoreSourceLock]="!sourceEditor()"
           [minimap]="true"
           (cursorChanged)="cursor.set($event)"
           (contentChanged)="change(doc, $event)"
-          (saveRequested)="editor.save(doc.projectId, doc.path)"
+          (saveRequested)="saveActive()"
+          [goToRtlEnabled]="doc.projectId !== 'legacy'"
+          (goToRtl)="goToRtl(doc, $event.word, $event.line)"
         />
       </div>
     } @else {
@@ -80,6 +93,9 @@
       <span class="ant-typography ant-typography-secondary editor-status-cell">UTF-8</span>
       <span class="ant-typography ant-typography-secondary editor-status-cell">LF</span>
       <div class="editor-status-spacer"></div>
+      @if (sourceEditor() && preferences.values()['sourceLock']) {
+        <span class="ant-typography ant-typography-warning editor-status-cell">source lock on</span>
+      }
       @if (isDirty()) {
         <span class="ant-typography ant-typography-warning editor-status-cell">unsaved</span>
       }
@@ -90,3 +106,21 @@
     </div>
   }
 </div>
+
+<nz-dropdown-menu #tabMenu="nzDropdownMenu">
+  <ul nz-menu>
+    <li nz-menu-item (click)="menuDoc() && close(menuDoc()!)">Close</li>
+    <li nz-menu-item [nzDisabled]="documents().length <= 1" (click)="menuDoc() && closeOthers(menuDoc()!)">
+      Close Others
+    </li>
+    <li nz-menu-item (click)="closeAll()">Close All</li>
+  </ul>
+</nz-dropdown-menu>
+
+@if (rtlOccurrences(); as occurrences) {
+  <app-rtl-occurrences-modal
+    [state]="occurrences"
+    (selected)="revealOccurrence($event)"
+    (closed)="rtlOccurrences.set(null)"
+  />
+}

@@ -8,12 +8,16 @@ test('applies, discards and persists editor preferences', async ({ page }) => {
   );
   await page.goto('/');
   await page.getByRole('button', { name: /soc_top_fpv/ }).click();
+  await page.getByRole('button', { name: /Create a project/ }).click();
   await page.getByLabel('Project name', { exact: true }).fill('preferences_smoke');
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Create project', exact: true }).click();
-  await page.getByRole('button', { name: /Formal property verification/ }).click();
-  await page.getByRole('button', { name: /SETTINGS/ }).click();
-  await page.getByRole('menuitem', { name: 'Editor', exact: true }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^Next/ }).click();
+  await page.getByRole('button', { name: 'Create Project', exact: true }).click();
+  await page.getByRole('button', { name: /Continue in FPV/ }).click();
+  await page.getByRole('button', { name: /CFG/ }).click();
+  await page
+    .locator('.settings-sider .ant-menu-item')
+    .filter({ hasText: /^Editor$/ })
+    .click();
   const font = page.locator('.settings-field', { hasText: 'Font size' }).locator('input');
   await font.fill('20');
   await page.getByRole('button', { name: 'Discard', exact: true }).click();
@@ -28,7 +32,7 @@ test('applies, discards and persists editor preferences', async ({ page }) => {
   await page.getByRole('treeitem', { name: 'rtl', exact: true }).click();
   await page.getByRole('treeitem').filter({ hasText: 'soc_top.v' }).click();
   await expect(page.locator('.monaco-editor .view-lines').first()).toHaveCSS('font-size', '18px');
-  await page.getByRole('button', { name: /SETTINGS/ }).click();
+  await page.getByRole('button', { name: /CFG/ }).click();
   await page.getByRole('button', { name: 'Reset defaults', exact: true }).click();
   await expect(font).toHaveValue('13');
 });

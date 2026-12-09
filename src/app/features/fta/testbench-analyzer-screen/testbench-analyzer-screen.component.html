@@ -1,1 +1,86 @@
-<p>testbench-analyzer-screen works!</p>
+<app-screen-container [padded]="false" class="migrated-analysis"
+  ><app-readout-header
+    eyebrow="Testbench · soc_top"
+    title="Testbench Analyzer"
+    context="200-cycle trace"
+    [metrics]="metrics()"
+    ><div readoutActions class="analysis-actions">
+      <button nz-button nzSize="small" nzType="primary" (click)="stimulus.reload()">Re-analyze</button
+      ><button nz-button nzSize="small" (click)="message.success('Exported fta_report.html')">Export</button>
+    </div></app-readout-header
+  >
+  <div class="split-row">
+    <div class="split-column analysis-main">
+      <app-panel title="Stimulus coverage" [fill]="true" [flush]="true"
+        ><app-async-boundary
+          [isLoading]="stimulus.loading()"
+          [error]="stimulus.error()"
+          context="Loading analysis"
+          (retry)="stimulus.reload()"
+          ><nz-table
+            nzSize="small"
+            [nzData]="stimulus.data()"
+            [nzShowPagination]="false"
+            [nzFrontPagination]="false"
+            #table
+            ><thead>
+              <tr>
+                <th nzWidth="160px">Signal</th>
+                <th nzWidth="90px">Kind</th>
+                <th [nzSortFn]="byCoverage" nzWidth="200px">Coverage</th>
+                <th nzWidth="64px" nzAlign="right">%</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.data; track row.id) {
+                <tr>
+                  <td class="mono">{{ row.signal }}</td>
+                  <td>{{ row.signalKind }}</td>
+                  <td>
+                    <nz-progress
+                      [nzPercent]="row.coveragePercent"
+                      [nzShowInfo]="false"
+                      [nzStrokeColor]="tone(row.coveragePercent)"
+                      [nzStrokeWidth]="8"
+                    />
+                  </td>
+                  <td class="mono" [style.color]="tone(row.coveragePercent)">{{ row.coveragePercent }}%</td>
+                  <td>{{ row.note }}</td>
+                </tr>
+              }
+            </tbody></nz-table
+          ></app-async-boundary
+        ></app-panel
+      >
+    </div>
+    <div class="split-column" style="width: 320px">
+      <app-panel title="Issues & Suggestions" [fill]="true"
+        ><app-async-boundary
+          [isLoading]="issues.loading()"
+          [error]="issues.error()"
+          context="Loading analysis"
+          (retry)="issues.reload()"
+        >
+          @for (issue of issues.data(); track $index) {
+            <div class="fta-issue">
+              <span [style.color]="issue.level === 'warn' ? 'var(--edv-warning)' : 'var(--edv-info)'">{{
+                issue.level === 'warn' ? '⚠' : 'ⓘ'
+              }}</span
+              ><span>{{ issue.message }}</span>
+            </div>
+          }</app-async-boundary
+        ><nz-divider /><nz-alert
+          nzType="info"
+          nzShowIcon
+          nzMessage="Recommendations"
+          nzDescription="Use assume() statements in a formal harness to constrain sparse inputs to interesting corner values. Increase trace depth to ≥400 cycles for interrupt paths."
+        />
+        <div class="analysis-actions panel-actions">
+          <button nz-button nzSize="small" (click)="router.navigateByUrl('/waveform')">View Trace</button
+          ><button nz-button nzSize="small" (click)="router.navigateByUrl('/config')">SBY Config</button>
+        </div></app-panel
+      >
+    </div>
+  </div></app-screen-container
+>

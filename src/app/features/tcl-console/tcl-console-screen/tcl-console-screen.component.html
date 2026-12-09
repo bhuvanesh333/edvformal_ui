@@ -1,1 +1,143 @@
-<p>tcl-console-screen works!</p>
+<app-screen-container class="tcl-console">
+  <div class="split-row tcl-console-layout">
+    <div class="split-column tcl-console-sessions">
+      <app-panel title="Sessions" [fill]="true">
+        <button
+          panelExtra
+          nz-button
+          nzSize="small"
+          nzType="text"
+          type="button"
+          aria-label="Launch new session"
+          nz-tooltip
+          nzTooltipTitle="Launch New Session"
+          (click)="notify('Launching a new session…')"
+        >
+          <nz-icon nzType="plus" />
+        </button>
+        <app-async-boundary
+          [isLoading]="state.sessionsLoading()"
+          [error]="state.sessionsError()"
+          [skeletonRows]="3"
+          context="Loading sessions"
+          (retry)="state.loadSessions()"
+        >
+          <nz-list nzSize="small">
+            @for (session of state.sessions(); track session.id) {
+              <nz-list-item class="session-row">
+                <nz-badge [nzStatus]="sessionBadges[session.state]" />
+                <span [style.font-weight]="session.state === 'active' ? 600 : 400">{{ session.name }}</span>
+                <span class="ant-typography ant-typography-secondary session-state">{{ session.state }}</span>
+              </nz-list-item>
+            } @empty {
+              <nz-empty nzNotFoundImage="simple" nzNotFoundContent="No sessions" />
+            }
+          </nz-list>
+        </app-async-boundary>
+        <div class="panel-actions tcl-session-actions">
+          @for (action of actions; track action.label) {
+            <button
+              nz-button
+              nzSize="small"
+              nzBlock
+              [nzType]="action.primary ? 'primary' : 'default'"
+              type="button"
+              (click)="notify(action.message, action.success)"
+            >
+              {{ action.label }}
+            </button>
+          }
+        </div>
+      </app-panel>
+    </div>
+    <div class="split-column tcl-console-main">
+      <app-panel title="Console" [subtitle]="state.lines().length + ' lines'" [fill]="true" [flush]="true">
+        <button panelExtra nz-button nzSize="small" type="button" (click)="state.clear()">
+          <nz-icon nzType="clear" />Clear
+        </button>
+        <nz-tabs
+          nzSize="small"
+          class="console-tabs"
+          [nzSelectedIndex]="tab()"
+          (nzSelectedIndexChange)="tab.set($event)"
+        >
+          <nz-tab nzTitle="Console">
+            <ng-template nz-tab>
+              <app-async-boundary
+                [isLoading]="state.linesLoading()"
+                [error]="state.linesError()"
+                context="Loading console output"
+                (retry)="state.loadLines()"
+              >
+                <ng-container
+                  *ngTemplateOutlet="output; context: { lines: state.lines(), label: 'Console output' }"
+                />
+              </app-async-boundary>
+            </ng-template>
+          </nz-tab>
+          <nz-tab nzTitle="Proof Messages"
+            ><ng-template nz-tab
+              ><ng-container
+                *ngTemplateOutlet="
+                  output;
+                  context: { lines: state.proofLines(), label: 'Proof messages' }
+                " /></ng-template
+          ></nz-tab>
+          <nz-tab nzTitle="Lint Messages"
+            ><ng-template nz-tab
+              ><ng-container
+                *ngTemplateOutlet="
+                  output;
+                  context: { lines: state.lintLines(), label: 'Lint messages' }
+                " /></ng-template
+          ></nz-tab>
+        </nz-tabs>
+        @if (state.commandError(); as error) {
+          <nz-alert nzType="error" nzShowIcon [nzMessage]="'Command failed — ' + error.message" />
+        }
+        <form ngNoForm class="console-prompt" aria-label="TCL command entry" (submit)="submit($event)">
+          <span class="console-prompt-symbol">top&gt;</span>
+          <input
+            nz-input
+            nzSize="small"
+            nzVariant="borderless"
+            aria-label="TCL command"
+            spellcheck="false"
+            autocomplete="off"
+            [disabled]="state.executing()"
+            placeholder="enter Tcl command…  (↑ / ↓ for history)"
+            [ngModel]="state.command()"
+            (ngModelChange)="state.command.set($event)"
+            (keydown)="historyKey($event)"
+            (keydown.enter)="submit($event)"
+          />
+        </form>
+      </app-panel>
+    </div>
+  </div>
+</app-screen-container>
+
+<ng-template #output let-lines="lines" let-label="label">
+  <div class="console-output" role="log" [attr.aria-label]="label">
+    @for (line of lines; track line.id) {
+      <div class="console-line console-line--{{ line.level }}">
+        @if (line.timestamp) {
+          <span class="console-timestamp">[{{ line.timestamp }}]</span>
+        }
+        <span class="console-message">{{ line.message }}</span>
+        @if (line.link; as link) {
+          <button
+            nz-button
+            nzType="link"
+            nzSize="small"
+            type="button"
+            class="console-link"
+            (click)="navigate(link.screenId)"
+          >
+            {{ link.label }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</ng-template>

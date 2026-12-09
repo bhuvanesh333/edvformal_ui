@@ -73,6 +73,7 @@ export class ToolbarComponent {
     }
     // `run/work/` is about to be rebuilt; the Properties filter and selection
     // describe results this run will replace.
+    this.shell.logVisible.set(true);
     this.properties.runStarted();
     const command = this.run.status()?.command;
     this.message.success(command ? `Started — ${command}` : 'Run started');

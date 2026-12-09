@@ -9,7 +9,7 @@ import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { PanelComponent } from '@shared/components/panel/panel.component';
 import { ScreenContainerComponent } from '@shared/components/screen-container/screen-container.component';
 import { WorkspaceEditorPaneComponent } from '@features/project-files/workspace-editor-pane/workspace-editor-pane.component';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import type { SearchMatch } from '@core/ports';
@@ -38,6 +38,7 @@ import { SearchStateService } from '../search-state.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchScreenComponent {
+  readonly resultOpened = output<void>();
   readonly workspace = inject(WorkspaceStateService);
   readonly editor = inject(EditorStateService);
   readonly search = inject(SearchStateService);
@@ -47,15 +48,17 @@ export class SearchScreenComponent {
   caseSensitive = false;
   isRegex = false;
   includeGenerated = false;
+  readonly submitted = signal<{ query: string; caseSensitive: boolean; isRegex: boolean } | null>(null);
   submit() {
     const project = this.workspace.project();
-    if (project)
-      void this.search.search(project.id, this.query, {
-        include: this.include,
-        caseSensitive: this.caseSensitive,
-        isRegex: this.isRegex,
-        includeGenerated: this.includeGenerated,
-      });
+    if (!project) return;
+    this.submitted.set({ query: this.query, caseSensitive: this.caseSensitive, isRegex: this.isRegex });
+    void this.search.search(project.id, this.query, {
+      include: this.include,
+      caseSensitive: this.caseSensitive,
+      isRegex: this.isRegex,
+      includeGenerated: this.includeGenerated,
+    });
   }
   readonly collapsed = signal<ReadonlySet<string>>(new Set());
   readonly preview = signal<{ path: string; line: number } | null>(null);
@@ -115,5 +118,6 @@ export class SearchScreenComponent {
   async reveal(match: SearchMatch) {
     await this.open(match);
     await this.router.navigateByUrl('/files');
+    this.resultOpened.emit();
   }
 }

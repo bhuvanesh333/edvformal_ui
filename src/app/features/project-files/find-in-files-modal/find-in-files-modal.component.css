@@ -1,0 +1,9 @@
+.find-replacement {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.find-replacement input {
+  flex: 1;
+}

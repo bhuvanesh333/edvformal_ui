@@ -1,10 +1,11 @@
+import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TclStateService } from '../tcl-state.service';
 
@@ -13,6 +14,7 @@ import { TclStateService } from '../tcl-state.service';
   standalone: true,
   imports: [
     FormsModule,
+    NzAutocompleteModule,
     NzButtonModule,
     NzDividerModule,
     NzFormModule,
@@ -26,4 +28,9 @@ import { TclStateService } from '../tcl-state.service';
 })
 export class TclElaborationFormComponent {
   readonly state = inject(TclStateService);
+  readonly suggestions = computed(() =>
+    this.state
+      .moduleCandidates()
+      .filter((name) => name.toLowerCase().includes(this.state.config().topModule.toLowerCase())),
+  );
 }

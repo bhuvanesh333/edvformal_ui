@@ -4,7 +4,7 @@
     style="margin: 24px"
     nzType="error"
     nzShowIcon
-    nzMessage="Could not elaborate this module"
+    [nzMessage]="state.errorTitle()"
     [nzDescription]="state.error()"
   />
 } @else if (!state.layout()) {

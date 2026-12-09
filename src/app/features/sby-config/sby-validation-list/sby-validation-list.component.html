@@ -1,1 +1,17 @@
-<p>sby-validation-list works!</p>
+<div class="sby-validation" aria-live="polite">
+  <span class="ant-typography ant-typography-secondary section-title">Validation</span>
+  <div class="ant-list ant-list-sm ant-list-split-false">
+    @for (issue of state.validation().issues; track $index) {
+      <div class="ant-list-item validation-row" [class]="'validation-row--' + issue.level">
+        <nz-icon
+          [nzType]="
+            issue.level === 'error' ? 'close-circle' : issue.level === 'warning' ? 'warning' : 'check-circle'
+          "
+          nzTheme="fill"
+          [class]="'validation-icon validation-icon--' + issue.level"
+        />
+        <span>{{ issue.message }}</span>
+      </div>
+    }
+  </div>
+</div>

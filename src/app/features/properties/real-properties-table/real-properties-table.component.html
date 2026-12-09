@@ -12,7 +12,7 @@
 
   <div class="split-row" style="gap: 10px">
     <div class="split-column" style="gap: 10px; flex: 1 1 0; min-width: 0">
-      <app-panel title="Properties" [fill]="true" [flush]="true">
+      <app-panel class="properties-results-panel" title="Properties" [fill]="true" [flush]="true">
         <!-- In the panel header rather than above the table: it is chrome for
              the table, and stays reachable while the table loads or errors. -->
         <div panelExtra class="filter-bar" style="display: flex; align-items: center; gap: 8px">
@@ -154,7 +154,7 @@
       [nzData]="state.tableRows()"
       [nzFrontPagination]="false"
       [nzShowPagination]="false"
-      [nzScroll]="{ y: 'calc(100vh - 400px)' }"
+      [nzScroll]="{ x: scrollX() + 'px', y: 'calc(100vh - 400px)' }"
     >
       <thead>
         <tr>

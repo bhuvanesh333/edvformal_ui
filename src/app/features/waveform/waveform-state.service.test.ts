@@ -80,4 +80,108 @@ describe('Angular waveform state', () => {
     expect(waveform.sourceName()).toBe('new.vcd');
     expect(engine.open).toHaveBeenCalledTimes(1);
   });
+
+  it('searches the chosen signal in the chosen mode, sending value only in value mode', async () => {
+    const findTransition = vi.fn(async () => ok({ time: '40', value: '1' }));
+    const { waveform } = createWaveformHarness({ findTransition });
+    waveform.transitionSearchSignalId.set(2);
+    waveform.transitionSearchMode.set('rising');
+    waveform.cursor.set(10n);
+    await waveform.searchTransition(1);
+    expect(findTransition).toHaveBeenLastCalledWith(
+      expect.objectContaining({ signalIds: [2], from: '10', direction: 1, mode: 'rising' }),
+    );
+    expect(findTransition.mock.calls.at(-1)![0]).not.toHaveProperty('value');
+    expect(waveform.cursor()).toBe(40n);
+    expect(waveform.navigationStatus()).toContain('value 1');
+    waveform.transitionSearchMode.set('value');
+    waveform.transitionSearchValue.set('0x1A');
+    await waveform.searchTransition(-1);
+    expect(findTransition.mock.calls.at(-1)![0]).toMatchObject({ mode: 'value', value: '0x1A' });
+  });
+
+  it('searches every wave signal by default and reports empty results and empty waves', async () => {
+    const { waveform, engine } = createWaveformHarness();
+    await waveform.searchTransition(-1);
+    expect(vi.mocked(engine.findTransition).mock.calls[0]![0].signalIds).toEqual([1, 2, 3]);
+    expect(waveform.navigationStatus()).toBe('No transition found before the cursor.');
+    waveform.clearSignals();
+    await waveform.searchTransition(1);
+    expect(waveform.navigationStatus()).toBe('Add a signal to the wave first.');
+  });
+
+  it('applies the common radix to all, clears markers and clears the wave', () => {
+    const { waveform } = createWaveformHarness();
+    waveform.setSignalRadix(2, 'decimal');
+    waveform.applyRadixToAll();
+    expect(waveform.radixById()).toEqual({});
+    waveform.markerPairs.set([{ index: 1, a: '1', b: null }]);
+    waveform.clearMarkers();
+    expect(waveform.markerPairs()).toEqual([]);
+    waveform.toggleBus(2);
+    waveform.clearSignals();
+    expect(waveform.selectedIds()).toEqual([]);
+    expect(waveform.expandedBusIds().size).toBe(0);
+  });
+
+  describe('viewport navigation (matches React useWaveformViewport)', () => {
+    const opened = async () => {
+      const { waveform } = createWaveformHarness();
+      await waveform.open({ kind: 'text', name: 'a.vcd', text: 'trace' });
+      return waveform;
+    };
+
+    it('zooms in by 0.7 around the window centre', async () => {
+      const w = await opened();
+      w.setWindow(20n, 80n);
+      w.zoom(0.7);
+      expect([w.start(), w.end()]).toEqual([29n, 71n]);
+    });
+
+    it('zooms out by 1.4 around the centre and clamps to the session', async () => {
+      const w = await opened();
+      w.setWindow(20n, 80n);
+      w.zoom(1.4);
+      expect([w.start(), w.end()]).toEqual([8n, 92n]);
+      w.zoom(1.4);
+      expect(w.end() - w.start()).toBe(100n);
+      expect([w.start(), w.end()]).toEqual([0n, 100n]);
+    });
+
+    it('zooms toward an anchor ratio and never drops below 2 ticks', async () => {
+      const w = await opened();
+      w.setWindow(0n, 10n);
+      w.zoom(0.7, 0);
+      expect(w.start()).toBe(0n);
+      for (let i = 0; i < 20; i++) w.zoom(0.7);
+      expect(w.end() - w.start()).toBe(2n);
+    });
+
+    it('pans by a quarter span and slides back inside the bounds', async () => {
+      const w = await opened();
+      w.setWindow(20n, 60n);
+      w.pan(1);
+      expect([w.start(), w.end()]).toEqual([30n, 70n]);
+      w.pan(-1);
+      w.pan(-1);
+      w.pan(-1);
+      expect([w.start(), w.end()]).toEqual([0n, 40n]);
+    });
+
+    it('fit shows the whole trace', async () => {
+      const w = await opened();
+      w.setWindow(20n, 60n);
+      w.fit();
+      expect([w.start(), w.end()]).toEqual([0n, 100n]);
+    });
+
+    it('centerOn keeps the span and clamps', async () => {
+      const w = await opened();
+      w.setWindow(0n, 20n);
+      w.centerOn(50n);
+      expect([w.start(), w.end()]).toEqual([40n, 60n]);
+      w.centerOn(2n);
+      expect([w.start(), w.end()]).toEqual([0n, 20n]);
+    });
+  });
 });

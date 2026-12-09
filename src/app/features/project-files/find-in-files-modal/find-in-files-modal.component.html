@@ -1,5 +1,39 @@
-<div class="dialog-backdrop">
-  <section class="dialog large" role="dialog" aria-modal="true" aria-label="Find in files">
-    <button (click)="closed.emit()">Close</button><app-search-screen />
-  </section>
-</div>
+<nz-modal
+  [nzVisible]="true"
+  nzTitle="Find in Files"
+  [nzWidth]="1100"
+  [nzFooter]="null"
+  [nzClosable]="!busy()"
+  [nzMaskClosable]="!busy()"
+  nzClassName="find-in-files-modal"
+  (nzOnCancel)="!busy() && closed.emit()"
+  ><ng-container *nzModalContent>
+    @if (!workspace.project()) {
+      <nz-alert nzType="info" nzShowIcon nzMessage="Open a project to search its files." />
+    } @else {
+      <div class="find-replacement">
+        <input
+          nz-input
+          nzSize="small"
+          aria-label="Replace with"
+          placeholder="Replace with…"
+          [(ngModel)]="replacement"
+          [disabled]="busy()"
+        />
+        <button
+          nz-button
+          nzSize="small"
+          nzDanger
+          [disabled]="!canReplace()"
+          [nzLoading]="busy()"
+          (click)="confirmReplace()"
+        >
+          Replace All
+        </button>
+      </div>
+      @if (status()) {
+        <nz-alert nzType="info" [nzMessage]="status()" />
+      }
+      <app-search-screen (resultOpened)="closed.emit()" />
+    }</ng-container
+></nz-modal>

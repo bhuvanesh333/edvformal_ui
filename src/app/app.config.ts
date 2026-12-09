@@ -2,6 +2,7 @@ import {
   type ApplicationConfig,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
+  ErrorHandler,
 } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
@@ -93,6 +94,7 @@ import {
 } from '@ant-design/icons-angular/icons';
 import { provideDomainServices } from '@core/di/providers';
 import { routes } from './app.routes';
+import { ScreenErrorHandler } from './features/shell/screen-error.service';
 
 const ICONS = [
   HolderOutline,
@@ -181,6 +183,7 @@ const ICONS = [
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: ErrorHandler, useClass: ScreenErrorHandler },
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideHttpClient(),

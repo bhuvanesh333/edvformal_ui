@@ -1,1 +1,81 @@
-<p>sby-script-form works!</p>
+<form ngNoForm nz-form nzLayout="vertical">
+  <nz-form-item
+    ><nz-form-label nzTooltipTitle="Required for full IEEE 1800-2017 SystemVerilog support"
+      >Use yosys-slang</nz-form-label
+    ><nz-form-control
+      ><nz-switch
+        nzSize="small"
+        aria-label="Use yosys-slang"
+        [ngModel]="state.config().useSlang"
+        (ngModelChange)="state.field('useSlang', $event)" /></nz-form-control
+  ></nz-form-item>
+  <nz-form-item
+    ><nz-form-label nzTooltipTitle="Absolute path to slang.so; blank uses the default search path"
+      >Plugin path</nz-form-label
+    ><nz-form-control
+      ><input
+        nz-input
+        nzSize="small"
+        aria-label="Plugin path"
+        placeholder="(default search path)"
+        [disabled]="!state.config().useSlang"
+        [ngModel]="state.config().pluginPath"
+        (ngModelChange)="state.field('pluginPath', $event)" /></nz-form-control
+  ></nz-form-item>
+  <nz-form-item
+    ><nz-form-label nzRequired nzTooltipTitle="Module name passed to prep -top">Top module</nz-form-label
+    ><nz-form-control
+      ><input
+        nz-input
+        nzSize="small"
+        aria-label="Top module"
+        placeholder="top"
+        [ngModel]="state.config().topModule"
+        (ngModelChange)="state.field('topModule', $event)" /></nz-form-control
+  ></nz-form-item>
+  <nz-form-item
+    ><nz-form-label nzTooltipTitle="Macros and include dirs: -D NAME, -I dir, --single-unit"
+      >Compilation flags</nz-form-label
+    ><nz-form-control
+      ><input
+        nz-input
+        nzSize="small"
+        aria-label="Compilation flags"
+        placeholder="-D FORMAL -I include"
+        [disabled]="!state.config().useSlang"
+        [ngModel]="state.config().slangFlags"
+        (ngModelChange)="state.field('slangFlags', $event)" /></nz-form-control
+  ></nz-form-item>
+  <nz-form-item
+    ><nz-form-label
+      nzRequired
+      nzTooltipTitle="Whitespace-separated; order matters — packages, then interfaces, then modules. Directories are stripped in the generated file: sby stages [files] flat into the work directory."
+      >Files to elaborate</nz-form-label
+    ><nz-form-control>
+      <textarea
+        nz-input
+        nzSize="small"
+        class="mono"
+        rows="4"
+        aria-label="Files to elaborate"
+        [disabled]="!state.config().useSlang"
+        [ngModel]="state.config().slangFiles"
+        (ngModelChange)="state.field('slangFiles', $event)"
+      ></textarea></nz-form-control
+  ></nz-form-item>
+  <nz-form-item
+    ><nz-form-label nzTooltipTitle="Yosys commands appended after prep, e.g. blackbox ip_mem; flatten"
+      >Extra script commands</nz-form-label
+    ><nz-form-control>
+      <textarea
+        nz-input
+        nzSize="small"
+        class="mono"
+        rows="3"
+        aria-label="Extra script commands"
+        placeholder="(none)"
+        [ngModel]="state.config().extraScript"
+        (ngModelChange)="state.field('extraScript', $event)"
+      ></textarea></nz-form-control
+  ></nz-form-item>
+</form>

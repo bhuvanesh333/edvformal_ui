@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { VerificationApp } from '@core/domain/enums';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -21,4 +22,10 @@ export class AppModeChoiceOverlayComponent {
   readonly presentation = APP_MODE_PRESENTATION;
   readonly appList = Object.values(VerificationApp);
   readonly selected = signal<VerificationApp>(this.shell.app());
+  private readonly message = inject(NzMessageService);
+  confirm(): void {
+    const app = this.selected();
+    this.shell.selectApp(app);
+    this.message.success(`${this.presentation[app].name} is now this project's mode.`);
+  }
 }

@@ -1,1 +1,47 @@
-<p>proof-structure-screen works!</p>
+<app-screen-container class="migrated-analysis"
+  ><div class="split-row">
+    <div class="split-column analysis-main">
+      <app-panel
+        title="Proof Structure"
+        subtitle="assume-guarantee decomposition"
+        [fill]="true"
+        [flush]="true"
+        [scroll]="false"
+        ><button panelExtra nz-button nzSize="small" (click)="graph.reload()">Re-layout</button
+        ><app-async-boundary
+          [isLoading]="graph.loading()"
+          [error]="graph.error()"
+          context="Loading analysis"
+          (retry)="graph.reload()"
+          ><div class="canvas-host">
+            <canvas #canvas aria-label="Proof structure graph"></canvas></div></app-async-boundary
+      ></app-panel>
+    </div>
+    <div class="split-column" style="width: 250px">
+      <app-panel title="Node Operations" [fill]="true"
+        ><span class="section-title">Selected node</span
+        ><app-key-value-list
+          [entries]="[
+            { key: 'node', label: 'node', value: 'u_arb.grant' },
+            { key: 'role', label: 'role', value: 'guarantee' },
+          ]"
+        /><app-status-tag status="bounded" /><nz-divider /><span class="section-title">Apply</span>
+        <div class="tcl-session-actions">
+          @for (op of operations; track op) {
+            <button nz-button nzSize="small" nzBlock (click)="message.info(op + ' applied to u_arb.grant')">
+              {{ op }}
+            </button>
+          }
+          <button
+            nz-button
+            nzSize="small"
+            nzBlock
+            (click)="message.warning('Checking for over/under-constraint…')"
+          >
+            Check Over/Under-constraint
+          </button>
+        </div></app-panel
+      >
+    </div>
+  </div></app-screen-container
+>

@@ -1,4 +1,21 @@
-<div #host class="editor-host" aria-label="Source code editor"></div>
+<div #host class="editor-host" aria-label="Source code editor" (contextmenu)="openContextMenu($event)"></div>
+<nz-dropdown-menu #menu="nzDropdownMenu">
+  <ul nz-menu>
+    @for (item of contextMenuItems; track $index) {
+      @if ('type' in item) {
+        <li nz-menu-divider></li>
+      } @else {
+        <li nz-menu-item [nzDisabled]="item.writes && isReadOnly()" (click)="runCommand(item.key)">
+          {{ item.label }}
+        </li>
+      }
+    }
+    @if (goToRtlEnabled()) {
+      <li nz-menu-divider></li>
+      <li nz-menu-item (click)="requestGoToRtl()">Go to RTL</li>
+    }
+  </ul>
+</nz-dropdown-menu>
 @if (!ready() && !error()) {
   <p class="editor-message muted">Loading editor…</p>
 }
